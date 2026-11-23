@@ -1524,7 +1524,12 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       }
       await scheduleNativeWakeAlarm(activeRule);
       if (screenSchedulerSleepModeRef.current === 'turn_off') {
-        console.log('[ScreenScheduler] Turning screen OFF physically via native turnScreenOff');
+        console.log('[ScreenScheduler] Hybrid mode: Dimming brightness to 0 and turning screen OFF');
+        if (brightnessManagementRef.current) {
+          try {
+            await RNBrightness.setBrightnessLevel(0);
+          } catch (e) { /* ignore */ }
+        }
         await KioskModule.turnScreenOff();
       } else {
         // Use dim instead of turnScreenOff — keeps app in RAM, JS timers alive

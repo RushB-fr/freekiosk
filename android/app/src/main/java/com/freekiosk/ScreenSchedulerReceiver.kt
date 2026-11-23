@@ -182,6 +182,14 @@ class ScreenSchedulerReceiver : BroadcastReceiver() {
                     if (activity != null) {
                         KeyboardUtils.dismiss(activity)
                         if (sleepMode == "turn_off") {
+                            // Hybrid mode: Dim window first, then turn off screen
+                            activity.runOnUiThread {
+                                try {
+                                    val layoutParams = activity.window.attributes
+                                    layoutParams.screenBrightness = 0.001f
+                                    activity.window.attributes = layoutParams
+                                } catch (_: Exception) {}
+                            }
                             // Physical screen off via Device Owner or Admin
                             try {
                                 val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? android.app.admin.DevicePolicyManager
@@ -189,7 +197,7 @@ class ScreenSchedulerReceiver : BroadcastReceiver() {
                                 if (dpm != null && (dpm.isDeviceOwnerApp(context.packageName) || dpm.isAdminActive(adminComponent))) {
                                     ScreenStateReceiver.markDeliberateScreenOff(context)
                                     dpm.lockNow()
-                                    Log.d(TAG, "Screen turned OFF via lockNow() in receiver")
+                                    Log.d(TAG, "Hybrid sleep: Screen dimmed to 0 and turned OFF via lockNow()")
                                 }
                             } catch (e: Exception) {
                                 Log.w(TAG, "Could not lock screen directly: ${e.message}")

@@ -189,10 +189,10 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                     styles.modeChoiceTitle,
                     screenSchedulerSleepMode === 'dim' && styles.modeChoiceTitleActive
                   ]}>
-                    ✓ Redupkan Layar (Dim 0%)
+                    ✓ Mode Dim (Hanya Redupkan)
                   </Text>
                   <Text style={styles.modeChoiceDesc}>
-                    Kecerahan 0%, layar hitam tapi app tetap aktif di RAM. Aman dari lockscreen & langsung nyala tanpa reload.
+                    Kecerahan hardware 0%, layar hitam tapi app tetap di foreground. 100% aman dari lockscreen & selalu bangun di semua tablet.
                   </Text>
                 </TouchableOpacity>
 
@@ -208,10 +208,10 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                     styles.modeChoiceTitle,
                     screenSchedulerSleepMode === 'turn_off' && styles.modeChoiceTitleActive
                   ]}>
-                    ✓ Matikan Layar Total
+                    ✓ Mode Hybrid (Dim + Mati Layar)
                   </Text>
                   <Text style={styles.modeChoiceDesc}>
-                    Layar & lampu backlight padam total (hemat daya IPS). Dibangunkan otomatis oleh alarm wake saat jadwal nyala.
+                    Kecerahan di-dim ke 0% DULU, lalu layar dimatikan total (hemat daya IPS). Memerlukan izin bangun layar aktif.
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -226,13 +226,13 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                 </TouchableOpacity>
               </View>
               <Text style={styles.subSectionSubtitle}>
-                Mode Matikan Layar Total memerlukan izin-izin sistem di bawah ini agar tablet dapat menyalakan layar otomatis di pagi hari.
+                Mode Hybrid (Dim + Mati Layar) memerlukan izin-izin sistem di bawah ini agar tablet dapat menyalakan layar otomatis di pagi hari.
               </Text>
 
               {hasMissingPerms && screenSchedulerSleepMode === 'turn_off' && (
                 <View style={styles.warningBox}>
                   <Text style={styles.warningText}>
-                    ⚠️ Ada izin yang belum aktif! Pada tablet ini, Mode Matikan Layar Total berisiko gagal menyalakan layar di pagi hari. Aktifkan izin di bawah, atau gunakan Mode Redup (Dim 0%).
+                    ⚠️ Ada izin yang belum aktif! Pada tablet ini, Mode Hybrid (Dim + Mati Layar) berisiko gagal menyalakan layar di pagi hari. Aktifkan izin di bawah, atau gunakan Mode Dim.
                   </Text>
                 </View>
               )}

@@ -1209,6 +1209,11 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                         // branches: the accessibility path locks the screen too.
                         ScreenStateReceiver.markDeliberateScreenOff(reactApplicationContext)
 
+                        // Hybrid mode: Always dim window brightness to near-zero first so screen is black
+                        val layoutParams = activity.window.attributes
+                        layoutParams.screenBrightness = 0.001f
+                        activity.window.attributes = layoutParams
+
                         val dpm = reactApplicationContext.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
                         val adminComponent = ComponentName(reactApplicationContext, DeviceAdminReceiver::class.java)
                         if (dpm.isDeviceOwnerApp(reactApplicationContext.packageName) || dpm.isAdminActive(adminComponent)) {
@@ -1217,7 +1222,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                             wakeLock = null
                             dpm.lockNow()
                             val method = if (dpm.isDeviceOwnerApp(reactApplicationContext.packageName)) "Device Owner" else "Device Admin"
-                            android.util.Log.d("KioskModule", "Screen turned OFF via $method lockNow()")
+                            android.util.Log.d("KioskModule", "Screen turned OFF via $method lockNow() (with dim)")
                             promise.resolve(true)
                         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && FreeKioskAccessibilityService.isRunning()) {
                             // AccessibilityService fallback (API 28+): truly lock screen without Device Owner
@@ -1225,25 +1230,15 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                             wakeLock = null
                             val ok = FreeKioskAccessibilityService.performAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
                             if (ok) {
-                                android.util.Log.d("KioskModule", "Screen locked via AccessibilityService GLOBAL_ACTION_LOCK_SCREEN")
+                                android.util.Log.d("KioskModule", "Screen locked via AccessibilityService GLOBAL_ACTION_LOCK_SCREEN (with dim)")
                                 promise.resolve(true)
                             } else {
-                                // GLOBAL_ACTION_LOCK_SCREEN failed, fall through to brightness fallback
-                                val layoutParams = activity.window.attributes
-                                layoutParams.screenBrightness = 0.001f
-                                activity.window.attributes = layoutParams
                                 android.util.Log.d("KioskModule", "GLOBAL_ACTION_LOCK_SCREEN failed, dimmed brightness as fallback")
                                 promise.resolve(true)
                             }
                         } else {
                             // Last resort: dim brightness to 0 (screen appears black)
                             // IMPORTANT: Do NOT clear FLAG_KEEP_SCREEN_ON!
-                            // The screen must stay "on" internally so JS timers keep running
-                            // and can trigger the wake-up at the scheduled time.
-                            val layoutParams = activity.window.attributes
-                            layoutParams.screenBrightness = 0.001f  // Near-zero, screen appears black
-                            activity.window.attributes = layoutParams
-                            
                             android.util.Log.d("KioskModule", "Screen dimmed to near-0 brightness (no Device Owner, no AccessibilityService)")
                             promise.resolve(true)
                         }
