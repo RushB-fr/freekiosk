@@ -31,6 +31,21 @@ interface KioskModuleInterface {
   setKeepScreenOn(enabled: boolean): Promise<boolean>;
   setAutoWakeOnScreenOff(enabled: boolean): Promise<boolean>;
   setScreenSchedulerSleepMode(mode: 'dim' | 'turn_off'): Promise<boolean>;
+  // Wake Permissions & Diagnostics
+  checkWakePermissions(): Promise<{
+    canDrawOverlays: boolean;
+    canScheduleExactAlarms: boolean;
+    areNotificationsEnabled: boolean;
+    isIgnoringBatteryOptimizations: boolean;
+    isDeviceOwner: boolean;
+  }>;
+  canScheduleExactAlarms(): Promise<boolean>;
+  requestScheduleExactAlarms(): Promise<boolean>;
+  canDrawOverlays(): Promise<boolean>;
+  requestOverlayPermission(): Promise<boolean>;
+  areNotificationsEnabled(): Promise<boolean>;
+  requestNotificationPermission(): Promise<boolean>;
+  openOemBackgroundSettings(): Promise<boolean>;
   // Screen scheduler alarms (AlarmManager — works even when screen is off)
   scheduleScreenWake(wakeTimeMs: number): Promise<boolean>;
   scheduleScreenSleep(sleepTimeMs: number): Promise<boolean>;

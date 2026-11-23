@@ -31,6 +31,10 @@ import android.accessibilityservice.AccessibilityService
 import android.os.Build
 import android.os.PowerManager
 import android.view.WindowManager
+import android.provider.Settings
+import android.net.Uri
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ActivityCompat
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import java.net.Inet4Address
@@ -1429,6 +1433,208 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("ERROR", "Failed to set sleep mode: ${e.message}")
+        }
+    }
+
+    /**
+     * Check all permissions critical for waking the tablet when screen is turned off.
+     * Returns a map with booleans for each permission:
+     * - canDrawOverlays: SYSTEM_ALERT_WINDOW (display over other apps)
+     * - canScheduleExactAlarms: SCHEDULE_EXACT_ALARM on Android 12+
+     * - areNotificationsEnabled: POST_NOTIFICATIONS (needed for fullScreenIntent wake on Android 13+)
+     * - isIgnoringBatteryOptimizations: Battery unrestricted
+     * - isDeviceOwner: Device Owner mode active
+     */
+    @ReactMethod
+    fun checkWakePermissions(promise: Promise) {
+        try {
+            val ctx = reactApplicationContext
+            val map = Arguments.createMap()
+
+            // 1. canDrawOverlays (Display over other apps)
+            val canDraw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Settings.canDrawOverlays(ctx)
+            } else true
+            map.putBoolean("canDrawOverlays", canDraw)
+
+            // 2. canScheduleExactAlarms (Android 12+)
+            val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val am = ctx.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+                am.canScheduleExactAlarms()
+            } else true
+            map.putBoolean("canScheduleExactAlarms", canExact)
+
+            // 3. areNotificationsEnabled
+            val notifs = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+            map.putBoolean("areNotificationsEnabled", notifs)
+
+            // 4. isIgnoringBatteryOptimizations
+            val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val batteryIgnored = pm.isIgnoringBatteryOptimizations(ctx.packageName)
+            map.putBoolean("isIgnoringBatteryOptimizations", batteryIgnored)
+
+            // 5. isDeviceOwner
+            val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            map.putBoolean("isDeviceOwner", dpm.isDeviceOwnerApp(ctx.packageName))
+
+            promise.resolve(map)
+        } catch (e: Exception) {
+            promise.reject("ERROR", "Failed to check wake permissions: ${e.message}")
+        }
+    }
+
+    @ReactMethod
+    fun canScheduleExactAlarms(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val am = reactApplicationContext.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+                promise.resolve(am.canScheduleExactAlarms())
+            } else {
+                promise.resolve(true)
+            }
+        } catch (e: Exception) {
+            promise.resolve(true)
+        }
+    }
+
+    @ReactMethod
+    fun requestScheduleExactAlarms(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = Uri.parse("package:${reactApplicationContext.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                reactApplicationContext.startActivity(intent)
+                promise.resolve(true)
+            } else {
+                promise.resolve(true)
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("KioskModule", "requestScheduleExactAlarms failed: ${e.message}")
+            promise.resolve(false)
+        }
+    }
+
+    @ReactMethod
+    fun canDrawOverlays(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                promise.resolve(Settings.canDrawOverlays(reactApplicationContext))
+            } else {
+                promise.resolve(true)
+            }
+        } catch (e: Exception) {
+            promise.resolve(true)
+        }
+    }
+
+    @ReactMethod
+    fun requestOverlayPermission(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:${reactApplicationContext.packageName}")
+                ).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                reactApplicationContext.startActivity(intent)
+                promise.resolve(true)
+            } else {
+                promise.resolve(true)
+            }
+        } catch (e: Exception) {
+            promise.resolve(false)
+        }
+    }
+
+    @ReactMethod
+    fun areNotificationsEnabled(promise: Promise) {
+        try {
+            promise.resolve(NotificationManagerCompat.from(reactApplicationContext).areNotificationsEnabled())
+        } catch (e: Exception) {
+            promise.resolve(true)
+        }
+    }
+
+    @ReactMethod
+    fun requestNotificationPermission(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val activity = reactApplicationContext.currentActivity
+                if (activity != null) {
+                    ActivityCompat.requestPermissions(
+                        activity,
+                        arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                        1005
+                    )
+                    promise.resolve(true)
+                    return
+                }
+            }
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, reactApplicationContext.packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            reactApplicationContext.startActivity(intent)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            promise.resolve(false)
+        }
+    }
+
+    @ReactMethod
+    fun openOemBackgroundSettings(promise: Promise) {
+        try {
+            val ctx = reactApplicationContext
+            val pkg = ctx.packageName
+            val intent = Intent()
+            val manufacturer = Build.MANUFACTURER.lowercase()
+            when {
+                manufacturer.contains("xiaomi") || manufacturer.contains("redmi") -> {
+                    intent.component = ComponentName(
+                        "com.miui.securitycenter",
+                        "com.miui.permcenter.autostart.AutoStartManagementActivity"
+                    )
+                }
+                manufacturer.contains("oppo") || manufacturer.contains("realme") -> {
+                    intent.component = ComponentName(
+                        "com.coloros.safecenter",
+                        "com.coloros.safecenter.permission.startup.StartupAppListActivity"
+                    )
+                }
+                manufacturer.contains("vivo") -> {
+                    intent.component = ComponentName(
+                        "com.vivo.permissionmanager",
+                        "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"
+                    )
+                }
+                manufacturer.contains("huawei") || manufacturer.contains("honor") -> {
+                    intent.component = ComponentName(
+                        "com.huawei.systemmanager",
+                        "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"
+                    )
+                }
+                else -> {
+                    intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                    intent.data = Uri.parse("package:$pkg")
+                }
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(intent)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            try {
+                val fallbackIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:${reactApplicationContext.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                reactApplicationContext.startActivity(fallbackIntent)
+                promise.resolve(true)
+            } catch (e2: Exception) {
+                promise.resolve(false)
+            }
         }
     }
 

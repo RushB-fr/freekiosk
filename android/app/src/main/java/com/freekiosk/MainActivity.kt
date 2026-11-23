@@ -306,6 +306,9 @@ class MainActivity : ReactActivity() {
     // Request camera permission for motion detection
     requestCameraPermission()
 
+    // Request notification permission for Android 13+ (needed for fullScreenIntent wake)
+    requestNotificationPermission()
+
     // Adjust content padding when the soft keyboard appears.
     // In immersive/kiosk mode adjustResize is ignored, so we listen for IME insets
     // and manually add bottom padding so WebView form fields stay visible.
@@ -499,6 +502,25 @@ class MainActivity : ReactActivity() {
       } catch (_: Exception) {}
     } else {
       ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES), 1004)
+    }
+  }
+
+  private fun requestNotificationPermission() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+        == PackageManager.PERMISSION_GRANTED) return
+
+    if (devicePolicyManager.isDeviceOwnerApp(packageName)) {
+      try {
+        devicePolicyManager.setPermissionGrantState(
+          adminComponent,
+          packageName,
+          Manifest.permission.POST_NOTIFICATIONS,
+          DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
+        )
+      } catch (_: Exception) {}
+    } else {
+      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1005)
     }
   }
 

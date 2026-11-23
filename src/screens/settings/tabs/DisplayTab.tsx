@@ -3,7 +3,8 @@
  * Focused strictly on: Tablet Daily Schedule (On/Off) and Brightness.
  */
 
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import KioskModule from '../../../utils/KioskModule';
 import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import {
   SettingsSection,
@@ -215,6 +216,132 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                 </TouchableOpacity>
               </View>
             </View>
+
+            {/* Status Perizinan Bangun Layar */}
+            <View style={styles.subSection}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs }}>
+                <Text style={styles.subSectionTitle}>Status Izin Bangun Layar</Text>
+                <TouchableOpacity onPress={refreshWakePerms} activeOpacity={0.7}>
+                  <Text style={{ ...Typography.caption, color: Colors.primary, fontWeight: '700' }}>Periksa Ulang ↻</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.subSectionSubtitle}>
+                Mode Matikan Layar Total memerlukan izin-izin sistem di bawah ini agar tablet dapat menyalakan layar otomatis di pagi hari.
+              </Text>
+
+              {hasMissingPerms && screenSchedulerSleepMode === 'turn_off' && (
+                <View style={styles.warningBox}>
+                  <Text style={styles.warningText}>
+                    ⚠️ Ada izin yang belum aktif! Pada tablet ini, Mode Matikan Layar Total berisiko gagal menyalakan layar di pagi hari. Aktifkan izin di bawah, atau gunakan Mode Redup (Dim 0%).
+                  </Text>
+                </View>
+              )}
+
+              {/* Item 1: Display Over Apps */}
+              <View style={styles.permRow}>
+                <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                  <Text style={styles.permName}>
+                    {wakePerms.canDrawOverlays ? '✅' : '❌'} Tampil di Atas Aplikasi Lain
+                  </Text>
+                  <Text style={styles.permDesc}>
+                    Diperlukan agar alarm dapat membuka layar aplikasi dari latar belakang.
+                  </Text>
+                </View>
+                {!wakePerms.canDrawOverlays && (
+                  <TouchableOpacity
+                    style={styles.grantBtn}
+                    onPress={async () => {
+                      await KioskModule?.requestOverlayPermission();
+                      setTimeout(refreshWakePerms, 1000);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.grantBtnText}>Aktifkan</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {/* Item 2: Exact Alarm */}
+              <View style={styles.permRow}>
+                <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                  <Text style={styles.permName}>
+                    {wakePerms.canScheduleExactAlarms ? '✅' : '❌'} Alarm & Pengingat Tepat Waktu
+                  </Text>
+                  <Text style={styles.permDesc}>
+                    Diperlukan agar jam bangun pagi tidak ditunda oleh mode hemat daya Android (Doze).
+                  </Text>
+                </View>
+                {!wakePerms.canScheduleExactAlarms && (
+                  <TouchableOpacity
+                    style={styles.grantBtn}
+                    onPress={async () => {
+                      await KioskModule?.requestScheduleExactAlarms();
+                      setTimeout(refreshWakePerms, 1000);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.grantBtnText}>Aktifkan</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {/* Item 3: Notifications */}
+              <View style={styles.permRow}>
+                <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                  <Text style={styles.permName}>
+                    {wakePerms.areNotificationsEnabled ? '✅' : '❌'} Izin Notifikasi Layar Penuh
+                  </Text>
+                  <Text style={styles.permDesc}>
+                    Diperlukan Android 13/14 untuk menyalakan panel layar saat alarm berbunyi.
+                  </Text>
+                </View>
+                {!wakePerms.areNotificationsEnabled && (
+                  <TouchableOpacity
+                    style={styles.grantBtn}
+                    onPress={async () => {
+                      await KioskModule?.requestNotificationPermission();
+                      setTimeout(refreshWakePerms, 1000);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.grantBtnText}>Aktifkan</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {/* Item 4: Battery Optimization */}
+              <View style={styles.permRow}>
+                <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                  <Text style={styles.permName}>
+                    {wakePerms.isIgnoringBatteryOptimizations ? '✅' : '❌'} Optimasi Baterai (Bebas Batasan)
+                  </Text>
+                  <Text style={styles.permDesc}>
+                    Mencegah Android mematikan proses FreeKiosk saat tablet dibiarkan semalaman.
+                  </Text>
+                </View>
+                {!wakePerms.isIgnoringBatteryOptimizations && (
+                  <TouchableOpacity
+                    style={styles.grantBtn}
+                    onPress={async () => {
+                      await KioskModule?.requestIgnoreBatteryOptimizations();
+                      setTimeout(refreshWakePerms, 1000);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.grantBtnText}>Buka</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {/* OEM special button */}
+              <TouchableOpacity
+                style={styles.oemBtn}
+                onPress={() => KioskModule?.openOemBackgroundSettings()}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.oemBtnText}>⚙️ Buka Pengaturan Khusus Tablet (Autostart / Pop-up)</Text>
+              </TouchableOpacity>
+            </View>
           </>
         )}
       </SettingsSection>
@@ -310,6 +437,68 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Colors.textSecondary,
     lineHeight: 15,
+  },
+  warningBox: {
+    backgroundColor: '#fff3cd',
+    borderColor: '#ffeeba',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
+  warningText: {
+    ...Typography.caption,
+    fontSize: 12,
+    color: '#856404',
+    lineHeight: 17,
+    fontWeight: '600',
+  },
+  permRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: Spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.divider,
+  },
+  permName: {
+    ...Typography.body,
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.textPrimary,
+  },
+  permDesc: {
+    ...Typography.caption,
+    fontSize: 11,
+    color: Colors.textSecondary,
+    lineHeight: 15,
+  },
+  grantBtn: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  grantBtnText: {
+    ...Typography.caption,
+    color: '#ffffff',
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  oemBtn: {
+    marginTop: Spacing.sm,
+    padding: Spacing.sm,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.cardBackground,
+    alignItems: 'center',
+  },
+  oemBtnText: {
+    ...Typography.caption,
+    color: Colors.primary,
+    fontWeight: '600',
+    fontSize: 12,
   },
   subSectionSubtitle: {
     ...Typography.caption,
