@@ -1447,30 +1447,43 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             val map = Arguments.createMap()
 
             // 1. canDrawOverlays (Display over other apps)
-            val canDraw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                Settings.canDrawOverlays(ctx)
-            } else true
+            val canDraw = try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    Settings.canDrawOverlays(ctx)
+                } else true
+            } catch (_: Exception) { true }
             map.putBoolean("canDrawOverlays", canDraw)
 
             // 2. canScheduleExactAlarms (Android 12+)
-            val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val am = ctx.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-                am.canScheduleExactAlarms()
-            } else true
+            val canExact = try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val am = ctx.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
+                    am?.canScheduleExactAlarms() ?: true
+                } else true
+            } catch (_: Exception) { true }
             map.putBoolean("canScheduleExactAlarms", canExact)
 
             // 3. areNotificationsEnabled
-            val notifs = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+            val notifs = try {
+                NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+            } catch (_: Exception) { true }
             map.putBoolean("areNotificationsEnabled", notifs)
 
             // 4. isIgnoringBatteryOptimizations
-            val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
-            val batteryIgnored = pm.isIgnoringBatteryOptimizations(ctx.packageName)
+            val batteryIgnored = try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val pm = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    pm?.isIgnoringBatteryOptimizations(ctx.packageName) ?: true
+                } else true
+            } catch (_: Exception) { true }
             map.putBoolean("isIgnoringBatteryOptimizations", batteryIgnored)
 
             // 5. isDeviceOwner
-            val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-            map.putBoolean("isDeviceOwner", dpm.isDeviceOwnerApp(ctx.packageName))
+            val isOwner = try {
+                val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                dpm?.isDeviceOwnerApp(ctx.packageName) == true
+            } catch (_: Exception) { false }
+            map.putBoolean("isDeviceOwner", isOwner)
 
             promise.resolve(map)
         } catch (e: Exception) {
@@ -1482,8 +1495,8 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     fun canScheduleExactAlarms(promise: Promise) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val am = reactApplicationContext.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-                promise.resolve(am.canScheduleExactAlarms())
+                val am = reactApplicationContext.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
+                promise.resolve(am?.canScheduleExactAlarms() ?: true)
             } else {
                 promise.resolve(true)
             }
