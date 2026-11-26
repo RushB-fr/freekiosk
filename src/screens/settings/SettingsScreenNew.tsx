@@ -197,6 +197,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [keepScreenOn, setKeepScreenOn] = useState<boolean>(true);
   const [autoWakeOnScreenOff, setAutoWakeOnScreenOff] = useState<boolean>(false);
   const [otgAlwaysOn, setOtgAlwaysOn] = useState<boolean>(false);
+  const [thermalProtectionEnabled, setThermalProtectionEnabled] = useState<boolean>(false);
   const [showScheduleRuleEditor, setShowScheduleRuleEditor] = useState<boolean>(false);
   const [editingScheduleRule, setEditingScheduleRule] = useState<ScreenScheduleRule | null>(null);
   
@@ -711,6 +712,9 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
 
     const savedOtgAlwaysOn = await StorageService.getOtgAlwaysOn();
     setOtgAlwaysOn(savedOtgAlwaysOn);
+
+    const savedThermalProtection = await StorageService.getThermalProtectionEnabled();
+    setThermalProtectionEnabled(savedThermalProtection);
 
     // Inactivity Return to Home settings
     const savedInactivityReturnEnabled = await StorageService.getInactivityReturnEnabled();
@@ -1629,6 +1633,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveAutoWakeOnScreenOff(autoWakeOnScreenOff);
     await StorageService.saveOtgAlwaysOn(otgAlwaysOn);
     KioskModule.setOtgAlwaysOn?.(otgAlwaysOn).catch(() => {});
+    await StorageService.saveThermalProtectionEnabled(thermalProtectionEnabled);
+    KioskModule.setThermalProtectionEnabled?.(thermalProtectionEnabled).catch(() => {});
     await StorageService.saveStatusBarEnabled(statusBarEnabled);
     await StorageService.saveStatusBarOnOverlay(statusBarOnOverlay);
     await StorageService.saveStatusBarOnReturn(statusBarOnReturn);
@@ -2332,6 +2338,12 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               setOtgAlwaysOn(val);
               StorageService.saveOtgAlwaysOn(val).catch(() => {});
               KioskModule.setOtgAlwaysOn?.(val).catch(() => {});
+            }}
+            thermalProtectionEnabled={thermalProtectionEnabled}
+            onThermalProtectionEnabledChange={(val) => {
+              setThermalProtectionEnabled(val);
+              StorageService.saveThermalProtectionEnabled(val).catch(() => {});
+              KioskModule.setThermalProtectionEnabled?.(val).catch(() => {});
             }}
             onAddScheduleRule={() => {
               setEditingScheduleRule(null);

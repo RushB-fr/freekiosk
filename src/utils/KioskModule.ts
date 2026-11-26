@@ -91,6 +91,16 @@ interface KioskModuleInterface {
   setOtgAlwaysOn(enabled: boolean): Promise<boolean>;
   getConnectedUsbDevicesCount(): Promise<number>;
   openOemOtgSettings(): Promise<boolean>;
+  // Thermal Protection (Overheat popup auto-dismiss + cool-down)
+  setThermalProtectionEnabled(enabled: boolean): Promise<boolean>;
+  getThermalStatus(): Promise<{
+    temperatureC: number;
+    isOverheating: boolean;
+    isCharging: boolean;
+    isCoolingDown: boolean;
+    isAccessibilityEnabled: boolean;
+  }>;
+  openAccessibilitySettings(): Promise<boolean>;
 }
 
 const { KioskModule } = NativeModules;

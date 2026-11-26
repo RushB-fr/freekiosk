@@ -708,6 +708,76 @@ class FreeKioskAccessibilityService : AccessibilityService() {
         } catch (e: Exception) {
             Log.w(TAG, "Failed to update foreground package for blocking overlays: ${e.message}")
         }
+
+        // Auto-dismiss thermal/overheat system pop-ups when Thermal Protection is enabled
+        if (pkg != packageName) {
+            try {
+                val prefs = getSharedPreferences("FreeKioskSettings", android.content.Context.MODE_PRIVATE)
+                if (prefs.getBoolean("thermal_protection_enabled", false)) {
+                    tryDismissOverheatDialog()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Thermal dialog check error: ${e.message}")
+            }
+        }
+    }
+
+    private fun tryDismissOverheatDialog() {
+        val root = rootInActiveWindow ?: return
+        try {
+            val allText = StringBuilder()
+            val buttons = mutableListOf<AccessibilityNodeInfo>()
+            collectNodes(root, allText, buttons)
+
+            val combined = allText.toString().lowercase()
+            val overheatKeywords = listOf(
+                "terlalu panas", "suhu terlalu tinggi", "panas berlebih",
+                "pengisian daya dijeda", "pengisian daya dihentikan",
+                "temperature is too high", "high temperature", "overheat",
+                "device is overheating", "charging paused", "charging stopped",
+                "cooling down", "suhu tinggi"
+            )
+            if (overheatKeywords.none { combined.contains(it) }) return
+
+            val dismissKeywords = listOf("ok", "tutup", "close", "mengerti", "got it", "dismiss", "abaikan", "ignore")
+            for (btn in buttons) {
+                val label = (btn.text?.toString() ?: btn.contentDescription?.toString() ?: "").trim().lowercase()
+                if (dismissKeywords.any { label == it || label.contains(it) }) {
+                    btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    Log.i(TAG, "Auto-clicked overheat dialog button: '$label'")
+                    return
+                }
+            }
+            // Fallback: click standard Android dialog button1/button2 or press Back
+            for (btnId in listOf("android:id/button1", "android:id/button2")) {
+                val nodes = root.findAccessibilityNodeInfosByViewId(btnId)
+                if (!nodes.isNullOrEmpty()) {
+                    nodes[0].performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    Log.i(TAG, "Auto-clicked overheat dialog $btnId")
+                    return
+                }
+            }
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            Log.i(TAG, "Auto-dismissed overheat dialog via GLOBAL_ACTION_BACK")
+        } finally {
+            try { root.recycle() } catch (_: Exception) {}
+        }
+    }
+
+    private fun collectNodes(
+        node: AccessibilityNodeInfo?,
+        textOut: StringBuilder,
+        buttonsOut: MutableList<AccessibilityNodeInfo>
+    ) {
+        if (node == null) return
+        node.text?.let { textOut.append(it).append(' ') }
+        node.contentDescription?.let { textOut.append(it).append(' ') }
+        if (node.isClickable && (node.className?.toString()?.contains("Button", ignoreCase = true) == true || node.text != null)) {
+            buttonsOut.add(node)
+        }
+        for (i in 0 until node.childCount) {
+            collectNodes(node.getChild(i), textOut, buttonsOut)
+        }
     }
 
     override fun onInterrupt() {

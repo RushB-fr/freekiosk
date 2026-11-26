@@ -125,6 +125,10 @@ export interface DisplayTabProps {
   // USB & OTG
   otgAlwaysOn?: boolean;
   onOtgAlwaysOnChange?: (value: boolean) => void;
+
+  // Thermal Protection
+  thermalProtectionEnabled?: boolean;
+  onThermalProtectionEnabledChange?: (value: boolean) => void;
 }
 
 const DisplayTab: React.FC<DisplayTabProps> = ({
@@ -144,9 +148,18 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   onAutoWakeOnScreenOffChange = () => {},
   otgAlwaysOn = false,
   onOtgAlwaysOnChange = () => {},
+  thermalProtectionEnabled = false,
+  onThermalProtectionEnabledChange = () => {},
 }) => {
   const [canWriteSysBrightness, setCanWriteSysBrightness] = useState<boolean>(true);
   const [usbDeviceCount, setUsbDeviceCount] = useState<number>(0);
+  const [thermalStatus, setThermalStatus] = useState<{
+    temperatureC: number;
+    isOverheating: boolean;
+    isCharging: boolean;
+    isCoolingDown: boolean;
+    isAccessibilityEnabled: boolean;
+  } | null>(null);
   const [wakePerms, setWakePerms] = useState({
     canDrawOverlays: true,
     canScheduleExactAlarms: true,
@@ -181,6 +194,9 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
       .catch(() => {});
     KioskModule?.getConnectedUsbDevicesCount?.()
       .then((count) => setUsbDeviceCount(typeof count === 'number' ? count : 0))
+      .catch(() => {});
+    KioskModule?.getThermalStatus?.()
+      .then((st) => st && setThermalStatus(st))
       .catch(() => {});
   }, [refreshWakePerms]);
 
@@ -523,6 +539,72 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
             <Text style={styles.oemBtnText}>⚙️ Buka Pengaturan OTG Tablet</Text>
           </TouchableOpacity>
         </View>
+      </SettingsSection>
+
+      {/* 5. Proteksi Panas & Overheat */}
+      <SettingsSection title="Proteksi Panas & Overheat" icon="shield-alert">
+        <SettingsSwitch
+          label="Tutup Pop-up Panas & Mode Pendinginan"
+          hint="Otomatis menutup pop-up sistem saat tablet kepanasan dan menurunkan kecerahan sementara ke 30% agar suhu cepat turun dan pengisian daya kembali normal."
+          value={thermalProtectionEnabled}
+          onValueChange={(val) => {
+            onThermalProtectionEnabledChange(val);
+            KioskModule?.getThermalStatus?.()
+              .then((st) => st && setThermalStatus(st))
+              .catch(() => {});
+          }}
+        />
+
+        {thermalProtectionEnabled && (
+          <View style={styles.subSection}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs }}>
+              <Text style={styles.permName}>
+                Suhu Baterai: {thermalStatus ? `${thermalStatus.temperatureC.toFixed(1)}°C` : '—'}
+                {thermalStatus?.isCoolingDown ? ' (Mode Pendinginan Aktif)' : ''}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  KioskModule?.getThermalStatus?.()
+                    .then((st) => st && setThermalStatus(st))
+                    .catch(() => {});
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={{ ...Typography.caption, color: Colors.primary, fontWeight: '700' }}>Periksa ↻</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.permDesc}>
+              Status Pengisian: {thermalStatus ? (thermalStatus.isCharging ? '⚡ Mengisi Daya' : '⏸️ Tidak Mengisi / Dijeda') : '—'}
+            </Text>
+
+            <View style={[styles.permRow, { marginTop: Spacing.xs }]}>
+              <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                <Text style={styles.permName}>
+                  {thermalStatus?.isAccessibilityEnabled ? '✅' : '❌'} Layanan Aksesibilitas (Auto-Klik Pop-up)
+                </Text>
+                <Text style={styles.permDesc}>
+                  Diperlukan agar aplikasi dapat otomatis menekan tombol OK/Tutup pada pop-up overheat sistem Android.
+                </Text>
+              </View>
+              {!thermalStatus?.isAccessibilityEnabled && (
+                <TouchableOpacity
+                  style={styles.grantBtn}
+                  onPress={async () => {
+                    await KioskModule?.openAccessibilitySettings?.();
+                    setTimeout(() => {
+                      KioskModule?.getThermalStatus?.()
+                        .then((st) => st && setThermalStatus(st))
+                        .catch(() => {});
+                    }, 1500);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.grantBtnText}>Aktifkan</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        )}
       </SettingsSection>
     </View>
   );

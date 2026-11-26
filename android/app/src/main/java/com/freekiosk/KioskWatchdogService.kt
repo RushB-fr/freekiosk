@@ -91,13 +91,16 @@ class KioskWatchdogService : Service() {
         }
 
         /** True when something in the app needs the process alive while backgrounded. */
-        private fun needsKeepAlive(context: Context): Boolean =
-            readFlag(context, "@kiosk_mqtt_enabled") ||
-            readFlag(context, "@cloud_enrolled") ||
-            readFlag(context, "@kiosk_screen_scheduler_enabled") ||
-            readFlag(context, "@kiosk_otg_always_on") ||
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getBoolean("otg_always_on", false)
+        private fun needsKeepAlive(context: Context): Boolean {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            return readFlag(context, "@kiosk_mqtt_enabled") ||
+                readFlag(context, "@cloud_enrolled") ||
+                readFlag(context, "@kiosk_screen_scheduler_enabled") ||
+                readFlag(context, "@kiosk_otg_always_on") ||
+                prefs.getBoolean("otg_always_on", false) ||
+                readFlag(context, "@kiosk_thermal_protection_enabled") ||
+                prefs.getBoolean("thermal_protection_enabled", false)
+        }
 
         private fun start(context: Context, keepAliveOnly: Boolean) {
             try {
@@ -217,11 +220,12 @@ class KioskWatchdogService : Service() {
         // is just as backgrounded as one without it, and its heartbeat stops the same way.
         maybeRunCloudHeartbeat()
 
-        // Keep USB OTG active every ~60s (6 cycles of 10s) when enabled
+        // Keep USB OTG active & monitor thermal state every ~60s (6 cycles of 10s) when enabled
         otgTickCounter++
         if (otgTickCounter >= 6) {
             otgTickCounter = 0
             KioskModule.applyOtgAlwaysOnSetting(this)
+            KioskModule.checkAndHandleThermalState(this)
         }
 
         // #234: keep-alive mode never relaunches anything. FreeKiosk is a normal app here,

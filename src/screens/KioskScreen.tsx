@@ -2094,6 +2094,15 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         console.error('[KioskScreen] Error setting OTG always on:', error);
       }
 
+      // Load Thermal Protection setting
+      const savedThermalProtection = bool(K.THERMAL_PROTECTION_ENABLED, false);
+      try {
+        await KioskModule.setThermalProtectionEnabled?.(savedThermalProtection);
+        console.log('[KioskScreen] Thermal protection:', savedThermalProtection);
+      } catch (error) {
+        console.error('[KioskScreen] Error setting thermal protection:', error);
+      }
+
       // Load Inactivity Return to Home settings
       const savedInactivityReturnEnabled = bool(K.INACTIVITY_RETURN_ENABLED, false);
       const savedInactivityReturnDelay = num(K.INACTIVITY_RETURN_DELAY, 60000);

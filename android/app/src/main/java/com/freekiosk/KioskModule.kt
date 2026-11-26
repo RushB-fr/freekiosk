@@ -89,23 +89,27 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             }
         }
 
+        @Volatile
+        var isThermalCoolingDown = false
+            private set
+
         /**
-         * Keep USB OTG active by writing known OEM OTG settings (when permitted via Device Owner
-         * or WRITE_SETTINGS/WRITE_SECURE_SETTINGS) and pinging UsbManager so the USB host controller
-         * doesn't auto-suspend after idle timeouts (e.g. 10-minute OTG auto-off on ColorOS/MIUI/etc).
+         * Keep USB OTG active ONLY when an existing OS OTG setting was turned off ("0").
+         * Reading current value before writing guarantees we NEVER fire ContentObserver
+         * or re-enumerate/relog USB RFID/barcode scanners on Infinix/Tecno/etc. every 60s.
          */
         fun applyOtgAlwaysOnSetting(context: Context) {
             try {
                 val prefs = context.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
                 if (!prefs.getBoolean("otg_always_on", false)) return
 
-                // 1. Ping UsbManager to keep host stack aware
+                // 1. Read-only check on UsbManager (never resets or re-enumerates USB bus)
                 try {
                     val usbManager = context.getSystemService(Context.USB_SERVICE) as? UsbManager
                     usbManager?.deviceList
                 } catch (_: Exception) {}
 
-                // 2. Write known OTG keys if permitted (Device Owner or WRITE_SETTINGS / WRITE_SECURE_SETTINGS)
+                // 2. Only write "1" if a known OTG key actually exists AND is currently "0"
                 val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
                 val adminComponent = ComponentName(context, DeviceAdminReceiver::class.java)
                 val isOwner = dpm?.isDeviceOwnerApp(context.packageName) == true
@@ -113,24 +117,99 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
 
                 val otgKeys = listOf("otg_switch", "oppo_otg_switch", "usb_otg_enable", "persist.sys.oplus.otg_support")
                 for (key in otgKeys) {
-                    if (isOwner && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        try { dpm?.setGlobalSetting(adminComponent, key, "1") } catch (_: Exception) {}
-                        try { dpm?.setSecureSetting(adminComponent, key, "1") } catch (_: Exception) {}
-                        try { dpm?.setSystemSetting(adminComponent, key, "1") } catch (_: Exception) {}
+                    val curSys = try { Settings.System.getString(context.contentResolver, key) } catch (_: Exception) { null }
+                    if (curSys == "0") {
+                        if (isOwner && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            try { dpm?.setSystemSetting(adminComponent, key, "1") } catch (_: Exception) {}
+                        }
+                        if (canWriteSys) {
+                            try { Settings.System.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
+                        }
                     }
-                    if (canWriteSys) {
-                        try { Settings.System.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
+
+                    val curGlobal = try { Settings.Global.getString(context.contentResolver, key) } catch (_: Exception) { null }
+                    if (curGlobal == "0") {
+                        if (isOwner) {
+                            try { dpm?.setGlobalSetting(adminComponent, key, "1") } catch (_: Exception) {}
+                        }
+                        try { Settings.Global.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
                     }
-                    try { Settings.Global.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
-                    try { Settings.Secure.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
+
+                    val curSecure = try { Settings.Secure.getString(context.contentResolver, key) } catch (_: Exception) { null }
+                    if (curSecure == "0") {
+                        if (isOwner) {
+                            try { dpm?.setSecureSetting(adminComponent, key, "1") } catch (_: Exception) {}
+                        }
+                        try { Settings.Secure.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
+                    }
                 }
                 if (isOwner) {
-                    try {
-                        dpm?.setGlobalSetting(adminComponent, "oneplus_otg_auto_disable", "0")
-                    } catch (_: Exception) {}
+                    val autoDisable = try { Settings.Global.getString(context.contentResolver, "oneplus_otg_auto_disable") } catch (_: Exception) { null }
+                    if (autoDisable == "1") {
+                        try { dpm?.setGlobalSetting(adminComponent, "oneplus_otg_auto_disable", "0") } catch (_: Exception) {}
+                    }
                 }
             } catch (e: Exception) {
                 android.util.Log.w("KioskModule", "applyOtgAlwaysOnSetting error: ${e.message}")
+            }
+        }
+
+        /**
+         * Monitor battery temperature. When overheating (>= 45°C or BATTERY_HEALTH_OVERHEAT),
+         * enter cool-down mode (reduce backlight brightness to 30% to shed heat while hardware
+         * PMIC pauses charging). Once cooled down (<= 40°C and healthy), restore normal brightness
+         * so charging and full operation resume cleanly.
+         */
+        fun checkAndHandleThermalState(context: Context) {
+            try {
+                val prefs = context.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
+                if (!prefs.getBoolean("thermal_protection_enabled", false)) {
+                    if (isThermalCoolingDown) {
+                        isThermalCoolingDown = false
+                    }
+                    return
+                }
+
+                val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
+                val tempC = tempTenths / 10.0
+                val health = batteryIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
+                    ?: BatteryManager.BATTERY_HEALTH_UNKNOWN
+                val isOverheat = (tempC >= 45.0) || (health == BatteryManager.BATTERY_HEALTH_OVERHEAT)
+
+                val activity = currentInstance?.reactApplicationContext?.currentActivity
+
+                if (isOverheat && !isThermalCoolingDown) {
+                    isThermalCoolingDown = true
+                    android.util.Log.w("KioskModule", "🔥 Overheat detected (${tempC}°C) — entering cool-down mode (brightness 30%)")
+                    activity?.runOnUiThread {
+                        try {
+                            val lp = activity.window.attributes
+                            lp.screenBrightness = 0.30f
+                            activity.window.attributes = lp
+                        } catch (_: Exception) {}
+                    }
+                    val params = Arguments.createMap().apply {
+                        putBoolean("coolingDown", true)
+                        putDouble("temperatureC", tempC)
+                    }
+                    sendEventFromNative("onThermalStateChanged", params)
+                } else if (isThermalCoolingDown && tempC <= 40.0 && health != BatteryManager.BATTERY_HEALTH_OVERHEAT) {
+                    isThermalCoolingDown = false
+                    android.util.Log.i("KioskModule", "❄️ Cooled down (${tempC}°C) — restoring normal brightness")
+                    activity?.runOnUiThread {
+                        try {
+                            BrightnessPrefs.applyToWindow(context, activity.window)
+                        } catch (_: Exception) {}
+                    }
+                    val params = Arguments.createMap().apply {
+                        putBoolean("coolingDown", false)
+                        putDouble("temperatureC", tempC)
+                    }
+                    sendEventFromNative("onThermalStateChanged", params)
+                }
+            } catch (e: Exception) {
+                android.util.Log.w("KioskModule", "checkAndHandleThermalState error: ${e.message}")
             }
         }
 
@@ -2595,5 +2674,79 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             }
         }
         promise.resolve(false)
+    }
+
+    /**
+     * Enable or disable Thermal Protection (auto-dismiss overheat popups + cool-down brightness cap).
+     */
+    @ReactMethod
+    fun setThermalProtectionEnabled(enabled: Boolean, promise: Promise) {
+        try {
+            val ctx = reactApplicationContext
+            val prefs = ctx.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
+            prefs.edit().putBoolean("thermal_protection_enabled", enabled).apply()
+            if (enabled) {
+                checkAndHandleThermalState(ctx)
+                KioskWatchdogService.startKeepAliveIfNeeded(ctx)
+            } else if (isThermalCoolingDown) {
+                isThermalCoolingDown = false
+                val activity = ctx.currentActivity
+                activity?.runOnUiThread {
+                    try { BrightnessPrefs.applyToWindow(ctx, activity.window) } catch (_: Exception) {}
+                }
+            }
+            promise.resolve(true)
+        } catch (e: Exception) {
+            promise.resolve(false)
+        }
+    }
+
+    /**
+     * Return current battery temperature, overheat/charging status, cooling-down state,
+     * and whether FreeKioskAccessibilityService is active for auto-dismissing overheat popups.
+     */
+    @ReactMethod
+    fun getThermalStatus(promise: Promise) {
+        try {
+            val ctx = reactApplicationContext
+            val batteryIntent = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
+            val tempC = tempTenths / 10.0
+            val health = batteryIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
+                ?: BatteryManager.BATTERY_HEALTH_UNKNOWN
+            val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+                ?: BatteryManager.BATTERY_STATUS_UNKNOWN
+            val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL
+            val isOverheating = (tempC >= 45.0) || (health == BatteryManager.BATTERY_HEALTH_OVERHEAT)
+
+            val map = Arguments.createMap().apply {
+                putDouble("temperatureC", tempC)
+                putBoolean("isOverheating", isOverheating)
+                putBoolean("isCharging", isCharging)
+                putBoolean("isCoolingDown", isThermalCoolingDown)
+                putBoolean("isAccessibilityEnabled", FreeKioskAccessibilityService.isRunning())
+            }
+            promise.resolve(map)
+        } catch (e: Exception) {
+            promise.reject("ERROR", "Failed to get thermal status: ${e.message}")
+        }
+    }
+
+    /**
+     * Open Android Accessibility Settings so the user can enable FreeKiosk Accessibility Service
+     * (required for auto-clicking system overheat pop-ups).
+     */
+    @ReactMethod
+    fun openAccessibilitySettings(promise: Promise) {
+        try {
+            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            reactApplicationContext.startActivity(intent)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            promise.resolve(false)
+        }
     }
 }

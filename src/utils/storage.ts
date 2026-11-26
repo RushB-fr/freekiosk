@@ -131,6 +131,8 @@ export const KEYS = {
   AUTO_WAKE_ON_SCREEN_OFF: '@kiosk_auto_wake_on_screen_off',
   // Keep OTG Always On
   OTG_ALWAYS_ON: '@kiosk_otg_always_on',
+  // Thermal Protection
+  THERMAL_PROTECTION_ENABLED: '@kiosk_thermal_protection_enabled',
   // Inactivity Return to Home
   INACTIVITY_RETURN_ENABLED: '@kiosk_inactivity_return_enabled',
   INACTIVITY_RETURN_DELAY: '@kiosk_inactivity_return_delay',
@@ -2420,6 +2422,26 @@ export const StorageService = {
       return value !== null ? JSON.parse(value) : false;
     } catch (error) {
       console.error('Error getting OTG always on:', error);
+      return false;
+    }
+  },
+
+  // ============ THERMAL PROTECTION ============
+
+  saveThermalProtectionEnabled: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.THERMAL_PROTECTION_ENABLED, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving thermal protection:', error);
+    }
+  },
+
+  getThermalProtectionEnabled: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.THERMAL_PROTECTION_ENABLED);
+      return value !== null ? JSON.parse(value) : false;
+    } catch (error) {
+      console.error('Error getting thermal protection:', error);
       return false;
     }
   },
