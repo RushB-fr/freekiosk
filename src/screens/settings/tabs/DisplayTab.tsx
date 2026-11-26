@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import KioskModule from '../../../utils/KioskModule';
+import AutoBrightnessModule from '../../../utils/AutoBrightnessModule';
 import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import {
   SettingsSection,
@@ -120,6 +121,10 @@ export interface DisplayTabProps {
   onKeepScreenOnChange?: (value: boolean) => void;
   autoWakeOnScreenOff?: boolean;
   onAutoWakeOnScreenOffChange?: (value: boolean) => void;
+
+  // USB & OTG
+  otgAlwaysOn?: boolean;
+  onOtgAlwaysOnChange?: (value: boolean) => void;
 }
 
 const DisplayTab: React.FC<DisplayTabProps> = ({
@@ -137,7 +142,11 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   onKeepScreenOnChange = () => {},
   autoWakeOnScreenOff = false,
   onAutoWakeOnScreenOffChange = () => {},
+  otgAlwaysOn = false,
+  onOtgAlwaysOnChange = () => {},
 }) => {
+  const [canWriteSysBrightness, setCanWriteSysBrightness] = useState<boolean>(true);
+  const [usbDeviceCount, setUsbDeviceCount] = useState<number>(0);
   const [wakePerms, setWakePerms] = useState({
     canDrawOverlays: true,
     canScheduleExactAlarms: true,
@@ -167,6 +176,12 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
 
   useEffect(() => {
     refreshWakePerms();
+    AutoBrightnessModule?.canWriteSystemBrightness?.()
+      .then((ok) => setCanWriteSysBrightness(Boolean(ok)))
+      .catch(() => {});
+    KioskModule?.getConnectedUsbDevicesCount?.()
+      .then((count) => setUsbDeviceCount(typeof count === 'number' ? count : 0))
+      .catch(() => {});
   }, [refreshWakePerms]);
 
   const hasMissingPerms =
@@ -438,8 +453,76 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
           maximumValue={1}
           step={0.05}
           valueDisplay={`${Math.round(defaultBrightness * 100)}%`}
-          hint="Atur kecerahan layar tablet saat sedang menyala."
+          hint="Atur kecerahan layar tablet saat sedang menyala. Perubahan diterapkan secara langsung."
         />
+
+        {!canWriteSysBrightness && (
+          <View style={styles.permRow}>
+            <View style={{ flex: 1, marginRight: Spacing.sm }}>
+              <Text style={styles.permName}>⚠️ Izin Ubah Kecerahan Sistem</Text>
+              <Text style={styles.permDesc}>
+                Aktifkan izin ini agar tingkat kecerahan tetap tersimpan di sistem Android setelah restart atau layar mati.
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.grantBtn}
+              onPress={async () => {
+                await AutoBrightnessModule?.requestWriteSystemBrightnessAccess?.();
+                setTimeout(() => {
+                  AutoBrightnessModule?.canWriteSystemBrightness?.()
+                    .then((ok) => setCanWriteSysBrightness(Boolean(ok)))
+                    .catch(() => {});
+                }, 1000);
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.grantBtnText}>Izinkan</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </SettingsSection>
+
+      {/* 4. USB & OTG */}
+      <SettingsSection title="USB & OTG" icon="usb">
+        <SettingsSwitch
+          label="Nyalakan OTG Selalu"
+          hint="Menjaga koneksi USB OTG (barcode scanner, RFID, printer) tetap aktif terus menerus dan mencegah tablet mematikan daya OTG otomatis."
+          value={otgAlwaysOn}
+          onValueChange={(val) => {
+            onOtgAlwaysOnChange(val);
+            KioskModule?.getConnectedUsbDevicesCount?.()
+              .then((count) => setUsbDeviceCount(typeof count === 'number' ? count : 0))
+              .catch(() => {});
+          }}
+        />
+
+        <View style={styles.subSection}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs }}>
+            <Text style={styles.permName}>
+              Perangkat USB/OTG Terdeteksi: {usbDeviceCount}
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                KioskModule?.getConnectedUsbDevicesCount?.()
+                  .then((count) => setUsbDeviceCount(typeof count === 'number' ? count : 0))
+                  .catch(() => {});
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={{ ...Typography.caption, color: Colors.primary, fontWeight: '700' }}>Periksa Ulang ↻</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.permDesc}>
+            Catatan: Pada beberapa merk tablet (Oppo, Realme, Vivo), pastikan sakelar "Koneksi OTG" di Pengaturan Sistem juga aktif jika perangkat USB belum terdeteksi.
+          </Text>
+          <TouchableOpacity
+            style={styles.oemBtn}
+            onPress={() => KioskModule?.openOemOtgSettings?.()}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.oemBtnText}>⚙️ Buka Pengaturan OTG Tablet</Text>
+          </TouchableOpacity>
+        </View>
       </SettingsSection>
     </View>
   );

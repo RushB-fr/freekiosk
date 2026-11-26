@@ -129,6 +129,8 @@ export const KEYS = {
   KEEP_SCREEN_ON: '@kiosk_keep_screen_on',
   // Auto Wake on Screen Off
   AUTO_WAKE_ON_SCREEN_OFF: '@kiosk_auto_wake_on_screen_off',
+  // Keep OTG Always On
+  OTG_ALWAYS_ON: '@kiosk_otg_always_on',
   // Inactivity Return to Home
   INACTIVITY_RETURN_ENABLED: '@kiosk_inactivity_return_enabled',
   INACTIVITY_RETURN_DELAY: '@kiosk_inactivity_return_delay',
@@ -2399,6 +2401,26 @@ export const StorageService = {
     } catch (error) {
       console.error('Error getting keep screen on:', error);
       return true;
+    }
+  },
+
+  // ============ KEEP OTG ALWAYS ON ============
+
+  saveOtgAlwaysOn: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.OTG_ALWAYS_ON, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving OTG always on:', error);
+    }
+  },
+
+  getOtgAlwaysOn: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.OTG_ALWAYS_ON);
+      return value !== null ? JSON.parse(value) : false;
+    } catch (error) {
+      console.error('Error getting OTG always on:', error);
+      return false;
     }
   },
 

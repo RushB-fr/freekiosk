@@ -94,7 +94,10 @@ class KioskWatchdogService : Service() {
         private fun needsKeepAlive(context: Context): Boolean =
             readFlag(context, "@kiosk_mqtt_enabled") ||
             readFlag(context, "@cloud_enrolled") ||
-            readFlag(context, "@kiosk_screen_scheduler_enabled")
+            readFlag(context, "@kiosk_screen_scheduler_enabled") ||
+            readFlag(context, "@kiosk_otg_always_on") ||
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getBoolean("otg_always_on", false)
 
         private fun start(context: Context, keepAliveOnly: Boolean) {
             try {
@@ -207,10 +210,19 @@ class KioskWatchdogService : Service() {
     // Core logic
     // ────────────────────────────────────────────────────────────────────
 
+    private var otgTickCounter = 0
+
     private fun checkAndRelaunch() {
         // Runs in both modes: an enrolled device in Lock Mode with an external app in front
         // is just as backgrounded as one without it, and its heartbeat stops the same way.
         maybeRunCloudHeartbeat()
+
+        // Keep USB OTG active every ~60s (6 cycles of 10s) when enabled
+        otgTickCounter++
+        if (otgTickCounter >= 6) {
+            otgTickCounter = 0
+            KioskModule.applyOtgAlwaysOnSetting(this)
+        }
 
         // #234: keep-alive mode never relaunches anything. FreeKiosk is a normal app here,
         // the user is free to leave it, and dragging it back to the foreground every 10s

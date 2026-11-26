@@ -34,6 +34,7 @@ import OverlayPermissionModule from '../../utils/OverlayPermissionModule';
 import LauncherModule from '../../utils/LauncherModule';
 import UpdateModule, { ENABLE_SELF_UPDATE } from '../../utils/UpdateModule';
 import AutoBrightnessModule from '../../utils/AutoBrightnessModule';
+import RNBrightness from '../../utils/BrightnessModule';
 import { httpServer } from '../../utils/HttpServerModule';
 import { hasSettingsAccess, revokeSettingsAccess } from '../../utils/authState';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -195,6 +196,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [screenSchedulerSleepMode, setScreenSchedulerSleepMode] = useState<'dim' | 'turn_off'>('dim');
   const [keepScreenOn, setKeepScreenOn] = useState<boolean>(true);
   const [autoWakeOnScreenOff, setAutoWakeOnScreenOff] = useState<boolean>(false);
+  const [otgAlwaysOn, setOtgAlwaysOn] = useState<boolean>(false);
   const [showScheduleRuleEditor, setShowScheduleRuleEditor] = useState<boolean>(false);
   const [editingScheduleRule, setEditingScheduleRule] = useState<ScreenScheduleRule | null>(null);
   
@@ -706,6 +708,9 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
 
     const savedAutoWakeOnScreenOff = await StorageService.getAutoWakeOnScreenOff();
     setAutoWakeOnScreenOff(savedAutoWakeOnScreenOff);
+
+    const savedOtgAlwaysOn = await StorageService.getOtgAlwaysOn();
+    setOtgAlwaysOn(savedOtgAlwaysOn);
 
     // Inactivity Return to Home settings
     const savedInactivityReturnEnabled = await StorageService.getInactivityReturnEnabled();
@@ -1574,16 +1579,20 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveScreensaverVideoLoop(screensaverVideoLoop);
     await StorageService.saveScreensaverKeepExternalApp(screensaverKeepExternalApp);
 
+    // Save brightness unconditionally regardless of displayMode
+    await StorageService.saveDefaultBrightness(defaultBrightness);
+    try {
+      await AutoBrightnessModule.setDefaultBrightness(defaultBrightness);
+      if (!autoBrightnessEnabled) {
+        await RNBrightness.setBrightnessLevel(defaultBrightness);
+      }
+    } catch (error) {
+      console.warn('[Settings] Could not persist brightness natively:', error);
+    }
+
     if (displayMode === 'webview' || displayMode === 'media_player') {
       await StorageService.saveAutoReload(displayMode === 'webview' ? autoReload : false);
       await StorageService.saveKioskEnabled(kioskEnabled);
-      await StorageService.saveDefaultBrightness(defaultBrightness);
-      // #242: also mirror it natively, so the wake paths and a reboot keep it.
-      try {
-        await AutoBrightnessModule.setDefaultBrightness(defaultBrightness);
-      } catch (error) {
-        console.warn('[Settings] Could not persist brightness natively:', error);
-      }
       
       // Auto-brightness settings
       await StorageService.saveAutoBrightnessEnabled(autoBrightnessEnabled);
@@ -1618,6 +1627,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveOverlayButtonVisible(overlayButtonVisible);
     await StorageService.saveKeepScreenOn(keepScreenOn);
     await StorageService.saveAutoWakeOnScreenOff(autoWakeOnScreenOff);
+    await StorageService.saveOtgAlwaysOn(otgAlwaysOn);
+    KioskModule.setOtgAlwaysOn?.(otgAlwaysOn).catch(() => {});
     await StorageService.saveStatusBarEnabled(statusBarEnabled);
     await StorageService.saveStatusBarOnOverlay(statusBarOnOverlay);
     await StorageService.saveStatusBarOnReturn(statusBarOnReturn);
@@ -2206,7 +2217,17 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             brightnessManagementEnabled={brightnessManagementEnabled}
             onBrightnessManagementEnabledChange={handleBrightnessManagementToggle}
             defaultBrightness={defaultBrightness}
-            onDefaultBrightnessChange={setDefaultBrightness}
+            onDefaultBrightnessChange={(val) => {
+              setDefaultBrightness(val);
+              if (!brightnessManagementEnabled) {
+                setBrightnessManagementEnabled(true);
+              }
+              if (autoBrightnessEnabled) {
+                setAutoBrightnessEnabled(false);
+                AutoBrightnessModule.stopAutoBrightness().catch(() => {});
+              }
+              RNBrightness.setBrightnessLevel(val).catch(() => {});
+            }}
             autoBrightnessEnabled={autoBrightnessEnabled}
             onAutoBrightnessEnabledChange={handleAutoBrightnessToggle}
             autoBrightnessMin={autoBrightnessMin}
@@ -2306,6 +2327,12 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             }}
             autoWakeOnScreenOff={autoWakeOnScreenOff}
             onAutoWakeOnScreenOffChange={setAutoWakeOnScreenOff}
+            otgAlwaysOn={otgAlwaysOn}
+            onOtgAlwaysOnChange={(val) => {
+              setOtgAlwaysOn(val);
+              StorageService.saveOtgAlwaysOn(val).catch(() => {});
+              KioskModule.setOtgAlwaysOn?.(val).catch(() => {});
+            }}
             onAddScheduleRule={() => {
               setEditingScheduleRule(null);
               setShowScheduleRuleEditor(true);

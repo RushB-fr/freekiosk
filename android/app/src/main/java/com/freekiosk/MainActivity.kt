@@ -1116,6 +1116,12 @@ class MainActivity : ReactActivity() {
       // Cancel any pending hideSystemUI to avoid fighting with the system window
       hideSystemUIHandler.removeCallbacksAndMessages(null)
     } else {
+      try {
+        val prefs = getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("keep_screen_on", true)) {
+          window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+      } catch (_: Exception) {}
       // Retry a lock task that was deferred because the task wasn't in the foreground
       // when checkAndStartLockTask() ran in onCreate(). Window focus gained is the most
       // reliable signal that the activity is now truly foregrounded.

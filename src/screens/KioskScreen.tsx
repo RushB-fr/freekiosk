@@ -2085,6 +2085,15 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         console.error('[KioskScreen] Error setting auto wake on screen off:', error);
       }
 
+      // Load Keep OTG Always On setting
+      const savedOtgAlwaysOn = bool(K.OTG_ALWAYS_ON, false);
+      try {
+        await KioskModule.setOtgAlwaysOn?.(savedOtgAlwaysOn);
+        console.log('[KioskScreen] OTG always on:', savedOtgAlwaysOn);
+      } catch (error) {
+        console.error('[KioskScreen] Error setting OTG always on:', error);
+      }
+
       // Load Inactivity Return to Home settings
       const savedInactivityReturnEnabled = bool(K.INACTIVITY_RETURN_ENABLED, false);
       const savedInactivityReturnDelay = num(K.INACTIVITY_RETURN_DELAY, 60000);

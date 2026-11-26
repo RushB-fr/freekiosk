@@ -33,6 +33,7 @@ import android.os.PowerManager
 import android.view.WindowManager
 import android.provider.Settings
 import android.net.Uri
+import android.hardware.usb.UsbManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ActivityCompat
 import com.facebook.react.bridge.UiThreadUtil
@@ -85,6 +86,51 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                 android.util.Log.d("KioskModule", "Event '$eventName' sent to React Native")
             } catch (e: Exception) {
                 android.util.Log.e("KioskModule", "Failed to send event '$eventName': ${e.message}")
+            }
+        }
+
+        /**
+         * Keep USB OTG active by writing known OEM OTG settings (when permitted via Device Owner
+         * or WRITE_SETTINGS/WRITE_SECURE_SETTINGS) and pinging UsbManager so the USB host controller
+         * doesn't auto-suspend after idle timeouts (e.g. 10-minute OTG auto-off on ColorOS/MIUI/etc).
+         */
+        fun applyOtgAlwaysOnSetting(context: Context) {
+            try {
+                val prefs = context.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
+                if (!prefs.getBoolean("otg_always_on", false)) return
+
+                // 1. Ping UsbManager to keep host stack aware
+                try {
+                    val usbManager = context.getSystemService(Context.USB_SERVICE) as? UsbManager
+                    usbManager?.deviceList
+                } catch (_: Exception) {}
+
+                // 2. Write known OTG keys if permitted (Device Owner or WRITE_SETTINGS / WRITE_SECURE_SETTINGS)
+                val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                val adminComponent = ComponentName(context, DeviceAdminReceiver::class.java)
+                val isOwner = dpm?.isDeviceOwnerApp(context.packageName) == true
+                val canWriteSys = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.System.canWrite(context)
+
+                val otgKeys = listOf("otg_switch", "oppo_otg_switch", "usb_otg_enable", "persist.sys.oplus.otg_support")
+                for (key in otgKeys) {
+                    if (isOwner && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        try { dpm?.setGlobalSetting(adminComponent, key, "1") } catch (_: Exception) {}
+                        try { dpm?.setSecureSetting(adminComponent, key, "1") } catch (_: Exception) {}
+                        try { dpm?.setSystemSetting(adminComponent, key, "1") } catch (_: Exception) {}
+                    }
+                    if (canWriteSys) {
+                        try { Settings.System.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
+                    }
+                    try { Settings.Global.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
+                    try { Settings.Secure.putInt(context.contentResolver, key, 1) } catch (_: Exception) {}
+                }
+                if (isOwner) {
+                    try {
+                        dpm?.setGlobalSetting(adminComponent, "oneplus_otg_auto_disable", "0")
+                    } catch (_: Exception) {}
+                }
+            } catch (e: Exception) {
+                android.util.Log.w("KioskModule", "applyOtgAlwaysOnSetting error: ${e.message}")
             }
         }
 
@@ -1276,14 +1322,16 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                         // Ensure FLAG_KEEP_SCREEN_ON is set so the screen doesn't actually turn off
                         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-                        // Acquire a PARTIAL_WAKE_LOCK to keep CPU alive during scheduled sleep
+                        // Acquire a PARTIAL_WAKE_LOCK indefinitely during scheduled sleep so it never
+                        // expires after 12 hours (e.g. overnight 12.5h or weekend 60h+).
+                        // Released cleanly in restoreScreenFromScheduledSleep(), turnScreenOn(), or destroy.
                         wakeLock?.let { if (it.isHeld) it.release() }
                         val powerManager = reactApplicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
                         wakeLock = powerManager.newWakeLock(
                             PowerManager.PARTIAL_WAKE_LOCK,
                             "FreeKiosk:ScheduledSleepCPU"
                         ).apply { setReferenceCounted(false) }
-                        wakeLock?.acquire(12 * 60 * 60 * 1000L) // 12 hours max
+                        wakeLock?.acquire()
 
                         android.util.Log.d("KioskModule", "Screen dimmed for scheduled sleep (brightness=0.001, keepScreenOn=true, wakeLock=acquired)")
                         promise.resolve(true)
@@ -1371,6 +1419,21 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             // Persist to SharedPreferences so turnScreenOn() can check later
             val prefs = reactApplicationContext.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
             prefs.edit().putBoolean("keep_screen_on", enabled).apply()
+
+            // When Device Owner is active, also keep awake while plugged in so >12h standby
+            // never drops if a system dialog briefly covers MainActivity.
+            try {
+                val dpm = reactApplicationContext.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                if (dpm?.isDeviceOwnerApp(reactApplicationContext.packageName) == true) {
+                    val adminComponent = ComponentName(reactApplicationContext, DeviceAdminReceiver::class.java)
+                    val stayOnVal = if (enabled) {
+                        (BatteryManager.BATTERY_PLUGGED_AC or
+                            BatteryManager.BATTERY_PLUGGED_USB or
+                            BatteryManager.BATTERY_PLUGGED_WIRELESS).toString()
+                    } else "0"
+                    dpm.setGlobalSetting(adminComponent, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, stayOnVal)
+                }
+            } catch (_: Exception) {}
 
             val activity = reactApplicationContext.currentActivity
             if (activity != null) {
@@ -2462,5 +2525,75 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
         } catch (e: Exception) {
             promise.reject("ERROR", "bringToFront failed: ${e.message}")
         }
+    }
+
+    /**
+     * Enable or disable "Keep OTG Always On" (Nyalakan OTG Selalu).
+     * Persists to FreeKioskSettings, applies known OEM OTG settings where permitted,
+     * and ensures KioskWatchdogService stays alive to periodically keep USB host active.
+     */
+    @ReactMethod
+    fun setOtgAlwaysOn(enabled: Boolean, promise: Promise) {
+        try {
+            val ctx = reactApplicationContext
+            val prefs = ctx.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
+            prefs.edit().putBoolean("otg_always_on", enabled).apply()
+            if (enabled) {
+                applyOtgAlwaysOnSetting(ctx)
+                KioskWatchdogService.startKeepAliveIfNeeded(ctx)
+            }
+            promise.resolve(true)
+        } catch (e: Exception) {
+            android.util.Log.e("KioskModule", "setOtgAlwaysOn failed: ${e.message}")
+            promise.resolve(false)
+        }
+    }
+
+    /**
+     * Return the number of currently attached USB/OTG devices via UsbManager.
+     */
+    @ReactMethod
+    fun getConnectedUsbDevicesCount(promise: Promise) {
+        try {
+            val usbManager = reactApplicationContext.getSystemService(Context.USB_SERVICE) as? UsbManager
+            val count = usbManager?.deviceList?.size ?: 0
+            promise.resolve(count)
+        } catch (e: Exception) {
+            promise.resolve(0)
+        }
+    }
+
+    /**
+     * Open OEM / Android USB OTG settings page so the user can toggle hardware OTG if
+     * their tablet's firmware requires an initial manual toggle in System Settings.
+     */
+    @ReactMethod
+    fun openOemOtgSettings(promise: Promise) {
+        val ctx = reactApplicationContext
+        val candidates = listOf(
+            // Oppo / Realme ColorOS OTG setting
+            Intent().apply {
+                component = ComponentName("com.android.settings", "com.android.settings.Settings\$OtgSettingsActivity")
+            },
+            Intent("android.settings.OTG_SETTINGS"),
+            // Vivo / iQOO
+            Intent().apply {
+                component = ComponentName("com.android.settings", "com.vivo.settings.OtgSettingsActivity")
+            },
+            // Generic Connected Devices / USB
+            Intent("android.settings.CONNECTED_DEVICES_SETTINGS"),
+            Intent(Settings.ACTION_SETTINGS)
+        )
+        for (intent in candidates) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(intent)
+                promise.resolve(true)
+                return
+            } catch (_: Exception) {
+                // try next candidate
+            }
+        }
+        promise.resolve(false)
     }
 }

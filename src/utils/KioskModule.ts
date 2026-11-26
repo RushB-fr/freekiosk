@@ -87,6 +87,10 @@ interface KioskModuleInterface {
   // one-time system dialog). No-op in Play builds where the permission is stripped.
   requestIgnoreBatteryOptimizations(): Promise<boolean>;
   isIgnoringBatteryOptimizations(): Promise<boolean>;
+  // Keep OTG Always On (Nyalakan OTG Selalu)
+  setOtgAlwaysOn(enabled: boolean): Promise<boolean>;
+  getConnectedUsbDevicesCount(): Promise<number>;
+  openOemOtgSettings(): Promise<boolean>;
 }
 
 const { KioskModule } = NativeModules;
