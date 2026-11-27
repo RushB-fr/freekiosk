@@ -2343,7 +2343,18 @@ export const StorageService = {
   getScreenSchedulerDailySchedules: async (): Promise<DaySchedule[]> => {
     try {
       const value = await AsyncStorage.getItem(KEYS.SCREEN_SCHEDULER_DAILY_SCHEDULES);
-      return value ? JSON.parse(value) : DEFAULT_DAY_SCHEDULES;
+      if (!value) return DEFAULT_DAY_SCHEDULES;
+      const parsed: DaySchedule[] = JSON.parse(value);
+      return parsed.map(item => {
+        const def = DEFAULT_DAY_SCHEDULES.find(d => d.day === item.day);
+        return {
+          ...def,
+          ...item,
+          enableSession3: item.enableSession3 ?? def?.enableSession3 ?? false,
+          onTime3: item.onTime3 || def?.onTime3 || '00:00',
+          offTime3: item.offTime3 || def?.offTime3 || '00:05',
+        };
+      });
     } catch (error) {
       console.error('Error getting screen scheduler daily schedules:', error);
       return DEFAULT_DAY_SCHEDULES;
