@@ -12,19 +12,22 @@ export interface DaySchedule {
   enableSession2?: boolean; // Aktifkan sesi kedua dalam hari yang sama
   onTime2?: string;     // "HH:MM" — Sesi 2: Jam Layar Nyala (contoh: "14:45")
   offTime2?: string;    // "HH:MM" — Sesi 2: Jam Layar Mati (contoh: "17:00")
+  enableSession3?: boolean; // Aktifkan sesi ketiga (mis. refresh tengah malam agar tidak diam >12 jam)
+  onTime3?: string;     // "HH:MM" — Sesi 3: Jam Layar Nyala (contoh: "00:00")
+  offTime3?: string;    // "HH:MM" — Sesi 3: Jam Layar Mati (contoh: "00:05")
 }
 
 export const DEFAULT_DAY_SCHEDULES: DaySchedule[] = [
-  // Senin - Kamis: nyala1 05:30, mati1 08:30, nyala2: 14:45, mati2: 17:00
-  { day: 1, name: 'Senin', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-  { day: 2, name: 'Selasa', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-  { day: 3, name: 'Rabu', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-  { day: 4, name: 'Kamis', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-  // Khusus Jumat: nyala1 05:30, mati1 08:30, nyala2: 11:30, mati2: 15:30
-  { day: 5, name: 'Jumat', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '11:30', offTime2: '15:30' },
+  // Senin - Kamis: nyala1 05:30, mati1 08:30, nyala2: 14:45, mati2: 17:00, nyala3 (refresh): 00:00 - 00:05
+  { day: 1, name: 'Senin', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+  { day: 2, name: 'Selasa', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+  { day: 3, name: 'Rabu', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+  { day: 4, name: 'Kamis', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+  // Khusus Jumat: nyala1 05:30, mati1 08:30, nyala2: 11:30, mati2: 15:30, nyala3 (refresh): 00:00 - 00:05
+  { day: 5, name: 'Jumat', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '11:30', offTime2: '15:30', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
   // Libur
-  { day: 6, name: 'Sabtu', enabled: false, onTime: '06:30', offTime: '13:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00' },
-  { day: 0, name: 'Minggu', enabled: false, onTime: '06:30', offTime: '16:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00' },
+  { day: 6, name: 'Sabtu', enabled: false, onTime: '06:30', offTime: '13:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+  { day: 0, name: 'Minggu', enabled: false, onTime: '06:30', offTime: '16:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
 ];
 
 export interface ScreenScheduleRule {
@@ -121,6 +124,13 @@ export const shouldScreenBeOnDailySchedule = (schedules: DaySchedule[], now?: Da
     }
   }
 
+  // Sesi 3 (refresh tengah malam, jika diaktifkan)
+  if (dayConfig.enableSession3 && dayConfig.onTime3 && dayConfig.offTime3) {
+    if (isTimeInWindow(currentTime, dayConfig.onTime3, dayConfig.offTime3)) {
+      return true;
+    }
+  }
+
   return false;
 };
 
@@ -142,6 +152,11 @@ export const getNextDailyWakeTime = (schedules: DaySchedule[], now?: Date): Date
       if (dayConfig.enableSession2 && isValidTime(dayConfig.onTime2)) {
         timesToCheck.push(dayConfig.onTime2!);
       }
+      if (dayConfig.enableSession3 && isValidTime(dayConfig.onTime3)) {
+        timesToCheck.push(dayConfig.onTime3!);
+      }
+      // Sort chronologically so 00:00 comes before 05:30
+      timesToCheck.sort();
 
       for (const timeStr of timesToCheck) {
         const candidate = new Date(d);
@@ -177,6 +192,11 @@ export const getNextDailySleepTime = (schedules: DaySchedule[], now?: Date): Dat
       if (dayConfig.enableSession2 && isValidTime(dayConfig.offTime2)) {
         timesToCheck.push(dayConfig.offTime2!);
       }
+      if (dayConfig.enableSession3 && isValidTime(dayConfig.offTime3)) {
+        timesToCheck.push(dayConfig.offTime3!);
+      }
+      // Sort chronologically so 00:05 comes before 08:30
+      timesToCheck.sort();
 
       for (const timeStr of timesToCheck) {
         const candidate = new Date(d);

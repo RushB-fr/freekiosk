@@ -28,6 +28,9 @@ const DailyScheduleEditor: React.FC<DailyScheduleEditorProps> = ({
       enableSession2: item.enableSession2 ?? def.enableSession2 ?? false,
       onTime2: item.onTime2 || def.onTime2 || '14:45',
       offTime2: item.offTime2 || def.offTime2 || '17:00',
+      enableSession3: item.enableSession3 ?? def.enableSession3 ?? false,
+      onTime3: item.onTime3 || def.onTime3 || '00:00',
+      offTime3: item.offTime3 || def.offTime3 || '00:05',
     };
   });
 
@@ -43,16 +46,16 @@ const DailyScheduleEditor: React.FC<DailyScheduleEditorProps> = ({
 
   const applySchoolPreset = () => {
     onChange([
-      // Senin - Kamis: nyala1 05:30, mati1 08:30, nyala2 14:45, mati2 17:00
-      { day: 1, name: 'Senin', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-      { day: 2, name: 'Selasa', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-      { day: 3, name: 'Rabu', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-      { day: 4, name: 'Kamis', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00' },
-      // Khusus Jumat: nyala1 05:30, mati1 08:30, nyala2 11:30, mati2 15:30
-      { day: 5, name: 'Jumat', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '11:30', offTime2: '15:30' },
+      // Senin - Kamis: nyala1 05:30, mati1 08:30, nyala2 14:45, mati2 17:00, nyala3 (refresh) 00:00 - 00:05
+      { day: 1, name: 'Senin', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+      { day: 2, name: 'Selasa', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+      { day: 3, name: 'Rabu', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+      { day: 4, name: 'Kamis', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '14:45', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+      // Khusus Jumat: nyala1 05:30, mati1 08:30, nyala2 11:30, mati2 15:30, nyala3 (refresh) 00:00 - 00:05
+      { day: 5, name: 'Jumat', enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: true, onTime2: '11:30', offTime2: '15:30', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
       // Libur
-      { day: 6, name: 'Sabtu', enabled: false, onTime: '06:30', offTime: '13:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00' },
-      { day: 0, name: 'Minggu', enabled: false, onTime: '06:30', offTime: '16:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00' },
+      { day: 6, name: 'Sabtu', enabled: false, onTime: '06:30', offTime: '13:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
+      { day: 0, name: 'Minggu', enabled: false, onTime: '06:30', offTime: '16:00', enableSession2: false, onTime2: '14:00', offTime2: '17:00', enableSession3: true, onTime3: '00:00', offTime3: '00:05' },
     ]);
   };
 
@@ -64,6 +67,9 @@ const DailyScheduleEditor: React.FC<DailyScheduleEditorProps> = ({
         onTime: '06:30',
         offTime: '16:00',
         enableSession2: false,
+        enableSession3: true,
+        onTime3: '00:00',
+        offTime3: '00:05',
       }))
     );
   };
@@ -167,6 +173,43 @@ const DailyScheduleEditor: React.FC<DailyScheduleEditorProps> = ({
                         label="Mati 2"
                         value={item.offTime2 || '17:00'}
                         onChange={time => handleUpdateDay(item.day, { offTime2: time })}
+                      />
+                    </View>
+                  </View>
+                )}
+              </View>
+
+              {/* Sesi 3 (Refresh Tengah Malam) */}
+              <View style={styles.sessionSection}>
+                <View style={styles.sessionHeaderRow}>
+                  <Text style={styles.sessionLabel}>Sesi 3 (Refresh Tengah Malam):</Text>
+                  <TouchableOpacity
+                    style={[styles.miniBadgeToggle, item.enableSession3 ? styles.miniBadgeActive : styles.miniBadgeInactive]}
+                    onPress={() => handleUpdateDay(item.day, { enableSession3: !item.enableSession3 })}
+                  >
+                    <Text style={styles.miniBadgeText}>
+                      {item.enableSession3 ? 'Aktif (Refresh Malam)' : '+ Tambah Sesi 3'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {item.enableSession3 && (
+                  <View style={styles.timeRow}>
+                    <View style={styles.timeCol}>
+                      <TimeInput
+                        label="Nyala 3"
+                        value={item.onTime3 || '00:00'}
+                        onChange={time => handleUpdateDay(item.day, { onTime3: time })}
+                      />
+                    </View>
+                    <View style={styles.timeArrow}>
+                      <Text style={styles.arrowText}>— s/d —</Text>
+                    </View>
+                    <View style={styles.timeCol}>
+                      <TimeInput
+                        label="Mati 3"
+                        value={item.offTime3 || '00:05'}
+                        onChange={time => handleUpdateDay(item.day, { offTime3: time })}
                       />
                     </View>
                   </View>
