@@ -80,7 +80,7 @@
       "mute": "Videos stummschalten",
       "muteHint": "Alle Videos ohne Ton abspielen",
       "defaultDuration": "Standarddauer für Bilder (Sekunden)",
-      "defaultDurationHint": "Wie lange jedes Bild angezeigt wird (1-3600 s). Eine Einstellung pro Bild ist oben möglich."
+      "defaultDurationHint": "Wie lange jedes Bild angezeigt wird (1-3600 s), oder 0, damit es ohne Ende angezeigt bleibt, für ein einzelnes Bild oder einen Live-MJPEG-Stream. Eine Überschreibung pro Bild ist oben möglich."
     },
     "displayOptions": {
       "title": "Anzeigeoptionen",

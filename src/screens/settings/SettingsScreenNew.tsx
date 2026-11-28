@@ -30,6 +30,7 @@ import i18n, { setAppLanguage, resolveSupportedLanguage, SupportedLanguage } fro
 import { useTranslation } from 'react-i18next';
 import { saveSecurePin, hasSecurePin, clearSecurePin, saveSecureBasicAuthPassword, getSecureBasicAuthPassword } from '../../utils/secureStorage';
 import CertificateModuleTyped, { CertificateInfo } from '../../utils/CertificateModule';
+import { parseMediaImageDuration } from '../../utils/mediaImageDuration';
 import AppLauncherModule, { AppInfo } from '../../utils/AppLauncherModule';
 import OverlayPermissionModule from '../../utils/OverlayPermissionModule';
 import LauncherModule from '../../utils/LauncherModule';
@@ -1812,8 +1813,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
       await StorageService.saveMediaPlayerAutoPlay(mediaPlayerAutoPlay);
       await StorageService.saveMediaPlayerLoop(mediaPlayerLoop);
       await StorageService.saveMediaPlayerShuffle(mediaPlayerShuffle);
-      const imgDur = parseInt(mediaPlayerImageDuration, 10);
-      await StorageService.saveMediaPlayerImageDuration(isNaN(imgDur) ? 10 : Math.max(1, Math.min(3600, imgDur)));
+      await StorageService.saveMediaPlayerImageDuration(parseMediaImageDuration(mediaPlayerImageDuration));
       await StorageService.saveMediaPlayerShowControls(mediaPlayerShowControls);
       await StorageService.saveMediaPlayerFitMode(mediaPlayerFitMode);
       await StorageService.saveMediaPlayerBgColor(mediaPlayerBgColor);

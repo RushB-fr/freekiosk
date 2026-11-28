@@ -80,7 +80,7 @@
       "mute": "Silenciar vídeos",
       "muteHint": "Reproduzir todos os vídeos sem áudio",
       "defaultDuration": "Duração padrão das imagens (segundos)",
-      "defaultDurationHint": "Por quanto tempo cada imagem é exibida (1-3600 s). É possível definir por imagem acima."
+      "defaultDurationHint": "Por quanto tempo exibir cada imagem (1-3600 s), ou 0 para deixá-la na tela sem fim, para uma única imagem ou uma transmissão MJPEG ao vivo. Dá para definir por imagem acima."
     },
     "displayOptions": {
       "title": "Opções de exibição",
