@@ -97,6 +97,7 @@ Multi-App home screen only.
 - Native media player integration
 - Multi-app switching
 - Time-based content scheduling
+- Image duration, or 0 to keep an image (or a live MJPEG stream) on screen with no end
 - Performance monitoring
 
 **Best for:**

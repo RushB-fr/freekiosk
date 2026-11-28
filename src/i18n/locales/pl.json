@@ -80,7 +80,7 @@
       "mute": "Wycisz filmy",
       "muteHint": "Odtwarzaj wszystkie filmy bez dźwięku",
       "defaultDuration": "Domyślny czas wyświetlania obrazu (sekundy)",
-      "defaultDurationHint": "Jak długo wyświetlać każdy obraz (1-3600 s). Powyżej można ustawić czas dla każdego obrazu."
+      "defaultDurationHint": "Jak długo wyświetlać każdy obraz (1-3600 s), albo 0, aby został na ekranie bez końca, dla pojedynczego obrazu lub transmisji MJPEG na żywo. Czas dla pojedynczego obrazu można ustawić wyżej."
     },
     "displayOptions": {
       "title": "Opcje wyświetlania",

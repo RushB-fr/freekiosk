@@ -80,7 +80,7 @@
       "mute": "视频静音",
       "muteHint": "所有视频均无声播放",
       "defaultDuration": "默认图片时长（秒）",
-      "defaultDurationHint": "每张图片的显示时长（1-3600 秒）。可在上方为单张图片单独设置。"
+      "defaultDurationHint": "每张图片的显示时长（1-3600 秒），或填 0 让图片一直显示、不再切换，适用于单张图片或实时 MJPEG 视频流。上方可为单张图片单独设置。"
     },
     "displayOptions": {
       "title": "显示选项",
