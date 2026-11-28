@@ -50,7 +50,9 @@ import {
   AdvancedTab,
   DashboardTab,
 } from './tabs';
-import { RecurringEventEditor, OneTimeEventEditor, CloudPromoBanner } from '../../components/settings';
+import { RecurringEventEditor, OneTimeEventEditor, CloudPromoBanner, SupportBanner } from '../../components/settings';
+import { registerSettingsOpen } from '../../utils/reviewPrompt';
+import { requestInAppReview, contactSupport, SUPPORT_ADDRESS } from '../../utils/InAppReview';
 import ScreenScheduleRuleEditor from '../../components/settings/ScreenScheduleRuleEditor';
 import { ScheduledEvent } from '../../types/planner';
 import { ScreenScheduleRule } from '../../types/screenScheduler';
@@ -353,6 +355,24 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
       fetchCamera2Fallback();
     }
   }, [fetchCamera2Fallback]);
+
+  // Play Store build: the support banner, then much later Google's rating dialog (reviewPrompt.ts).
+  // Both are no-ops on the other builds.
+  const [showSupportBanner, setShowSupportBanner] = useState<boolean>(false);
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    registerSettingsOpen().then((action) => {
+      if (cancelled) return;
+      if (action === 'contact') setShowSupportBanner(true);
+      // A moment after the screen is up, so the dialog does not land on a half-drawn settings page.
+      if (action === 'review') timer = setTimeout(() => { requestInAppReview(); }, 1500);
+    });
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     loadSettings();
@@ -2586,6 +2606,21 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
 
       {/* Cloud banner: hidden once the tablet is enrolled or the banner is closed */}
       <CloudPromoBanner onConnect={() => setActiveTab('advanced')} refreshKey={activeTab} />
+
+      {/* Support banner: Play Store build only, shown once after a few openings */}
+      {showSupportBanner && (
+        <SupportBanner
+          onContact={async () => {
+            // Locked, the mail app is refused by Android: the address is copied and the banner stays up, so it can be read.
+            if ((await contactSupport()) === 'copied') {
+              Alert.alert(t('components.apiSettings.copied'), t('components.apiSettings.copiedMessage', { label: SUPPORT_ADDRESS }));
+            } else {
+              setShowSupportBanner(false);
+            }
+          }}
+          onDismiss={() => setShowSupportBanner(false)}
+        />
+      )}
 
       {/* Tab Content */}
       <ScrollView 

@@ -39,6 +39,8 @@ mid-wizard with no way past it. The GitHub APK keeps the service, so anyone prov
 ADB still gets it, and ADB is the only way to grant the `WRITE_SECURE_SETTINGS` it needs to
 turn on anyway.
 
+The Play Store build alone also has the rating prompt (`src/utils/reviewPrompt.ts`: a support banner after 5 openings of the settings, Google's in-app review after 15 and a week of use) and the Advanced > About section. The Play In-App Review library is a `-Pplaystore` dependency, and `InAppReviewFlow.kt` exists twice, the real one in `android/app/src/playstore/java` and a stub in `src/nostore/java`, chosen by the `sourceSets` block of `app/build.gradle`. Google forbids a question about the person's opinion before the rating card, so nothing may make the card depend on an answer, and a button never triggers the in-app dialog (it opens the store page).
+
 The two flags are mutually exclusive and the build fails if both are set. Each strips its
 service with `tools:node="remove"` in `android/app/src/<flag>/AndroidManifest.xml`, which
 removes the declaration rather than disabling it - Play Protect reads the manifest, so
