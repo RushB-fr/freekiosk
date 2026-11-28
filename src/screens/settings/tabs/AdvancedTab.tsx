@@ -19,6 +19,7 @@ import { CertificateInfo } from '../../../utils/CertificateModule';
 import AccessibilityModule from '../../../utils/AccessibilityModule';
 import { CloudSyncService } from '../../../utils/CloudSyncService';
 import { CLOUD_ENABLED } from '../../../config/features';
+import { IS_PLAY_STORE_BUILD, openStoreListing, contactSupport, LinkResult, PLAY_STORE_WEB_URL, SUPPORT_ADDRESS } from '../../../utils/InAppReview';
 import QrScannerModal from '../../../components/QrScannerModal';
 import PermissionWizard from '../../../components/PermissionWizard';
 import Icon from '../../../components/Icon';
@@ -84,6 +85,14 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   onRestoreComplete,
 }) => {
   const { t } = useTranslation();
+
+  // Play Store build: in Lock Mode Android refuses the mail app and the store, so the link is copied instead.
+  const notifyIfCopied = (result: LinkResult, copiedText: string): void => {
+    if (result === 'copied') {
+      Alert.alert(t('components.apiSettings.copied'), t('components.apiSettings.copiedMessage', { label: copiedText }));
+    }
+  };
+
   const [accessibilityEnabled, setAccessibilityEnabled] = useState(false);
   const [accessibilityRunning, setAccessibilityRunning] = useState(false);
 
@@ -603,6 +612,29 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
           />
         )}
       </SettingsSection>
+
+      {/* Play Store build: no update section, so the version, the store page and the support address live here.
+          "Rate" opens the store page and never the in-app dialog: Google says not to trigger that one from a button. */}
+      {IS_PLAY_STORE_BUILD && (
+        <SettingsSection title={t('advanced.about.title')} icon="information">
+          <View style={styles.versionRow}>
+            <Text style={styles.versionLabel}>{t('advanced.updates.currentVersion')}</Text>
+            <Text style={styles.versionValue}>{currentVersion}</Text>
+          </View>
+          <SettingsButton
+            title={t('advanced.about.rate')}
+            icon="star"
+            variant="secondary"
+            onPress={async () => { notifyIfCopied(await openStoreListing(), PLAY_STORE_WEB_URL); }}
+          />
+          <SettingsButton
+            title={t('advanced.about.contact')}
+            icon="help-circle-outline"
+            variant="outline"
+            onPress={async () => { notifyIfCopied(await contactSupport(), SUPPORT_ADDRESS); }}
+          />
+        </SettingsSection>
+      )}
 
       {/* Version footer */}
       <Text style={styles.versionFooter}>

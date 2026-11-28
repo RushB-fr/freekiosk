@@ -15,6 +15,7 @@ export { default as BackupRestoreSection } from './BackupRestoreSection';
 export { default as ManagedAppsSection } from './ManagedAppsSection';
 export { default as EscPosPrinterSection } from './EscPosPrinterSection';
 export { default as CloudPromoBanner } from './CloudPromoBanner';
+export { default as SupportBanner } from './SupportBanner';
 
 // URL Planner components
 export { default as DaySelector } from './DaySelector';

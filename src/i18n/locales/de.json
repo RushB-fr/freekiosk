@@ -738,6 +738,11 @@
       "removeDeviceOwner": "Device Owner entfernen",
       "exitKioskMode": "Kioskmodus beenden"
     },
+    "about": {
+      "title": "Info",
+      "rate": "FreeKiosk bei Google Play bewerten",
+      "contact": "Support kontaktieren"
+    },
     "versionFooter": "FreeKiosk v{{version}}"
   },
   "dashboard": {
@@ -814,6 +819,12 @@
       "title": "Verwalte deine Geräte mit FreeKiosk Cloud",
       "body": "Einstellungen per Fernzugriff, Befehle und Flottenübersicht.",
       "connect": "Verbinden",
+      "dismiss": "Schließen"
+    },
+    "supportBanner": {
+      "title": "Funktioniert etwas nicht?",
+      "body": "Schreiben Sie an {{address}}, was schiefgelaufen ist.",
+      "contact": "Schreiben",
       "dismiss": "Schließen"
     },
     "backupRestore": {

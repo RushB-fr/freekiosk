@@ -738,6 +738,11 @@
       "removeDeviceOwner": "移除 Device Owner",
       "exitKioskMode": "退出自助终端模式"
     },
+    "about": {
+      "title": "关于",
+      "rate": "在 Google Play 上评价 FreeKiosk",
+      "contact": "联系支持"
+    },
     "versionFooter": "FreeKiosk v{{version}}"
   },
   "dashboard": {
@@ -814,6 +819,12 @@
       "title": "通过 FreeKiosk Cloud 管理设备",
       "body": "远程设置、命令和设备群组概览。",
       "connect": "连接",
+      "dismiss": "关闭"
+    },
+    "supportBanner": {
+      "title": "遇到问题了吗？",
+      "body": "请写信至 {{address}}，告诉我们哪里出了问题。",
+      "contact": "联系我们",
       "dismiss": "关闭"
     },
     "backupRestore": {

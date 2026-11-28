@@ -27,6 +27,7 @@ class MainApplication : Application(), ReactApplication {
           add(OverlayServicePackage())
           add(SystemInfoPackage())
           add(UpdatePackage())
+          add(InAppReviewPackage())
           add(ManagedAppInstallerPackage())
           add(SoundPlayerPackage())
           add(HttpServerPackage())

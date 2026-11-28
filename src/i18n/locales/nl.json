@@ -738,6 +738,11 @@
       "removeDeviceOwner": "Device Owner verwijderen",
       "exitKioskMode": "Kioskmodus verlaten"
     },
+    "about": {
+      "title": "Over",
+      "rate": "FreeKiosk beoordelen op Google Play",
+      "contact": "Contact met support"
+    },
     "versionFooter": "FreeKiosk v{{version}}"
   },
   "dashboard": {
@@ -814,6 +819,12 @@
       "title": "Beheer je apparaten via FreeKiosk Cloud",
       "body": "Instellingen op afstand, opdrachten en overzicht van je vloot.",
       "connect": "Verbinden",
+      "dismiss": "Sluiten"
+    },
+    "supportBanner": {
+      "title": "Werkt er iets niet?",
+      "body": "Schrijf naar {{address}} en vertel wat er misging.",
+      "contact": "Schrijf ons",
       "dismiss": "Sluiten"
     },
     "backupRestore": {
