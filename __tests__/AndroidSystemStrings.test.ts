@@ -8,8 +8,10 @@
  * files that used to hardcode English must not go back to it. None of this can fail at build time:
  * Android falls back to English silently, which is exactly the bug this guards against.
  */
-import fs from 'fs';
-import path from 'path';
+// Node modules through require: this project's TypeScript setup has no Node types for the tests.
+declare const __dirname: string;
+const fs = require('fs');
+const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const RES = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
@@ -50,7 +52,7 @@ function parse(folder: string): Parsed {
   const xml = fs.readFileSync(path.join(RES, folder, 'strings.xml'), 'utf8');
   const strings: Record<string, string> = {};
   const plurals: Record<string, Record<string, string>> = {};
-  const withoutPlurals = xml.replace(/<plurals name="([^"]+)">([\s\S]*?)<\/plurals>/g, (_m, name: string, body: string) => {
+  const withoutPlurals = xml.replace(/<plurals name="([^"]+)">([\s\S]*?)<\/plurals>/g, (_m: string, name: string, body: string) => {
     plurals[name] = {};
     for (const item of body.matchAll(/<item quantity="([^"]+)">([\s\S]*?)<\/item>/g)) plurals[name][item[1]] = item[2];
     return '';
@@ -64,12 +66,12 @@ function parse(folder: string): Parsed {
 const placeholders = (text: string) => (text.match(/%(\d+\$)?[sdf]/g) ?? []).sort();
 
 const english = parse('values');
-const localeFiles = fs.readdirSync(path.join(ROOT, 'src', 'i18n', 'locales')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
+const localeFiles = fs.readdirSync(path.join(ROOT, 'src', 'i18n', 'locales')).filter((f: string) => f.endsWith('.json')).map((f: string) => f.replace(/\.json$/, ''));
 
 describe('Android system strings', () => {
   it('has a resource folder for every language of the app, and none more', () => {
     expect(Object.keys(FOLDER_OF_LOCALE).sort()).toEqual([...localeFiles].sort());
-    const folders = fs.readdirSync(RES).filter((d) => d.startsWith('values') && fs.existsSync(path.join(RES, d, 'strings.xml')));
+    const folders = fs.readdirSync(RES).filter((d: string) => d.startsWith('values') && fs.existsSync(path.join(RES, d, 'strings.xml')));
     expect(folders.sort()).toEqual(Object.values(FOLDER_OF_LOCALE).sort());
   });
 
@@ -126,7 +128,7 @@ describe('Android system strings', () => {
 
   it('only uses string resources that exist', () => {
     const used = new Set<string>();
-    for (const file of fs.readdirSync(KOTLIN).filter((f) => f.endsWith('.kt'))) {
+    for (const file of fs.readdirSync(KOTLIN).filter((f: string) => f.endsWith('.kt'))) {
       const code = fs.readFileSync(path.join(KOTLIN, file), 'utf8');
       for (const m of code.matchAll(/R\.(string|plurals)\.(\w+)/g)) used.add(`${m[1]}:${m[2]}`);
     }
