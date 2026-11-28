@@ -80,7 +80,7 @@
       "mute": "Video's dempen",
       "muteHint": "Alle video's zonder geluid afspelen",
       "defaultDuration": "Standaardduur afbeelding (seconden)",
-      "defaultDurationHint": "Hoe lang elke afbeelding wordt getoond (1-3600 s). Per afbeelding aan te passen hierboven."
+      "defaultDurationHint": "Hoe lang elke afbeelding wordt getoond (1-3600 s), of 0 om haar zonder einde te laten staan, voor één afbeelding of een live MJPEG-stream. Per afbeelding kun je dit hierboven overschrijven."
     },
     "displayOptions": {
       "title": "Weergaveopties",

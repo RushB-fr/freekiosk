@@ -80,7 +80,7 @@
       "mute": "Mute Videos",
       "muteHint": "Play all videos without audio",
       "defaultDuration": "Default Image Duration (seconds)",
-      "defaultDurationHint": "How long to display each image (1-3600s). Per-image override available above."
+      "defaultDurationHint": "How long to display each image (1-3600s), or 0 to keep it on screen with no end, for a single image or a live MJPEG stream. Per-image override available above."
     },
     "displayOptions": {
       "title": "Display Options",

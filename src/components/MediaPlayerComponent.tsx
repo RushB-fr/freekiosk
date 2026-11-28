@@ -450,6 +450,21 @@ export function generatePlayerHTML(settings: {
     }, 3000);
   }
   
+  // How long an image stays: its own duration, else the default of the settings. A default of 0
+  // means "no end": the image (or a live MJPEG stream) stays until someone moves the playlist.
+  // Anything that is not a number of seconds falls back to 10 rather than to a zero-length slide.
+  function imageSeconds(item) {
+    var d = (item && item.duration) || SETTINGS.imageDuration;
+    return d >= 0 ? d : 10;
+  }
+
+  // Shows the progress bar and arms the timer that moves to the next item. Nothing for "no end".
+  function holdImage(seconds) {
+    if (!(seconds > 0)) return;
+    if (SETTINGS.showControls) startProgress(seconds);
+    imageTimer = setTimeout(function() { advanceToNext(); }, seconds * 1000);
+  }
+
   function startProgress(durationSec) {
     progressFill.style.transition = 'none';
     progressFill.style.width = '0%';
@@ -672,18 +687,13 @@ export function generatePlayerHTML(settings: {
     img.src = item.url;
     img.draggable = false;
     
-    var dur = item.duration || SETTINGS.imageDuration;
+    var dur = imageSeconds(item);
     
     img.addEventListener('load', function() {
       hideLoading();
       swapSlots();
       
-      if (isPlaying) {
-        if (SETTINGS.showControls) startProgress(dur);
-        imageTimer = setTimeout(function() {
-          advanceToNext();
-        }, dur * 1000);
-      }
+      if (isPlaying) holdImage(dur);
     });
     
     img.addEventListener('error', function() {
@@ -744,9 +754,7 @@ export function generatePlayerHTML(settings: {
         // Image: restart timer
         var realIdx = getPlaylistIndex(currentIndex);
         var item = playlist[realIdx];
-        var dur = (item && item.duration) || SETTINGS.imageDuration;
-        if (SETTINGS.showControls) startProgress(dur);
-        imageTimer = setTimeout(function() { advanceToNext(); }, dur * 1000);
+        holdImage(imageSeconds(item));
       } else {
         clearTimers();
       }
@@ -839,15 +847,12 @@ export function generatePlayerHTML(settings: {
       var img = document.createElement('img');
       img.src = firstItem.url;
       img.draggable = false;
-      var initDur = firstItem.duration || SETTINGS.imageDuration;
+      var initDur = imageSeconds(firstItem);
       
       img.addEventListener('load', function() {
         hideLoading();
         slotA.classList.add('active');
-        if (isPlaying) {
-          if (SETTINGS.showControls) startProgress(initDur);
-          imageTimer = setTimeout(function() { advanceToNext(); }, initDur * 1000);
-        }
+        if (isPlaying) holdImage(initDur);
       });
       img.addEventListener('error', function() {
         hideLoading();
