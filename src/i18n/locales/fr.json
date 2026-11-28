@@ -80,7 +80,7 @@
       "mute": "Couper le son des vidéos",
       "muteHint": "Lire toutes les vidéos sans le son",
       "defaultDuration": "Durée d'image par défaut (secondes)",
-      "defaultDurationHint": "Durée d'affichage de chaque image (1-3600 s). Peut être surchargée par image ci-dessus."
+      "defaultDurationHint": "Durée d'affichage de chaque image (1-3600 s), ou 0 pour la laisser à l'écran sans fin, pour une image seule ou un flux MJPEG en direct. Une durée par image est possible plus haut."
     },
     "displayOptions": {
       "title": "Options d'affichage",
