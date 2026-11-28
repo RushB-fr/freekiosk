@@ -8,8 +8,10 @@
  * validator in the repository: references resolve, ids are unique, path parameters are declared,
  * required body fields exist, no component is left unused.
  */
-import fs from 'fs';
-import path from 'path';
+// Node modules through require: this project's TypeScript setup has no Node types for the tests.
+declare const __dirname: string;
+const fs = require('fs');
+const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SPEC = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'openapi.json'), 'utf8'));
