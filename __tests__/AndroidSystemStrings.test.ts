@@ -9,6 +9,8 @@
  * Android falls back to English silently, which is exactly the bug this guards against.
  */
 // Node modules through require: this project's TypeScript setup has no Node types for the tests.
+// A module, so these names do not collide with the same ones in the other test files.
+export {};
 declare const __dirname: string;
 const fs = require('fs');
 const path = require('path');
