@@ -31,6 +31,11 @@ FreeKiosk is an open-source kiosk platform for Android tablets, built for teams 
 </p>
 
 <p align="center">
+  <strong>On iPad or iPhone?</strong> <a href="https://github.com/RushB-fr/freekiosk-ios">FreeKiosk for iOS</a> is the native iOS app, also free and MIT licensed, with the same settings and backup file format:
+  <a href="https://apps.apple.com/app/id6839524365">App Store</a> · <a href="https://freekiosk.app/ipad-kiosk-mode/">iPad kiosk mode guide</a>.
+</p>
+
+<p align="center">
   <strong>Running more than one tablet?</strong> FreeKiosk Cloud manages a whole fleet from one dashboard, and the first device is free:
   <a href="https://cloud.freekiosk.app/accounts/signup/">create a free account</a> or <a href="https://freekiosk.app/cloud/">see what it does</a>.
 </p>
@@ -151,6 +156,7 @@ The app also contains third-party software and assets under their own licenses (
   <p>
     <a href="https://freekiosk.app">Website</a> •
     <a href="https://github.com/rushb-fr/freekiosk">GitHub</a> •
+    <a href="https://github.com/RushB-fr/freekiosk-ios">FreeKiosk for iOS</a> •
     <a href="mailto:support@freekiosk.app">Contact</a>
   </p>
 </div>
