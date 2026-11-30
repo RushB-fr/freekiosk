@@ -58,7 +58,7 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
 
     companion object {
         private const val TAG = "HttpServerModule"
-        private const val NAME = "HttpServerModule"
+        internal const val NAME = "HttpServerModule"
 
         /**
          * Time given to MotionDetector to release the camera before a stream opens it.
@@ -76,7 +76,7 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
          * setMode): they do native work *and* notify JS, so running only their native half
          * would leave the app in a partial state. They stay on the JS path.
          */
-        private val NATIVELY_COMPLETE = setOf(
+        internal val NATIVELY_COMPLETE = setOf(
             "audioPlay", "playSound", "audioStop", "audioBeep",
             "screenOn", "screenOff",
             "reboot", "tts", "lockDevice", "restartUi",
@@ -667,6 +667,10 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
     }
 
     // ==================== Command Handler ====================
+
+    /** Runs a natively-complete command for another native caller (MQTT), without the JS thread. */
+    internal fun executeNative(command: String, params: JSONObject?): JSONObject =
+        handleCommand(command, params, dispatchToJs = false)
 
     /**
      * @param dispatchToJs when false, the caller has no usable JS thread: only the

@@ -34,6 +34,7 @@ import com.freekiosk.CameraPhotoModule
 import com.freekiosk.ScreenController
 import com.freekiosk.LazyTts
 import com.freekiosk.StatusSensors
+import com.freekiosk.api.HttpServerModule
 import org.json.JSONObject
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -61,6 +62,14 @@ class MqttModule(private val reactContext: ReactApplicationContext) :
     companion object {
         private const val TAG = "MqttModule"
         private const val NAME = "MqttModule"
+
+        /**
+         * Commands that only HttpServerModule's native handler knows: ApiService (JS) has no case
+         * for them, so sent to JS they ended in "Unknown command" and nothing happened.
+         */
+        internal val REST_HANDLED = setOf(
+            "restartUi", "lockDevice", "keyboardKey", "keyboardCombo", "keyboardText",
+        )
 
         /** Static reference for MQTT health-check from OverlayService watchdog. */
         @Volatile
@@ -334,8 +343,14 @@ class MqttModule(private val reactContext: ReactApplicationContext) :
                         bringAppToFront()
                     }
                 }
-                // The toast is already shown above, and the JS handler would show it again
-                if (command != "toast") emitCommand(command, params)
+                // ApiService has no case for these: they only exist in the native handler that
+                // serves REST and the cloud, so they are run there instead of being sent to JS.
+                if (command in REST_HANDLED) {
+                    runOnRestHandler(command, params)
+                } else if (command != "toast") {
+                    // The toast is already shown above, and the JS handler would show it again
+                    emitCommand(command, params)
+                }
             }
 
             client.onConnectionChanged = { connected ->
@@ -1012,6 +1027,27 @@ class MqttModule(private val reactContext: ReactApplicationContext) :
             putString("command", command)
             putString("params", params?.toString() ?: "{}")
         })
+    }
+
+    /**
+     * Run a command on HttpServerModule's native handler. The module exists whether or not the
+     * REST server is running. It is looked up by name: the lookup by class needs the @ReactModule
+     * annotation on the New Architecture.
+     */
+    private fun runOnRestHandler(command: String, params: JSONObject?) {
+        try {
+            val handler = reactContext.getNativeModule(HttpServerModule.NAME) as? HttpServerModule
+            if (handler == null) {
+                Log.w(TAG, "Command not applied: $command (native handler unavailable)")
+                return
+            }
+            val result = handler.executeNative(command, params)
+            if (!result.optBoolean("executed", false)) {
+                Log.w(TAG, "Command not applied: $command (${result.optString("error", "unknown error")})")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Command failed: $command: ${e.message}", e)
+        }
     }
 
     /**
