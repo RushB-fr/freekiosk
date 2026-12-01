@@ -467,10 +467,11 @@ tablet is configured as soon as it reaches the kiosk, with no ADB and no typing:
 }
 ```
 
-- The rules are those of the ADB command: `pin` is required, unknown keys are reported, and the MQTT
-  password goes to the keychain. Values may be strings, booleans or numbers; keys that take JSON
+- The rules are those of the ADB command: `pin` is required, and the MQTT password goes to the
+  keychain. Keys that are not ADB keys are left out. Values may be strings, booleans or numbers; keys that take JSON
   (`config`, `managed_apps`, `dashboard_tiles`) take it as a string.
 - The settings are stored during provisioning and applied once, on the first launch.
+- **Without `pin`, nothing is applied:** the settings are dropped, and the tablet starts on the welcome screen.
 - `enroll_token`, `cloud_url` and `org_id` in the same bundle still enroll the tablet in FreeKiosk
   Cloud. As with `cloud_token` over ADB, the enrollment then replaces the local settings.
 - **The QR code holds the PIN and any password in plain text.** Anyone who can photograph it can read

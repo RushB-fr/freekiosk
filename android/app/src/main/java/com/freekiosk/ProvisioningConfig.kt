@@ -15,8 +15,9 @@ import org.json.JSONObject
  * "mqtt_broker_url", ...). During provisioning the app is not running yet, so
  * they are only stored here; the first launch of MainActivity hands them to
  * handleAdbConfig as if they had come from `adb shell am start`. That way a QR
- * gets exactly the ADB rules: a PIN is required on a fresh device, it is
- * hashed, unknown keys are reported, and the MQTT password goes to the keychain.
+ * gets the ADB rules: a PIN is required on a fresh device (without it nothing
+ * is applied), it is hashed, and the MQTT password goes to the keychain. Other
+ * keys are left out.
  *
  * The stored copy lives in the app's private preferences only until that first
  * launch, which removes it before applying it, so a bad value cannot loop.
