@@ -321,6 +321,12 @@ class MainActivity : ReactActivity() {
     // Register volume change receiver to track volume changes
     registerVolumeChangeReceiver()
 
+    // Settings that came in the setup-wizard QR code, stored during provisioning
+    // (ProvisioningConfig). Applied once, through the same checks as an ADB command.
+    ProvisioningConfig.consume(this)?.let { qrConfig ->
+      if (handleAdbConfig(qrConfig)) return
+    }
+
     // Handle ADB configuration - if config applied, app will restart
     if (handleAdbConfig(intent)) {
       return  // Exit - app restarting with new config

@@ -128,6 +128,7 @@ class DeviceAdminReceiver : android.app.admin.DeviceAdminReceiver() {
     override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
         super.onProfileProvisioningComplete(context, intent)
         persistPendingEnrollment(context, intent)
+        ProvisioningConfig.store(context, intent)
         // Older Android provisioning path (< API 31). Pin the launcher now so the
         // picker never appears when the device reaches home.
         pinHomeLauncher(context)

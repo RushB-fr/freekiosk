@@ -11,7 +11,8 @@ import android.util.Log
  *
  * This is also where, on modern Android, we receive the admin extras bundle the
  * cloud packed into the QR ({ enroll_token, cloud_url, org_id }); we persist it
- * so the app auto-enrolls on first launch (same store as DeviceAdminReceiver,
+ * so the app auto-enrolls on first launch. Any ADB configuration key in the same
+ * bundle is kept too (ProvisioningConfig) (same store as DeviceAdminReceiver,
  * which still handles the older PROFILE_PROVISIONING_COMPLETE path).
  *
  * Order matters, and it is the whole point of this class: RESULT_OK is handed
@@ -34,6 +35,10 @@ class PolicyComplianceActivity : Activity() {
         } catch (e: Exception) {
             Log.e(TAG, "Could not store the pending enrollment: ${e.message}", e)
         }
+
+        // Settings in the same QR (PIN, URL, MQTT, ...), applied on first launch.
+        // Never throws.
+        ProvisioningConfig.store(this, intent)
 
         // Pin FreeKiosk as Home now, while still inside provisioning, so the
         // "choose launcher" picker never appears once the device reaches home.
