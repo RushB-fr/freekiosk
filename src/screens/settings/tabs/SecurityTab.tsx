@@ -536,13 +536,13 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
           <View style={styles.divider} />
 
           <SettingsRadioGroup
-            label="Volume Control"
-            hint="Choose how users can adjust the device volume."
+            label={t('security.volumeControl.volumeControl')}
+            hint={t('security.volumeControl.volumeControlHint')}
             icon="volume-high"
             options={[
-              { value: 'normal', label: 'Normal' },
-              { value: 'locked', label: 'Locked' },
-              { value: 'minimum', label: 'Minimum Volume' },
+              { value: 'normal', label: t('security.volumeControl.volumeNormal') },
+              { value: 'locked', label: t('security.volumeControl.volumeLocked') },
+              { value: 'minimum', label: t('security.volumeControl.volumeMinimum') },
             ]}
             value={volumeControlMode}
             onValueChange={onVolumeControlModeChange}
@@ -550,8 +550,8 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
 
           {volumeControlMode === 'minimum' && (
             <SettingsInput
-              label="Minimum Volume (%)"
-              hint="Users cannot lower the volume below this percentage."
+              label={t('security.volumeControl.minimumVolume')}
+              hint={t('security.volumeControl.minimumVolumeHint')}
               value={volumeMinimumPercent}
               onChangeText={(text) => {
                 const filtered = text.replace(/[^0-9]/g, '');

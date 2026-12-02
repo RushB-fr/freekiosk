@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android geeft een gescande NFC-tag via een scherm van de NFC-systeemservice door aan de bijbehorende app, en de vergrendelmodus blokkeert dat scherm: een tag die een app opent (bijvoorbeeld een Home Assistant-tag) doet dan niets. Zet dit aan om dat scherm door te laten. De app die de tag opent moet ook zijn toegestaan, als beheerde app. Geldt vanaf de volgende start van de vergrendelmodus.",
       "allowNfcTagsWarning": "Zolang dit aanstaat, kan de NFC-systeemservice bij het scannen van een tag eigen schermen boven de kiosk tonen (bijvoorbeeld een lijst met apps of een Wi-Fi-verbindingsverzoek). Zet het alleen aan als je de tags en de toegang tot het apparaat beheert."
     },
+    "volumeControl": {
+        "volumeControl": "Volumeregeling",
+        "volumeControlHint": "Kies hoe gebruikers het apparaatvolume kunnen aanpassen.",
+        "volumeNormal": "Normaal",
+        "volumeLocked": "Vergrendeld",
+        "volumeMinimum": "Minimumvolume",
+        "minimumVolume": "Minimumvolume (%)",
+        "minimumVolumeHint": "Gebruikers kunnen het volume niet onder dit percentage verlagen."
+    },
     "autoLaunch": {
       "title": "Automatisch starten",
       "launchOnBoot": "Starten bij opstarten",

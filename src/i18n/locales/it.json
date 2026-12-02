@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android passa un tag NFC letto alla sua app attraverso una schermata del servizio NFC di sistema, che la Modalità blocco impedisce: un tag che apre un'app (ad esempio un tag di Home Assistant) non fa nulla. Attivala per lasciar passare quella schermata. Anche l'app aperta dal tag deve essere consentita, come app gestita. Si applica al prossimo avvio della Modalità blocco.",
       "allowNfcTagsWarning": "Finché è attiva, il servizio NFC di sistema può mostrare proprie schermate sopra il chiosco quando viene letto un tag (ad esempio un elenco di app o una richiesta di connessione Wi-Fi). Attivala solo se controlli i tag e chi può accedere al dispositivo."
     },
+    "volumeControl": {
+        "volumeControl": "Controllo del volume",
+        "volumeControlHint": "Scegli come gli utenti possono regolare il volume del dispositivo.",
+        "volumeNormal": "Normale",
+        "volumeLocked": "Bloccato",
+        "volumeMinimum": "Volume minimo",
+        "minimumVolume": "Volume minimo (%)",
+        "minimumVolumeHint": "Gli utenti non possono abbassare il volume al di sotto di questa percentuale."
+    },
     "autoLaunch": {
       "title": "Avvio automatico",
       "launchOnBoot": "Avvia all'accensione",

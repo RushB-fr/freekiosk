@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "O Android entrega uma tag NFC lida ao seu app por uma tela do serviço NFC do sistema, que o Modo Bloqueio impede: uma tag que abre um app (por exemplo uma tag do Home Assistant) então não faz nada. Ative para deixar essa tela passar. O app aberto pela tag também precisa estar permitido, como app gerenciado. Vale a partir da próxima vez que o Modo Bloqueio iniciar.",
       "allowNfcTagsWarning": "Enquanto isto estiver ligado, o serviço NFC do sistema pode mostrar telas próprias sobre o quiosque quando uma tag é lida (por exemplo uma lista de apps ou um pedido de conexão Wi-Fi). Ative só se você controla as tags e quem pode acessar o dispositivo."
     },
+    "volumeControl": {
+        "volumeControl": "Controle de volume",
+        "volumeControlHint": "Escolha como os usuários podem ajustar o volume do dispositivo.",
+        "volumeNormal": "Normal",
+        "volumeLocked": "Bloqueado",
+        "volumeMinimum": "Volume mínimo",
+        "minimumVolume": "Volume mínimo (%)",
+        "minimumVolumeHint": "Os usuários não podem diminuir o volume abaixo desta porcentagem."
+    },
     "autoLaunch": {
       "title": "Abertura automática",
       "launchOnBoot": "Abrir ao ligar",

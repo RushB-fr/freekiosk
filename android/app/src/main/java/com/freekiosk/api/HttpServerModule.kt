@@ -1,6 +1,7 @@
 package com.freekiosk.api
 
 import android.app.ActivityManager
+import com.freekiosk.VolumePolicy
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -1329,7 +1330,7 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
                 val minimumPercent = getVolumePolicyValue(
                     "@kiosk_volume_minimum_percent"
                 )?.toIntOrNull()?.coerceIn(0, 100) ?: 20
-                val minimumRaw = (maxVolume * minimumPercent + 99) / 100
+                val minimumRaw = VolumePolicy.minimumRawVolume(maxVolume, minimumPercent)
 
                 targetVolume = maxOf(targetVolume, minimumRaw)
             }

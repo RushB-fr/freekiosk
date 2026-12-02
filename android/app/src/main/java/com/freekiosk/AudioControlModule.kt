@@ -186,7 +186,7 @@ class AudioControlModule(private val reactContext: ReactApplicationContext) :
             // Minimum mode: prevent volume from going below the configured minimum.
             if (mode == "minimum") {
                 val minimumPercent = getMinimumVolumePercent()
-                val minimumRaw = (max * minimumPercent + 99) / 100
+                val minimumRaw = VolumePolicy.minimumRawVolume(max, minimumPercent)
                 target = maxOf(target, minimumRaw)
             }
 

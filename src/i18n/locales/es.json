@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android entrega una etiqueta NFC leída a su app a través de una pantalla del servicio NFC del sistema, que el modo de bloqueo impide: una etiqueta que abre una app (por ejemplo una etiqueta de Home Assistant) no hace nada. Actívalo para dejar pasar esa pantalla. La app que abre la etiqueta también debe estar permitida, como app gestionada. Se aplica la próxima vez que se inicie el modo de bloqueo.",
       "allowNfcTagsWarning": "Mientras esté activado, el servicio NFC del sistema puede mostrar sus propias pantallas sobre el quiosco al leer una etiqueta (por ejemplo una lista de apps o una solicitud de conexión Wi-Fi). Actívalo solo si controlas las etiquetas y quién puede acceder al dispositivo."
     },
+    "volumeControl": {
+        "volumeControl": "Control de volumen",
+        "volumeControlHint": "Elige cómo pueden ajustar los usuarios el volumen del dispositivo.",
+        "volumeNormal": "Normal",
+        "volumeLocked": "Bloqueado",
+        "volumeMinimum": "Volumen mínimo",
+        "minimumVolume": "Volumen mínimo (%)",
+        "minimumVolumeHint": "Los usuarios no pueden bajar el volumen por debajo de este porcentaje."
+    },
     "autoLaunch": {
       "title": "Inicio automático",
       "launchOnBoot": "Iniciar al arrancar",

@@ -146,6 +146,8 @@ class MainActivity : ReactActivity() {
       "return_tap_count" to "@kiosk_return_tap_count",
       "return_tap_timeout" to "@kiosk_return_tap_timeout",
       "volume_up_5tap_enabled" to "@kiosk_volume_up_5tap_enabled",
+      "volume_control_mode" to "@kiosk_volume_control_mode",
+      "volume_minimum_percent" to "@kiosk_volume_minimum_percent",
       "pause_page_screen_off" to "@kiosk_pause_page_screen_off",
       "webview_back_button_enabled" to "@kiosk_webview_back_button_enabled",
       "allow_power_button" to "@kiosk_allow_power_button",
@@ -1429,17 +1431,11 @@ class MainActivity : ReactActivity() {
       volumeUpTapCount = 0
     }
 
-    // Read the configured volume policy.
-    val mode = try {
-      getVolumePolicyValue("@kiosk_volume_control_mode") ?: "normal"
-    } catch (e: Exception) {
-      android.util.Log.e(
-        "MainActivity",
-        "Could not read volume policy; blocking volume change",
-        e
-      )
-      return true
-    }
+    // Fall back to normal volume behavior if the policy cannot be read.
+    val mode = getAsyncStorageValue(
+      "@kiosk_volume_control_mode",
+      "normal"
+    )
 
     // Locked mode blocks both physical volume buttons.
     if (mode == "locked") {
@@ -1459,11 +1455,12 @@ class MainActivity : ReactActivity() {
         val currentVolume =
           audioManager.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
 
-        val minimumPercent = getVolumePolicyValue(
-          "@kiosk_volume_minimum_percent"
-        )?.toIntOrNull()?.coerceIn(0, 100) ?: 20
+        val minimumPercent = getAsyncStorageValue(
+          "@kiosk_volume_minimum_percent",
+          "20"
+        ).toIntOrNull()?.coerceIn(0, 100) ?: 20
 
-        val minimumRaw = (maxVolume * minimumPercent + 99) / 100
+        val minimumRaw = VolumePolicy.minimumRawVolume(maxVolume, minimumPercent)
 
         if (currentVolume <= minimumRaw) {
           android.util.Log.d(
@@ -1474,7 +1471,7 @@ class MainActivity : ReactActivity() {
         }
       } catch (e: Exception) {
         android.util.Log.e("MainActivity", "Could not enforce minimum volume", e)
-        return true
+        return super.onKeyDown(keyCode, event)
       }
     }
 
@@ -1749,22 +1746,6 @@ class MainActivity : ReactActivity() {
     } catch (e: Exception) {
       DebugLog.d("MainActivity", "Error reading AsyncStorage key $key: ${e.message}")
       defaultValue
-    }
-  }
-  private fun getVolumePolicyValue(key: String): String? {
-    val dbPath = getDatabasePath("RKStorage").absolutePath
-
-    return android.database.sqlite.SQLiteDatabase.openDatabase(
-      dbPath,
-      null,
-      android.database.sqlite.SQLiteDatabase.OPEN_READONLY
-    ).use { db ->
-      db.rawQuery(
-        "SELECT value FROM catalystLocalStorage WHERE key = ?",
-        arrayOf(key)
-      ).use { cursor ->
-        if (cursor.moveToFirst()) cursor.getString(0) else null
-      }
     }
   }
 
