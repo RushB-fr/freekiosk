@@ -35,6 +35,31 @@ class AudioControlModule(private val reactContext: ReactApplicationContext) :
     private fun audioManager(): AudioManager =
         reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
+    // Read volume policy settings from React Native AsyncStorage.
+    private fun getVolumePolicyValue(key: String): String? {
+        val dbPath = reactContext.getDatabasePath("RKStorage").absolutePath
+
+        return android.database.sqlite.SQLiteDatabase.openDatabase(
+            dbPath,
+            null,
+            android.database.sqlite.SQLiteDatabase.OPEN_READONLY
+        ).use { db ->
+            db.rawQuery(
+                "SELECT value FROM catalystLocalStorage WHERE key = ?",
+                arrayOf(key)
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }
+    }
+
+    private fun getVolumeControlMode(): String =
+        getVolumePolicyValue("@kiosk_volume_control_mode") ?: "normal"
+
+    private fun getMinimumVolumePercent(): Int =
+        getVolumePolicyValue("@kiosk_volume_minimum_percent")
+            ?.toIntOrNull()
+            ?.coerceIn(0, 100) ?: 20
     // ─── #205 — 2-way audio / intercom mode ────────────────────────────────────
     // Opt-in. WebRTC 2-way audio (e.g. a Home Assistant / go2rtc doorbell card) needs the
     // device in AudioManager.MODE_IN_COMMUNICATION for the microphone back-channel to
@@ -147,12 +172,30 @@ class AudioControlModule(private val reactContext: ReactApplicationContext) :
         try {
             val am = audioManager()
             val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            val target = (percent.coerceIn(0, 100) * max / 100)
+            val mode = getVolumeControlMode()
+
+            // Locked mode: prevent all volume changes.
+            if (mode == "locked") {
+                DebugLog.d("AudioControl", "Volume change blocked: locked mode")
+                promise.resolve(false)
+                return
+            }
+
+            var target = percent.coerceIn(0, 100) * max / 100
+
+            // Minimum mode: prevent volume from going below the configured minimum.
+            if (mode == "minimum") {
+                val minimumPercent = getMinimumVolumePercent()
+                val minimumRaw = (max * minimumPercent + 99) / 100
+                target = maxOf(target, minimumRaw)
+            }
+
             am.setStreamVolume(
                 AudioManager.STREAM_MUSIC,
-                target,
-                0 // no UI flag — we're showing our own
+                target.coerceIn(0, max),
+                0
             )
+
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("VOLUME_ERROR", e.message, e)
@@ -165,6 +208,14 @@ class AudioControlModule(private val reactContext: ReactApplicationContext) :
     fun setMuted(muted: Boolean, promise: Promise) {
         try {
             val am = audioManager()
+            val mode = getVolumeControlMode()
+
+            // Prevent muting when volume restrictions are enabled.
+            if (muted && (mode == "locked" || mode == "minimum")) {
+                DebugLog.d("AudioControl", "Mute blocked: volume restriction enabled")
+                promise.resolve(false)
+                return
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 am.adjustStreamVolume(
                     AudioManager.STREAM_MUSIC,

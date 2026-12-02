@@ -173,6 +173,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [returnTapTimeout, setReturnTapTimeout] = useState<string>('1500');
   const [returnButtonPosition, setReturnButtonPosition] = useState<string>('bottom-right');
   const [volumeUp5TapEnabled, setVolumeUp5TapEnabled] = useState<boolean>(true);
+  const [volumeControlMode, setVolumeControlMode] = useState<string>('normal');
+  const [volumeMinimumPercent, setVolumeMinimumPercent] = useState<string>('20');
   
   // URL Rotation states
   const [urlRotationEnabled, setUrlRotationEnabled] = useState<boolean>(false);
@@ -654,6 +656,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedReturnTapTimeout = await StorageService.getReturnTapTimeout();
     const savedReturnButtonPosition = await StorageService.getReturnButtonPosition();
     const savedVolumeUp5TapEnabled = await StorageService.getVolumeUp5TapEnabled();
+    const savedVolumeControlMode = await StorageService.getVolumeControlMode();
+    const savedVolumeMinimumPercent = await StorageService.getVolumeMinimumPercent();
     
     // URL Rotation settings
     const savedUrlRotationEnabled = await StorageService.getUrlRotationEnabled();
@@ -735,6 +739,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setReturnTapTimeout(String(savedReturnTapTimeout));
     setReturnButtonPosition(savedReturnButtonPosition);
     setVolumeUp5TapEnabled(savedVolumeUp5TapEnabled);
+    setVolumeControlMode(savedVolumeControlMode);
+    setVolumeMinimumPercent(String(savedVolumeMinimumPercent));
     setUrlRotationEnabled(savedUrlRotationEnabled);
     setUrlRotationList(savedUrlRotationList);
     setUrlRotationInterval(String(savedUrlRotationInterval));
@@ -1759,6 +1765,12 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveReturnTapTimeout(isNaN(tapTimeout) ? 1500 : Math.max(500, Math.min(5000, tapTimeout)));
     await StorageService.saveReturnButtonPosition(returnButtonPosition);
     await StorageService.saveVolumeUp5TapEnabled(volumeUp5TapEnabled);
+    await StorageService.saveVolumeControlMode(volumeControlMode);
+
+    const minimumPercent = parseInt(volumeMinimumPercent, 10);
+    await StorageService.saveVolumeMinimumPercent(
+      Number.isNaN(minimumPercent) ? 20 : Math.max(0, Math.min(100, minimumPercent))
+    );
     
     // Save Dashboard settings
     await StorageService.saveDashboardModeEnabled(dashboardModeEnabled);
@@ -2456,6 +2468,10 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onOverlayButtonVisibleChange={handleOverlayButtonVisibleChange}
             volumeUp5TapEnabled={volumeUp5TapEnabled}
             onVolumeUp5TapEnabledChange={setVolumeUp5TapEnabled}
+            volumeControlMode={volumeControlMode}
+            onVolumeControlModeChange={setVolumeControlMode}
+            volumeMinimumPercent={volumeMinimumPercent}
+            onVolumeMinimumPercentChange={setVolumeMinimumPercent}
             autoLaunchEnabled={autoLaunchEnabled}
             onAutoLaunchChange={toggleAutoLaunch}
             onOpenSystemSettings={openSystemSettingsSafely}

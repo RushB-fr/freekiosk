@@ -1285,16 +1285,64 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
     fun removeListeners(count: Int) {
         // Required for RN event emitter
     }
+    // Read volume policy settings from React Native AsyncStorage.
+    private fun getVolumePolicyValue(key: String): String? {
+        val dbPath = reactContext.getDatabasePath("RKStorage").absolutePath
 
+        return android.database.sqlite.SQLiteDatabase.openDatabase(
+            dbPath,
+            null,
+            android.database.sqlite.SQLiteDatabase.OPEN_READONLY
+        ).use { db ->
+            db.rawQuery(
+                "SELECT value FROM catalystLocalStorage WHERE key = ?",
+                arrayOf(key)
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }
+    }
     @ReactMethod
     fun setVolume(value: Int, promise: Promise) {
         try {
-            val audioManager = reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            val targetVolume = (value * maxVolume / 100).coerceIn(0, maxVolume)
-            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVolume, 0)
+            val audioManager =
+                reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+            val maxVolume =
+                audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+
+            val mode =
+                getVolumePolicyValue("@kiosk_volume_control_mode") ?: "normal"
+
+            // Locked mode: prevent remote volume changes.
+            if (mode == "locked") {
+                Log.d(TAG, "Remote volume change blocked: locked mode")
+                promise.resolve(false)
+                return
+            }
+
+            var targetVolume =
+                (value.coerceIn(0, 100) * maxVolume / 100).coerceIn(0, maxVolume)
+
+            // Minimum mode: enforce the configured minimum.
+            if (mode == "minimum") {
+                val minimumPercent = getVolumePolicyValue(
+                    "@kiosk_volume_minimum_percent"
+                )?.toIntOrNull()?.coerceIn(0, 100) ?: 20
+                val minimumRaw = (maxVolume * minimumPercent + 99) / 100
+
+                targetVolume = maxOf(targetVolume, minimumRaw)
+            }
+
+            audioManager.setStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                targetVolume,
+                0
+            )
+
             Log.d(TAG, "Volume set to $value% (raw: $targetVolume/$maxVolume)")
             promise.resolve(true)
+
         } catch (e: Exception) {
             Log.e(TAG, "Failed to set volume", e)
             promise.reject("VOLUME_ERROR", e.message)

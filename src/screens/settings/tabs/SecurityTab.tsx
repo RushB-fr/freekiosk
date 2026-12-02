@@ -67,6 +67,10 @@ interface SecurityTabProps {
   onOverlayButtonVisibleChange: (value: boolean) => void;
   volumeUp5TapEnabled: boolean;
   onVolumeUp5TapEnabledChange: (value: boolean) => void;
+  volumeControlMode: string;
+  onVolumeControlModeChange: (value: string) => void;
+  volumeMinimumPercent: string;
+  onVolumeMinimumPercentChange: (value: string) => void;
   
   // Auto launch
   autoLaunchEnabled: boolean;
@@ -153,6 +157,10 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   onOverlayButtonVisibleChange,
   volumeUp5TapEnabled,
   onVolumeUp5TapEnabledChange,
+  volumeControlMode,
+  onVolumeControlModeChange,
+  volumeMinimumPercent,
+  onVolumeMinimumPercentChange,
   autoLaunchEnabled,
   onAutoLaunchChange,
   onOpenSystemSettings,
@@ -524,6 +532,36 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
             value={volumeUp5TapEnabled}
             onValueChange={onVolumeUp5TapEnabledChange}
           />
+
+          <View style={styles.divider} />
+
+          <SettingsRadioGroup
+            label="Volume Control"
+            hint="Choose how users can adjust the device volume."
+            icon="volume-high"
+            options={[
+              { value: 'normal', label: 'Normal' },
+              { value: 'locked', label: 'Locked' },
+              { value: 'minimum', label: 'Minimum Volume' },
+            ]}
+            value={volumeControlMode}
+            onValueChange={onVolumeControlModeChange}
+          />
+
+          {volumeControlMode === 'minimum' && (
+            <SettingsInput
+              label="Minimum Volume (%)"
+              hint="Users cannot lower the volume below this percentage."
+              value={volumeMinimumPercent}
+              onChangeText={(text) => {
+                const filtered = text.replace(/[^0-9]/g, '');
+                onVolumeMinimumPercentChange(filtered);
+              }}
+              keyboardType="numeric"
+              placeholder="20"
+              maxLength={3}
+            />
+          )}
         </>
 
         <SettingsInfoBox variant="info">
