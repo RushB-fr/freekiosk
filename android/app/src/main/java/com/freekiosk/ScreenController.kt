@@ -58,8 +58,7 @@ object ScreenController {
                     BrightnessPrefs.applyToWindow(reactContext, activity.window)
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                        activity.setShowWhenLocked(true)
-                        activity.setTurnScreenOn(true)
+                        KeyguardHelper.applyShowWhenLocked(activity)
                         val keyguardManager = reactContext.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
                         keyguardManager.requestDismissKeyguard(activity, null)
                     } else {

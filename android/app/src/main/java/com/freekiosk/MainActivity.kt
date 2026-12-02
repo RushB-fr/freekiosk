@@ -301,8 +301,7 @@ class MainActivity : ReactActivity() {
     // to the front. This is what makes turnScreenOn() actually wake the display
     // after a lockNow() screen-off on Android 8.1+ (alarm-screen pattern).
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-      setShowWhenLocked(true)
-      setTurnScreenOn(true)
+      KeyguardHelper.applyShowWhenLocked(this)
     }
     KeyguardHelper.dismissIfInsecure(this)
 
