@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- ⏲️ **The Restart Button's hold time shows in seconds again** (reported in #223). Settings > General > Restart Button > Long-press duration showed "500s" for 5 seconds: the slider fell back to its default display, which treats the value as a fraction and shows it as a percentage. It now shows "5s". Display only; the stored value and the hold time itself were always right.
 - 📡 **Five MQTT commands did nothing: `restart_ui`, `lock`, `keyboard_key`, `keyboard_combo` and `keyboard_text`.** They were sent to JavaScript, which has no case for them, and ended in *Unknown command* in the log. They now run on the native handler that already serves them for the REST API and the cloud.
 - 📖 **Docs: removing Device Owner over ADB does not work on a release build.** The FAQ, the installation guide and the ADB guide gave `adb shell dpm remove-active-admin com.freekiosk/.DeviceAdminReceiver` as a way to remove Device Owner, and the FAQ as a way past a forgotten PIN. Android only accepts that command for an app built `android:testOnly`: on the released app it fails with `SecurityException: Attempt to remove non-test admin` (checked on an Android 15 emulator with 2.0.0, with and without Device Owner set from the command line). The three documents now point to Settings > Advanced > Remove Device Owner (PIN needed), and to a factory reset when the PIN is lost. Not checked: a physical device, and other Android versions.
 
