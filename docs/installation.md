@@ -12,6 +12,7 @@
 
 - [Basic Mode (No PC Required)](#basic-mode-no-pc-required)
 - [Device Owner Mode (Advanced)](#device-owner-mode-advanced)
+- [Set Up with a QR Code](#set-up-with-a-qr-code)
 - [What's the Difference?](#whats-the-difference)
 - [Troubleshooting](#troubleshooting)
 - [Removing Device Owner](#removing-device-owner)
@@ -192,6 +193,40 @@ adb reboot
 2. Configure URL/app and PIN in settings
 3. Tap "Start Kiosk Mode"
 4. Full lockdown is now active!
+
+## Set Up with a QR Code
+
+For one tablet or a whole fleet, you can skip the setup questions by scanning a setup QR code on the first launch.
+
+1. Make the code on [freekiosk.app/setup-qr](https://freekiosk.app/setup-qr/). It is generated in your browser: nothing you type is sent to a server.
+2. Install FreeKiosk and open it for the first time.
+3. On the welcome screen, tap **Scan a setup QR code** (tablets and phones with a camera; not offered on Android TV).
+4. Read the summary of what the code sets, then tap **Use this setup**.
+5. If the code has no PIN, choose one on the device.
+
+The scan is offered at the first launch only: a device that is already set up keeps its settings.
+
+A code holds a small JSON object. Only `freekiosk` (the format version, `1`) and `url` are required; everything else is optional, and what is missing is asked by the setup screens as usual:
+
+| Field | Value | Effect |
+|-------|-------|--------|
+| `freekiosk` | `1` | Format version (required) |
+| `url` | `https://example.com` | Page to show (required, http or https) |
+| `kiosk` | `true` / `false` | Lock the device at the end of the setup |
+| `autoLaunch` | `true` / `false` | Start FreeKiosk when the device boots |
+| `orientation` | `auto`, `portrait`, `landscape`, `reverse_portrait`, `reverse_landscape` | Screen orientation |
+| `brightness` | `0` to `100` | Default brightness, in percent |
+| `statusBar` | `true` / `false` | Show the status bar |
+| `pin` | 4 to 6 digits | PIN that protects the settings |
+| `apiKey` | 8 to 128 characters, no space | REST API key; the REST API is turned on with it |
+| `expires` | ISO 8601 instant, e.g. `2026-12-31T22:59:59Z` | The code is refused after this instant |
+
+Things to know:
+
+- A code with a `pin` or an `apiKey` is a password on paper: anyone who photographs or copies it has them. Hand it only to the person who sets up the tablets, and if it leaks, change the PIN and make a new code.
+- `expires` keeps an old printed code from setting up a tablet months later, using the clock of the tablet. The code is not signed, so it is not a lock: anyone who can edit a QR code can remove the date.
+- Unknown fields are ignored, so a newer website never breaks an older app. A code made for a newer format version is refused with a message asking to update the app.
+- The QR reader uses the ML Kit model bundled in the app (about 2.4 MB), so it works on tablets without Google services.
 
 
 ## What's the Difference?

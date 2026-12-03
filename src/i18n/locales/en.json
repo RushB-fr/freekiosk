@@ -1605,7 +1605,8 @@
       "start": "Set up this tablet",
       "startTv": "Set up this TV",
       "cloudConnect": "Connect to FreeKiosk Cloud",
-      "advanced": "I know FreeKiosk: open all the settings"
+      "advanced": "I know FreeKiosk: open all the settings",
+      "scanQr": "Scan a setup QR code"
     },
     "url": {
       "title": "Which page should it show?",
@@ -1663,6 +1664,34 @@
       "pinningNote": "Android will ask you to confirm the lock: tap Got it.",
       "start": "Start the kiosk",
       "openSettings": "Open the settings first"
+    },
+    "qr": {
+      "title": "Setup QR code",
+      "hint": "Point the camera at the setup QR code made on freekiosk.app/setup-qr/",
+      "apply": "Use this setup",
+      "on": "on",
+      "off": "off",
+      "secretsWarning": "This code contains a PIN or an API key. Anyone who photographs it knows them: keep it out of sight.",
+      "pinMissing": "This code has no PIN: you will choose one on this device.",
+      "errorApiKeySave": "The API key could not be saved. Please try again.",
+      "error": {
+        "notQr": "This is not a FreeKiosk setup QR code.",
+        "version": "This QR code was made for a newer version of FreeKiosk. Update the app, then scan it again.",
+        "expired": "This QR code has expired. Make a new one on freekiosk.app/setup-qr/.",
+        "invalidUrl": "The page address in this QR code is not valid.",
+        "invalidField": "This QR code holds a value FreeKiosk cannot use ({{field}})."
+      },
+      "summary": {
+        "page": "Page: {{url}}",
+        "kiosk": "Lock the device: {{value}}",
+        "autoLaunch": "Start at boot: {{value}}",
+        "orientation": "Orientation: {{value}}",
+        "brightness": "Brightness: {{value}} %",
+        "statusBar": "Status bar: {{value}}",
+        "pin": "PIN: included in the code",
+        "apiKey": "REST API key: included in the code (the REST API will be turned on)",
+        "expires": "Valid until {{date}}"
+      }
     }
   }
 }

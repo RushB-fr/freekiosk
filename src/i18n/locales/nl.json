@@ -1605,7 +1605,8 @@
       "start": "Deze tablet instellen",
       "startTv": "Deze tv instellen",
       "cloudConnect": "Verbinden met FreeKiosk Cloud",
-      "advanced": "Ik ken FreeKiosk: alle instellingen openen"
+      "advanced": "Ik ken FreeKiosk: alle instellingen openen",
+      "scanQr": "Scan een QR-code voor de configuratie"
     },
     "url": {
       "title": "Welke pagina moet het tonen?",
@@ -1663,6 +1664,34 @@
       "pinningNote": "Android vraagt je de vergrendeling te bevestigen.",
       "start": "De kiosk starten",
       "openSettings": "Eerst de instellingen openen"
+    },
+    "qr": {
+      "title": "QR-code voor de configuratie",
+      "hint": "Richt de camera op de configuratie-QR-code van freekiosk.app/setup-qr/",
+      "apply": "Deze configuratie gebruiken",
+      "on": "aan",
+      "off": "uit",
+      "secretsWarning": "Deze code bevat een pincode of een API-sleutel. Wie hem fotografeert, kent ze: bewaar hem uit het zicht.",
+      "pinMissing": "Deze code bevat geen pincode: je kiest er een op dit apparaat.",
+      "errorApiKeySave": "De API-sleutel kon niet worden opgeslagen. Probeer het opnieuw.",
+      "error": {
+        "notQr": "Dit is geen FreeKiosk-configuratie-QR-code.",
+        "version": "Deze QR-code is gemaakt voor een nieuwere versie van FreeKiosk. Werk de app bij en scan hem opnieuw.",
+        "expired": "Deze QR-code is verlopen. Maak een nieuwe op freekiosk.app/setup-qr/.",
+        "invalidUrl": "Het paginaadres in deze QR-code is ongeldig.",
+        "invalidField": "Deze QR-code bevat een waarde die FreeKiosk niet kan gebruiken ({{field}})."
+      },
+      "summary": {
+        "page": "Pagina: {{url}}",
+        "kiosk": "Apparaat vergrendelen: {{value}}",
+        "autoLaunch": "Starten bij opstarten: {{value}}",
+        "orientation": "Oriëntatie: {{value}}",
+        "brightness": "Helderheid: {{value}} %",
+        "statusBar": "Statusbalk: {{value}}",
+        "pin": "Pincode: in de code opgenomen",
+        "apiKey": "REST-API-sleutel: in de code opgenomen (de REST-API wordt ingeschakeld)",
+        "expires": "Geldig tot {{date}}"
+      }
     }
   }
 }
