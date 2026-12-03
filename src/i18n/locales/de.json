@@ -1663,7 +1663,10 @@
       "tvBack": "Drücken Sie 5-mal hintereinander Zurück und geben Sie dann Ihre PIN ein.",
       "pinningNote": "Android bittet Sie, die Sperre zu bestätigen.",
       "start": "Kiosk starten",
-      "openSettings": "Zuerst die Einstellungen öffnen"
+      "openSettings": "Zuerst die Einstellungen öffnen",
+      "bootTitle": "Der Start beim Hochfahren braucht noch eine Berechtigung",
+      "bootText": "Ohne „Über anderen Apps einblenden“ verhindert Android, dass FreeKiosk nach einem Neustart startet. Erlaube es und komm dann hierher zurück.",
+      "bootAllow": "Erlauben"
     },
     "qr": {
       "title": "Einrichtungs-QR-Code",

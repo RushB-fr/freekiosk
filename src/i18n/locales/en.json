@@ -1663,7 +1663,10 @@
       "tvBack": "Press Back 5 times in a row, then enter your PIN.",
       "pinningNote": "Android will ask you to confirm the lock: tap Got it.",
       "start": "Start the kiosk",
-      "openSettings": "Open the settings first"
+      "openSettings": "Open the settings first",
+      "bootTitle": "Starting at boot needs one more permission",
+      "bootText": "Without “Display over other apps”, Android stops FreeKiosk from starting after a restart. Allow it, then come back here.",
+      "bootAllow": "Allow"
     },
     "qr": {
       "title": "Setup QR code",

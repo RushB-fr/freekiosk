@@ -1664,7 +1664,10 @@
       "tvBack": "Pulsa Atrás 5 veces seguidas y luego introduce tu PIN.",
       "pinningNote": "Android te pedirá confirmar el bloqueo.",
       "start": "Iniciar el quiosco",
-      "openSettings": "Abrir primero los ajustes"
+      "openSettings": "Abrir primero los ajustes",
+      "bootTitle": "Iniciar al arrancar necesita un permiso más",
+      "bootText": "Sin «Mostrar sobre otras aplicaciones», Android impide que FreeKiosk se inicie tras un reinicio. Permítelo y vuelve aquí.",
+      "bootAllow": "Permitir"
     },
     "qr": {
       "title": "Código QR de configuración",

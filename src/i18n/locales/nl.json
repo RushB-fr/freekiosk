@@ -1663,7 +1663,10 @@
       "tvBack": "Druk 5 keer achter elkaar op Terug en voer dan je pincode in.",
       "pinningNote": "Android vraagt je de vergrendeling te bevestigen.",
       "start": "De kiosk starten",
-      "openSettings": "Eerst de instellingen openen"
+      "openSettings": "Eerst de instellingen openen",
+      "bootTitle": "Starten bij opstarten heeft nog één toestemming nodig",
+      "bootText": "Zonder “Weergeven over andere apps” voorkomt Android dat FreeKiosk na een herstart start. Sta het toe en kom dan terug.",
+      "bootAllow": "Toestaan"
     },
     "qr": {
       "title": "QR-code voor de configuratie",

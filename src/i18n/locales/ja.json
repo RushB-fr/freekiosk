@@ -1663,7 +1663,10 @@
       "tvBack": "戻るボタンを 5 回続けて押し、PIN を入力します。",
       "pinningNote": "Android からロックの確認が表示されます。「了解」をタップしてください。",
       "start": "キオスクを開始",
-      "openSettings": "先に設定を開く"
+      "openSettings": "先に設定を開く",
+      "bootTitle": "起動時の自動開始にはもう 1 つ権限が必要です",
+      "bootText": "「他のアプリの上に重ねて表示」を許可しないと、Android は再起動後の FreeKiosk の起動を止めます。許可してから、ここに戻ってください。",
+      "bootAllow": "許可"
     },
     "qr": {
       "title": "設定用QRコード",
