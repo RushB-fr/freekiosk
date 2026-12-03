@@ -438,17 +438,15 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
     window.__FREEKIOSK_INITIALIZED__ = true;
 
     // ===== Web page zoom (#188) =====
-    // CSS zoom, but the target element differs:
-    //   'standard' -> document.documentElement (<html>). Good for most sites.
-    //   'fit'      -> document.body. This is exactly what HADashboard does
-    //                 (twanjaarsveld/HADashboard, MainActivity.applyCssZoom:
-    //                 'document.body.style.zoom = factor'). Home Assistant measures
-    //                 its card layout from the body's content box, so zooming the
-    //                 body makes the dashboard RE-FLOW its columns and fill the
-    //                 screen, instead of just enlarging card contents inside cards
-    //                 that don't grow (which is what zooming <html> does). The native
-    //                 useWideViewPort + loadWithOverviewMode (scalesPageToFit) are
-    //                 already enabled, matching HADashboard's WebView settings.
+    //   'standard' -> CSS zoom on document.documentElement (<html>) above 100%. Good for most sites.
+    //   'fit'      -> a mobile viewport 1/ZOOM times the screen width, scaled by ZOOM. The page
+    //                 lays itself out on that width, so a Home Assistant dashboard RE-FLOWS its
+    //                 columns and fills the screen instead of just enlarging card contents
+    //                 inside cards that don't grow. It used to zoom document.body (the
+    //                 HADashboard method), which reflows too but leaves 100vh at ZOOM x the
+    //                 screen height (#439). The native useWideViewPort + loadWithOverviewMode
+    //                 (scalesPageToFit) are enabled, so the WebView honours the viewport.
+    // Below 100% both modes use the viewport (#382).
     (function() {
       var ZOOM = ${zoomLevel} / 100;
       var FIT = ${zoomMode === 'fit' ? 'true' : 'false'};
@@ -469,10 +467,13 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
       }
 
-      if (ZOOM < 1) {
+      if (ZOOM < 1 || (FIT && ZOOM > 1)) {
         // Zoom out (#382): CSS zoom shrinks the boxes but not the viewport units, so a page laid
         // out with height:100vh stayed at ZOOM x the screen height with white below it. A mobile
         // viewport that is 1/ZOOM times larger makes the page lay itself out on the whole screen.
+        // Zoom in with 'fit' (#439): the same in reverse, the zoomed body made a 100vh page ZOOM x
+        // the screen height, so it scrolled. A viewport 1/ZOOM times smaller narrows the layout
+        // just the same, and 100vh is the screen height again.
         var applyViewport = function() {
           var vp = document.querySelector('meta[name="viewport"]');
           if (!vp) {
@@ -491,19 +492,8 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         }
         // screen.width changes with the orientation.
         window.addEventListener('orientationchange', function() { setTimeout(applyViewport, 300); });
-      } else if (ZOOM !== 1) {
-        var applyZoom = function() {
-          if (FIT) {
-            if (document.body) { document.body.style.zoom = String(ZOOM); }
-          } else {
-            document.documentElement.style.zoom = String(ZOOM);
-          }
-        };
-        applyZoom();
-        // body may not exist yet if injected very early — re-apply once on DOM ready.
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', applyZoom);
-        }
+      } else if (ZOOM > 1) {
+        document.documentElement.style.zoom = String(ZOOM);
       }
     })();
 
