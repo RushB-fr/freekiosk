@@ -2961,8 +2961,8 @@ export const StorageService = {
 
   // ============ WebView Zoom Mode (#188) ============
   // 'standard' = CSS zoom on document.documentElement (<html>).
-  // 'fit' = CSS zoom on document.body instead (the HADashboard method), so Home
-  //          Assistant dashboards re-flow their cards and fill the screen.
+  // 'fit' = a scaled mobile viewport instead (#439; it zoomed document.body before), so
+  //          Home Assistant dashboards re-flow their cards and fill the screen.
 
   saveWebViewZoomMode: async (value: string): Promise<void> => {
     try {
