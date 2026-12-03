@@ -12,6 +12,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   BackHandler,
   Image,
   Linking,
@@ -33,6 +34,8 @@ import { Colors, Spacing } from '../theme';
 import { StorageService } from '../utils/storage';
 import { saveSecureApiKey, saveSecurePin } from '../utils/secureStorage';
 import QrScannerModal from '../components/QrScannerModal';
+import OverlayPermissionModule from '../utils/OverlayPermissionModule';
+import { OVERLAY_GRANT_COMMAND } from '../components/settings/TvBootPermissionNotice';
 import { carriesSecrets, parseSetupQr } from '../utils/setupQr';
 import type { SetupQrConfig } from '../utils/setupQr';
 import { CLOUD_ENABLED } from '../config/features';
@@ -90,6 +93,8 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
   const [autoLaunch, setAutoLaunch] = useState(true);
   const [batteryOk, setBatteryOk] = useState(false);
   const [isDeviceOwner, setIsDeviceOwner] = useState(false);
+  // null until known: say nothing rather than something wrong
+  const [overlayOk, setOverlayOk] = useState<boolean | null>(null);
   const [lockChoice, setLockChoice] = useState<LockChoice>('lock');
 
   const [tapCount, setTapCount] = useState(5);
@@ -118,6 +123,22 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
   useEffect(() => {
     if (step === 'alive') refreshBattery();
   }, [step, refreshBattery]);
+
+  // Without "Display over other apps" Android blocks the start at boot (BAL_BLOCK in the log): the
+  // option is saved but nothing starts after a restart. Checked again when the user comes back from the system screen.
+  const refreshOverlay = useCallback(() => {
+    OverlayPermissionModule?.canDrawOverlays?.()
+      .then((v: boolean) => setOverlayOk(typeof v === 'boolean' ? v : null))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (step !== 'ready') return undefined;
+    refreshOverlay();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshOverlay();
+    });
+    return () => sub.remove();
+  }, [step, refreshOverlay]);
 
   // The Back key (and a TV remote's Back) goes one step back; on the first screen it does nothing,
   // so a visitor cannot leave the wizard half way.
@@ -598,6 +619,32 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
           )}
         </View>
 
+        {autoLaunch && !isDeviceOwner && overlayOk === false && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{t('setup.ready.bootTitle')}</Text>
+            {Platform.isTV ? (
+              <>
+                <Text style={styles.cardText}>{t('security.autoLaunch.tvBootBlocked')}</Text>
+                <Text selectable style={styles.command}>{OVERLAY_GRANT_COMMAND}</Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.cardText}>{t('setup.ready.bootText')}</Text>
+                <SettingsButton
+                  title={t('setup.ready.bootAllow')}
+                  size="small"
+                  variant="outline"
+                  fullWidth={false}
+                  style={styles.gapSmall}
+                  onPress={() => {
+                    OverlayPermissionModule?.requestOverlayPermission?.().catch(() => {});
+                  }}
+                />
+              </>
+            )}
+          </View>
+        )}
+
         {lockChoice === 'lock' && !isDeviceOwner && <Text style={styles.cardHint}>{t('setup.ready.pinningNote')}</Text>}
         {saveError && <Text style={styles.errorText}>{saveError}</Text>}
 
@@ -764,6 +811,7 @@ const styles = StyleSheet.create({
   cardIcon: { marginRight: Spacing.sm },
   cardTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, marginBottom: Spacing.xs },
   cardText: { fontSize: 14, lineHeight: 20, color: Colors.textSecondary, marginTop: Spacing.xs },
+  command: { fontFamily: 'monospace', fontSize: 13, lineHeight: 18, color: Colors.textPrimary, marginTop: Spacing.sm },
   cardHint: { fontSize: 13, lineHeight: 18, color: Colors.textHint, marginTop: Spacing.md, textAlign: 'center' },
   option: { flexDirection: 'row', alignItems: 'flex-start', padding: Spacing.lg, marginBottom: Spacing.md, borderRadius: Spacing.cardRadius, backgroundColor: Colors.surface, borderWidth: 2, borderColor: Colors.border },
   optionOn: { borderColor: Colors.primary, backgroundColor: Colors.primaryLight },

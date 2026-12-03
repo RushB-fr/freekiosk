@@ -1663,7 +1663,10 @@
       "tvBack": "连续按 5 次“返回”键，然后输入您的 PIN。",
       "pinningNote": "Android 会请您确认锁定。",
       "start": "启动自助终端",
-      "openSettings": "先打开设置"
+      "openSettings": "先打开设置",
+      "bootTitle": "开机自动启动还需要一项权限",
+      "bootText": "没有“显示在其他应用上层”权限，Android 会阻止 FreeKiosk 在重启后自动启动。请允许该权限，然后返回此处。",
+      "bootAllow": "允许"
     },
     "qr": {
       "title": "设置二维码",

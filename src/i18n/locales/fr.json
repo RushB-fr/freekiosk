@@ -1663,7 +1663,10 @@
       "tvBack": "Appuyez 5 fois de suite sur Retour, puis saisissez votre PIN.",
       "pinningNote": "Android vous demandera de confirmer le verrouillage.",
       "start": "Démarrer le kiosque",
-      "openSettings": "Ouvrir d'abord les réglages"
+      "openSettings": "Ouvrir d'abord les réglages",
+      "bootTitle": "Le démarrage au lancement de l’appareil demande une autorisation de plus",
+      "bootText": "Sans « Affichage par-dessus les autres applications », Android empêche FreeKiosk de démarrer après un redémarrage. Autorisez-le, puis revenez ici.",
+      "bootAllow": "Autoriser"
     },
     "qr": {
       "title": "QR code de configuration",
