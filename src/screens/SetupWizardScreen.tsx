@@ -31,7 +31,10 @@ import SettingsInput from '../components/settings/SettingsInput';
 import Icon from '../components/Icon';
 import { Colors, Spacing } from '../theme';
 import { StorageService } from '../utils/storage';
-import { saveSecurePin } from '../utils/secureStorage';
+import { saveSecureApiKey, saveSecurePin } from '../utils/secureStorage';
+import QrScannerModal from '../components/QrScannerModal';
+import { carriesSecrets, parseSetupQr } from '../utils/setupQr';
+import type { SetupQrConfig } from '../utils/setupQr';
 import { CLOUD_ENABLED } from '../config/features';
 import {
   TAP_RADIUS_DP,
@@ -46,12 +49,21 @@ import type { TapState } from '../utils/setupWizard';
 
 const { KioskModule } = NativeModules;
 
-type Step = 'welcome' | 'url' | 'pin' | 'alive' | 'lock' | 'ready';
+type Step = 'welcome' | 'qr' | 'url' | 'pin' | 'alive' | 'lock' | 'ready';
 type LockChoice = 'lock' | 'later';
 type Props = { navigation: NativeStackNavigationProp<RootStackParamList, 'Setup'> };
 
 const GUIDE_URL = 'https://freekiosk.app/docs/installation/';
 const CLOUD_URL = 'https://cloud.freekiosk.app';
+
+/** Key of the label of each orientation in the display settings (display.orientation.*). */
+const ORIENTATION_LABEL: Record<NonNullable<SetupQrConfig['orientation']>, string> = {
+  auto: 'auto',
+  portrait: 'portrait',
+  landscape: 'landscape',
+  reverse_portrait: 'reversePortrait',
+  reverse_landscape: 'reverseLandscape',
+};
 
 /** The steps of a normal setup, in order: the progress line counts them (the welcome screen is not one). */
 const FLOW: Step[] = ['url', 'pin', 'alive', 'lock', 'ready'];
@@ -60,6 +72,12 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>('welcome');
   const [cloudIntent, setCloudIntent] = useState(false);
+
+  // A configuration read from a setup QR code (see setupQr.ts). While it is set, the wizard skips
+  // the steps the code already answers; nothing is saved before "Start the kiosk", as usual.
+  const [qrConfig, setQrConfig] = useState<SetupQrConfig | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [qrError, setQrError] = useState<string | undefined>();
 
   const [url, setUrl] = useState('');
   const [urlError, setUrlError] = useState<string | undefined>();
@@ -120,7 +138,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
           setChosenPin(null);
           setFirstPin(null);
           setPin('');
-          setStep(cloudIntent ? 'welcome' : 'url');
+          setStep(cloudIntent ? 'welcome' : qrConfig ? 'qr' : 'url');
         }
         return true;
       case 'alive':
@@ -133,12 +151,26 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
         setStep('alive');
         return true;
       case 'ready':
-        setStep('lock');
+        if (!qrConfig) {
+          setStep('lock');
+        } else if (qrConfig.pin !== undefined) {
+          setChosenPin(null);
+          setStep('qr');
+        } else {
+          setStep('pin');
+          setPin(chosenPin ?? '');
+          setFirstPin(null);
+          setChosenPin(null);
+        }
+        return true;
+      case 'qr':
+        setQrConfig(null);
+        setStep('welcome');
         return true;
       default:
         return true;
     }
-  }, [step, chosenPin, firstPin, cloudIntent]);
+  }, [step, chosenPin, firstPin, cloudIntent, qrConfig]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', goBack);
@@ -210,7 +242,42 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
     setChosenPin(pin);
-    setStep('alive');
+    setStep(qrConfig ? 'ready' : 'alive');
+  };
+
+  /** A code was scanned: check it, then show what it would apply (nothing is applied yet). */
+  const onQrScanned = (raw: string): void => {
+    setScanning(false);
+    const result = parseSetupQr(raw);
+    if (!result.ok) {
+      setQrError(
+        t(`setup.qr.error.${result.error}`, { field: result.field ?? '' }),
+      );
+      return;
+    }
+    setQrError(undefined);
+    setQrConfig(result.config);
+    setStep('qr');
+  };
+
+  /** The user accepted the code: load it into the wizard's own state, then go on to the missing PIN or the end. */
+  const acceptQr = (): void => {
+    if (!qrConfig) return;
+    setUrl(qrConfig.url);
+    setAutoLaunch(qrConfig.autoLaunch ?? true);
+    if (qrConfig.kiosk !== undefined) {
+      setLockChoice(qrConfig.kiosk && !tvWithoutOwner ? 'lock' : 'later');
+    }
+    setPin('');
+    setFirstPin(null);
+    setPinError(undefined);
+    if (qrConfig.pin !== undefined) {
+      setChosenPin(qrConfig.pin);
+      setStep('ready');
+    } else {
+      setChosenPin(null);
+      setStep('pin');
+    }
   };
 
   /** Saves everything the wizard collected, then leaves for the kiosk (or the settings). */
@@ -227,6 +294,19 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       await StorageService.savePin('');
       await StorageService.saveDisplayMode('webview');
       await StorageService.saveUrl(url);
+      if (qrConfig) {
+        // What only a setup QR code can carry; the page, the lock and the auto launch are saved as usual.
+        if (qrConfig.orientation !== undefined) await StorageService.saveScreenOrientation(qrConfig.orientation);
+        if (qrConfig.brightness !== undefined) await StorageService.saveDefaultBrightness(qrConfig.brightness / 100);
+        if (qrConfig.statusBar !== undefined) await StorageService.saveStatusBarEnabled(qrConfig.statusBar);
+        if (qrConfig.apiKey !== undefined) {
+          if (!(await saveSecureApiKey(qrConfig.apiKey))) {
+            setSaveError(t('setup.qr.errorApiKeySave'));
+            return;
+          }
+          await StorageService.saveRestApiEnabled(true);
+        }
+      }
       await StorageService.saveAutoLaunch(autoLaunch);
       if (autoLaunch) {
         await KioskModule?.enableAutoLaunch?.().catch(() => {});
@@ -297,6 +377,19 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
         style={styles.gap}
         hasTVPreferredFocus={Platform.isTV}
       />
+      {!Platform.isTV && (
+        <SettingsButton
+          title={t('setup.welcome.scanQr')}
+          icon="qrcode-scan"
+          variant="outline"
+          onPress={() => {
+            setQrError(undefined);
+            setScanning(true);
+          }}
+          style={styles.gapSmall}
+        />
+      )}
+      {qrError !== undefined && <Text style={styles.errorText}>{qrError}</Text>}
       {CLOUD_ENABLED && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -525,10 +618,56 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     );
   };
 
+  /** What the scanned code would apply, shown before anything is. */
+  const renderQr = (): React.ReactNode => {
+    if (!qrConfig) return null;
+    const onOff = (value: boolean): string => t(value ? 'setup.qr.on' : 'setup.qr.off');
+    let expiresText: string | undefined;
+    if (qrConfig.expires) {
+      const at = new Date(qrConfig.expires);
+      // ISO date of the local day, never a locale-formatted one.
+      const pad = (n: number): string => String(n).padStart(2, '0');
+      expiresText = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+    }
+    const lines: string[] = [
+      t('setup.qr.summary.page', { url: qrConfig.url }),
+      ...(qrConfig.kiosk !== undefined ? [t('setup.qr.summary.kiosk', { value: onOff(qrConfig.kiosk) })] : []),
+      ...(qrConfig.autoLaunch !== undefined ? [t('setup.qr.summary.autoLaunch', { value: onOff(qrConfig.autoLaunch) })] : []),
+      ...(qrConfig.orientation !== undefined ? [t('setup.qr.summary.orientation', { value: t(`display.orientation.${ORIENTATION_LABEL[qrConfig.orientation]}`) })] : []),
+      ...(qrConfig.brightness !== undefined ? [t('setup.qr.summary.brightness', { value: qrConfig.brightness })] : []),
+      ...(qrConfig.statusBar !== undefined ? [t('setup.qr.summary.statusBar', { value: onOff(qrConfig.statusBar) })] : []),
+      ...(qrConfig.pin !== undefined ? [t('setup.qr.summary.pin')] : []),
+      ...(qrConfig.apiKey !== undefined ? [t('setup.qr.summary.apiKey')] : []),
+      ...(expiresText ? [t('setup.qr.summary.expires', { date: expiresText })] : []),
+    ];
+    return (
+      <>
+        <Text style={styles.title}>{t('setup.qr.title')}</Text>
+        <View style={styles.card}>
+          {lines.map((line) => (
+            <Text key={line} style={styles.cardText}>{line}</Text>
+          ))}
+        </View>
+        {carriesSecrets(qrConfig) && <Text style={[styles.text, styles.qrNote]}>{t('setup.qr.secretsWarning')}</Text>}
+        {qrConfig.pin === undefined && <Text style={[styles.text, styles.qrNote]}>{t('setup.qr.pinMissing')}</Text>}
+        <SettingsButton
+          title={t('setup.qr.apply')}
+          icon="arrow-right"
+          size="large"
+          onPress={acceptQr}
+          style={styles.gap}
+          hasTVPreferredFocus={Platform.isTV}
+        />
+      </>
+    );
+  };
+
   const body = (): React.ReactNode => {
     switch (step) {
       case 'welcome':
         return renderWelcome();
+      case 'qr':
+        return renderQr();
       case 'url':
         return renderUrl();
       case 'pin':
@@ -546,11 +685,17 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.column}>
-          {step !== 'welcome' && !cloudIntent && stepNumber > 0 && (
+          {step !== 'welcome' && !cloudIntent && !qrConfig && stepNumber > 0 && (
             <Text style={styles.progress}>{t('setup.progress', { current: stepNumber, total: FLOW.length })}</Text>
           )}
           {/* key: a new step is a new tree, so what asks for the TV focus (autoFocus, hasTVPreferredFocus) gets it again */}
           <React.Fragment key={step}>{body()}</React.Fragment>
+          <QrScannerModal
+            visible={scanning}
+            onClose={() => setScanning(false)}
+            onScanned={onQrScanned}
+            hint={t('setup.qr.hint')}
+          />
           {step !== 'welcome' && (
             <TouchableOpacity onPress={goBack} style={styles.linkButton} disabled={busy}>
               <Text style={styles.link}>{t('setup.back')}</Text>
@@ -615,6 +760,7 @@ const styles = StyleSheet.create({
   link: { fontSize: 15, fontWeight: '600', color: Colors.primary },
   card: { marginTop: Spacing.xl, padding: Spacing.lg, borderRadius: Spacing.cardRadius, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.xs },
+  qrNote: { marginTop: Spacing.lg, marginBottom: 0 },
   cardIcon: { marginRight: Spacing.sm },
   cardTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, marginBottom: Spacing.xs },
   cardText: { fontSize: 14, lineHeight: 20, color: Colors.textSecondary, marginTop: Spacing.xs },

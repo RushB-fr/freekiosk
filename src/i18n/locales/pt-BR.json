@@ -1605,7 +1605,8 @@
       "start": "Configurar este tablet",
       "startTv": "Configurar esta TV",
       "cloudConnect": "Conectar ao FreeKiosk Cloud",
-      "advanced": "Conheço o FreeKiosk: abrir todas as configurações"
+      "advanced": "Conheço o FreeKiosk: abrir todas as configurações",
+      "scanQr": "Escanear um QR code de configuração"
     },
     "url": {
       "title": "Qual página deve mostrar?",
@@ -1663,6 +1664,34 @@
       "pinningNote": "O Android vai pedir para você confirmar o bloqueio.",
       "start": "Iniciar o quiosque",
       "openSettings": "Abrir as configurações primeiro"
+    },
+    "qr": {
+      "title": "QR code de configuração",
+      "hint": "Aponte a câmera para o QR code de configuração criado em freekiosk.app/setup-qr/",
+      "apply": "Usar esta configuração",
+      "on": "ativado",
+      "off": "desativado",
+      "secretsWarning": "Este código contém um PIN ou uma chave de API. Quem o fotografar os conhece: mantenha-o longe de olhares.",
+      "pinMissing": "Este código não tem PIN: você vai escolher um neste dispositivo.",
+      "errorApiKeySave": "Não foi possível salvar a chave de API. Tente novamente.",
+      "error": {
+        "notQr": "Este não é um QR code de configuração do FreeKiosk.",
+        "version": "Este QR code foi criado para uma versão mais recente do FreeKiosk. Atualize o app e escaneie de novo.",
+        "expired": "Este QR code expirou. Crie um novo em freekiosk.app/setup-qr/.",
+        "invalidUrl": "O endereço da página neste QR code não é válido.",
+        "invalidField": "Este QR code contém um valor que o FreeKiosk não pode usar ({{field}})."
+      },
+      "summary": {
+        "page": "Página: {{url}}",
+        "kiosk": "Bloquear o dispositivo: {{value}}",
+        "autoLaunch": "Iniciar na inicialização: {{value}}",
+        "orientation": "Orientação: {{value}}",
+        "brightness": "Brilho: {{value}} %",
+        "statusBar": "Barra de status: {{value}}",
+        "pin": "PIN: incluído no código",
+        "apiKey": "Chave da API REST: incluída no código (a API REST será ativada)",
+        "expires": "Válido até {{date}}"
+      }
     }
   }
 }

@@ -1605,7 +1605,8 @@
       "start": "このタブレットを設定",
       "startTv": "このテレビを設定",
       "cloudConnect": "FreeKiosk Cloud に接続",
-      "advanced": "FreeKiosk に慣れている方：すべての設定を開く"
+      "advanced": "FreeKiosk に慣れている方：すべての設定を開く",
+      "scanQr": "設定用QRコードをスキャン"
     },
     "url": {
       "title": "どのページを表示しますか？",
@@ -1663,6 +1664,34 @@
       "pinningNote": "Android からロックの確認が表示されます。「了解」をタップしてください。",
       "start": "キオスクを開始",
       "openSettings": "先に設定を開く"
+    },
+    "qr": {
+      "title": "設定用QRコード",
+      "hint": "freekiosk.app/setup-qr/ で作成した設定用QRコードにカメラを向けてください",
+      "apply": "この設定を使う",
+      "on": "オン",
+      "off": "オフ",
+      "secretsWarning": "このコードにはPINまたはAPIキーが含まれています。撮影した人は誰でもそれを知ることができます。人目に触れない場所に保管してください。",
+      "pinMissing": "このコードにはPINが含まれていません。このデバイスで設定します。",
+      "errorApiKeySave": "APIキーを保存できませんでした。もう一度お試しください。",
+      "error": {
+        "notQr": "これはFreeKioskの設定用QRコードではありません。",
+        "version": "このQRコードは、より新しいバージョンのFreeKiosk用に作成されています。アプリを更新してから、もう一度スキャンしてください。",
+        "expired": "このQRコードは有効期限が切れています。freekiosk.app/setup-qr/ で新しく作成してください。",
+        "invalidUrl": "このQRコードのページアドレスが正しくありません。",
+        "invalidField": "このQRコードにはFreeKioskで使用できない値が含まれています（{{field}}）。"
+      },
+      "summary": {
+        "page": "ページ：{{url}}",
+        "kiosk": "デバイスのロック：{{value}}",
+        "autoLaunch": "起動時に開始：{{value}}",
+        "orientation": "画面の向き：{{value}}",
+        "brightness": "明るさ：{{value}} %",
+        "statusBar": "ステータスバー：{{value}}",
+        "pin": "PIN：コードに含まれています",
+        "apiKey": "REST APIキー：コードに含まれています（REST APIが有効になります）",
+        "expires": "有効期限：{{date}}"
+      }
     }
   }
 }

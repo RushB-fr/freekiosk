@@ -21,6 +21,7 @@ export type IconName =
   | 'dots-vertical'
   | 'menu'
   | 'translate'
+  | 'qrcode-scan'
   // Display & Screen
   | 'monitor'
   | 'cellphone'
