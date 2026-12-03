@@ -35,31 +35,20 @@ class AudioControlModule(private val reactContext: ReactApplicationContext) :
     private fun audioManager(): AudioManager =
         reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-    // Read volume policy settings from React Native AsyncStorage.
-    private fun getVolumePolicyValue(key: String): String? {
-        val dbPath = reactContext.getDatabasePath("RKStorage").absolutePath
-
-        return android.database.sqlite.SQLiteDatabase.openDatabase(
-            dbPath,
-            null,
-            android.database.sqlite.SQLiteDatabase.OPEN_READONLY
-        ).use { db ->
-            db.rawQuery(
-                "SELECT value FROM catalystLocalStorage WHERE key = ?",
-                arrayOf(key)
-            ).use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            }
-        }
-    }
-
     private fun getVolumeControlMode(): String =
-        getVolumePolicyValue("@kiosk_volume_control_mode") ?: "normal"
+        VolumePolicy.readAsyncStorageValue(
+            reactContext,
+            "@kiosk_volume_control_mode",
+            "normal"
+        )
 
     private fun getMinimumVolumePercent(): Int =
-        getVolumePolicyValue("@kiosk_volume_minimum_percent")
-            ?.toIntOrNull()
-            ?.coerceIn(0, 100) ?: 20
+        VolumePolicy.readAsyncStorageValue(
+            reactContext,
+            "@kiosk_volume_minimum_percent",
+            "20"
+        ).toIntOrNull()?.coerceIn(0, 100) ?: 20
+
     // ─── #205 — 2-way audio / intercom mode ────────────────────────────────────
     // Opt-in. WebRTC 2-way audio (e.g. a Home Assistant / go2rtc doorbell card) needs the
     // device in AudioManager.MODE_IN_COMMUNICATION for the microphone back-channel to

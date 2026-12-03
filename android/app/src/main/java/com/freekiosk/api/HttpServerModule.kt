@@ -1286,23 +1286,6 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
     fun removeListeners(count: Int) {
         // Required for RN event emitter
     }
-    // Read volume policy settings from React Native AsyncStorage.
-    private fun getVolumePolicyValue(key: String): String? {
-        val dbPath = reactContext.getDatabasePath("RKStorage").absolutePath
-
-        return android.database.sqlite.SQLiteDatabase.openDatabase(
-            dbPath,
-            null,
-            android.database.sqlite.SQLiteDatabase.OPEN_READONLY
-        ).use { db ->
-            db.rawQuery(
-                "SELECT value FROM catalystLocalStorage WHERE key = ?",
-                arrayOf(key)
-            ).use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            }
-        }
-    }
     @ReactMethod
     fun setVolume(value: Int, promise: Promise) {
         try {
@@ -1313,7 +1296,11 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
                 audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
 
             val mode =
-                getVolumePolicyValue("@kiosk_volume_control_mode") ?: "normal"
+                VolumePolicy.readAsyncStorageValue(
+                    reactContext,
+                    "@kiosk_volume_control_mode",
+                    "normal"
+                )
 
             // Locked mode: prevent remote volume changes.
             if (mode == "locked") {
@@ -1327,9 +1314,11 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
 
             // Minimum mode: enforce the configured minimum.
             if (mode == "minimum") {
-                val minimumPercent = getVolumePolicyValue(
-                    "@kiosk_volume_minimum_percent"
-                )?.toIntOrNull()?.coerceIn(0, 100) ?: 20
+                val minimumPercent = VolumePolicy.readAsyncStorageValue(
+                    reactContext,
+                    "@kiosk_volume_minimum_percent",
+                    "20"
+                ).toIntOrNull()?.coerceIn(0, 100) ?: 20
                 val minimumRaw = VolumePolicy.minimumRawVolume(maxVolume, minimumPercent)
 
                 targetVolume = maxOf(targetVolume, minimumRaw)

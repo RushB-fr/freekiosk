@@ -1451,61 +1451,34 @@ class OverlayService : Service() {
         return cachedLauncherPackages?.contains(pkg) == true
     }
     private fun enforceMinimumVolume() {
+        val mode = VolumePolicy.readAsyncStorageValue(
+            this,
+            "@kiosk_volume_control_mode",
+            "normal"
+        )
+        if (mode != "minimum") return
+
+        val minimumPercent = VolumePolicy.readAsyncStorageValue(
+            this,
+            "@kiosk_volume_minimum_percent",
+            "20"
+        ).toIntOrNull()?.coerceIn(0, 100) ?: 20
+
         try {
-            val dbPath = getDatabasePath("RKStorage").absolutePath
-
-            val db = android.database.sqlite.SQLiteDatabase.openDatabase(
-                dbPath,
-                null,
-                android.database.sqlite.SQLiteDatabase.OPEN_READONLY
-            )
-
-            val settings = try {
-                val mode = db.rawQuery(
-                    "SELECT value FROM catalystLocalStorage WHERE key = ?",
-                    arrayOf("@kiosk_volume_control_mode")
-                ).use { cursor ->
-                    if (cursor.moveToFirst()) cursor.getString(0) ?: "normal" else "normal"
-                }
-
-                val minimumPercent = db.rawQuery(
-                    "SELECT value FROM catalystLocalStorage WHERE key = ?",
-                    arrayOf("@kiosk_volume_minimum_percent")
-                ).use { cursor ->
-                    if (cursor.moveToFirst()) {
-                        cursor.getString(0)?.toIntOrNull()?.coerceIn(0, 100) ?: 20
-                    } else {
-                        20
-                    }
-                }
-
-                mode to minimumPercent
-            } finally {
-                db.close()
-            }
-
-            val mode = settings.first
-            val minimumPercent = settings.second
-
-            if (mode != "minimum") return
-
             val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             val currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
             val minimumRaw = VolumePolicy.minimumRawVolume(maxVolume, minimumPercent)
 
             if (currentVolume < minimumRaw) {
-                audioManager.setStreamVolume(
-                    AudioManager.STREAM_MUSIC,
-                    minimumRaw,
-                    0
-                )
+                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, minimumRaw, 0)
                 DebugLog.d("OverlayService", "Restored minimum media volume: $minimumRaw")
             }
         } catch (e: Exception) {
             DebugLog.d("OverlayService", "Could not enforce minimum volume: ${e.message}")
         }
     }
+
     /**
      * Check if a package is a managed app (configured in FreeKiosk managed apps list).
      * These are background apps (keep-alive, launchOnBoot) that may appear as "top" in

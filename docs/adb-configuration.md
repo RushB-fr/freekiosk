@@ -226,8 +226,8 @@ Every key below is a straight passthrough: the value you pass is stored as-is.
 | `--es return_button_position "top-left"` | Fixed-button corner: `top-left`, `top-right`, `bottom-left`, `bottom-right` |
 | `--ei return_tap_count 5` | Number of taps to open settings |
 | `--ei return_tap_timeout 1500` | Time window, in milliseconds, to complete **all** the taps, counted from the first one (default 1500). The Settings screen accepts 500 to 5000; over ADB any value works. Raise it before you drive the gesture from a script, see [Scripting the settings gesture](#scripting-the-settings-gesture) |
-| `--ez volume_up_5tap_enabled true` | Five presses of Volume Up opens settings |
-| `--es volume_control_mode "normal"` | Media volume policy: `normal`, `locked` or `minimum` |
+| `--ez volume_up_5tap_enabled true` | Five presses of Volume Up opens the PIN screen, including in Locked mode; the first four presses are swallowed. |
+| `--es volume_control_mode "normal"` | Media volume policy: `normal`, `locked` or `minimum`. In `locked`, the first four Volume Up presses are swallowed; the fifth still opens the PIN screen if the five-press shortcut is enabled. |
 | `--ei volume_minimum_percent 20` | Minimum media volume percentage when the policy is `minimum` (0–100; default 20) |
 | `--ez webview_back_button_enabled true` | Show an in-page back button in WebView mode |
 | `--es back_button_timer_delay "10"` | Countdown in seconds when `back_button_mode` is `timer` |
