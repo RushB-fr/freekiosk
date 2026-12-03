@@ -18,8 +18,9 @@ describe('device locale to app language', () => {
     ['zh_CN', 'zh-Hans'],
     ['zh-Hans-CN', 'zh-Hans'],
     ['zh_TW', 'zh-Hans'],
+    ['ja_JP', 'ja'],
     ['en_GB', 'en'],
-    ['ja_JP', 'en'],
+    ['ko_KR', 'en'],
     ['', 'en'],
     [null, 'en'],
   ])('%s resolves to %s', (locale, expected) => {
