@@ -1281,6 +1281,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
                 maximumValue={10}
                 step={1}
                 unit="s"
+                formatValue={(v) => `${Math.round(v)}s`}
               />
             </>
           )}
