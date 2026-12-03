@@ -160,8 +160,7 @@ class ScreenStateReceiver(activity: Activity? = null) : BroadcastReceiver() {
                         activity.runOnUiThread {
                             try {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                                    activity.setShowWhenLocked(true)
-                                    activity.setTurnScreenOn(true)
+                                    KeyguardHelper.applyShowWhenLocked(activity)
                                     val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
                                     keyguardManager.requestDismissKeyguard(activity, null)
                                 } else {

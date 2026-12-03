@@ -445,6 +445,40 @@ token is queued and then ignored (unenroll it first from Settings, Advanced, Clo
 tablet cannot reach the cloud yet, it retries every 30 seconds; a token that was refused
 (expired, already used, device limit reached) is reported on the welcome screen.
 
+### In a provisioning QR code
+
+The QR code scanned from the Android setup wizard (tap six times on the welcome screen) installs
+FreeKiosk as Device Owner. Its admin extras bundle can carry the same keys as the ADB command, so the
+tablet is configured as soon as it reaches the kiosk, with no ADB and no typing:
+
+```json
+{
+  "android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME": "com.freekiosk/com.freekiosk.DeviceAdminReceiver",
+  "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION": "https://github.com/rushb-fr/freekiosk/releases/download/vX.Y.Z/freekiosk-vX.Y.Z.apk",
+  "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_CHECKSUM": "<SHA-256 of the APK, base64url, no padding>",
+  "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE": {
+    "pin": "2468",
+    "url": "https://example.com/screen",
+    "mqtt_enabled": "true",
+    "mqtt_broker_url": "mqtt.example.com",
+    "mqtt_port": "1883",
+    "mqtt_username": "tablet01",
+    "mqtt_password": "secret",
+    "mqtt_device_name": "tablet01"
+  }
+}
+```
+
+- The rules are those of the ADB command: `pin` is required, and the MQTT password goes to the
+  keychain. Keys that are not ADB keys are left out. Values may be strings, booleans or numbers; keys that take JSON
+  (`config`, `managed_apps`, `dashboard_tiles`) take it as a string.
+- The settings are stored during provisioning and applied once, on the first launch.
+- **Without `pin`, nothing is applied:** the settings are dropped, and the tablet starts on the welcome screen.
+- `enroll_token`, `cloud_url` and `org_id` in the same bundle still enroll the tablet in FreeKiosk
+  Cloud. As with `cloud_token` over ADB, the enrollment then replaces the local settings.
+- **The QR code holds the PIN and any password in plain text.** Anyone who can photograph it can read
+  them, so treat a printed code like the passwords it contains.
+
 ### Trusted Certificates
 
 | Parameter | Type | Description |

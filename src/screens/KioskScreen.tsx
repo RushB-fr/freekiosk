@@ -1427,12 +1427,15 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
 
   // Fade the black dim layer in. Its cleanup resets it to transparent, so the next
   // activation starts from 0 instead of flashing black for a frame.
+  // JS-driven on purpose: natively driven, the layer that has just mounted sometimes showed
+  // the end value (fully black at full brightness) for a moment before fading in, and a fade
+  // stopped early reported its value back after the reset, so the next one started there.
   useEffect(() => {
     if (!isScreensaverActive || screensaverType !== 'dim' || screensaverFadeMs <= 0) return;
     const fade = Animated.timing(screensaverFadeOpacity, {
       toValue: 1,
       duration: screensaverFadeMs,
-      useNativeDriver: true,
+      useNativeDriver: false,
     });
     fade.start();
     ignoreCameraMotionUntilRef.current = Date.now() + screensaverFadeMs + FADE_MOTION_SETTLE_MS;

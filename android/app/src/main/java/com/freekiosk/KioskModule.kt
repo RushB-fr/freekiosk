@@ -1166,8 +1166,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                     try {
                         // Show over lock screen and dismiss keyguard (in case PIN is set)
                         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
-                            activity.setShowWhenLocked(true)
-                            activity.setTurnScreenOn(true)
+                            KeyguardHelper.applyShowWhenLocked(activity)
                             val keyguardManager = reactApplicationContext.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
                             keyguardManager.requestDismissKeyguard(activity, null)
                         } else {
