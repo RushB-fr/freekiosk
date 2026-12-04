@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android は、読み取った NFC タグをシステムの NFC サービスの画面を経由してアプリに渡しますが、ロックモードはこの画面をブロックします。そのため、アプリを開くタグ（たとえば Home Assistant のタグ）は何も起こしません。これをオンにすると、その画面が通るようになります。タグが開くアプリも、管理対象アプリとして許可されている必要があります。次にロックモードが開始されたときに反映されます。",
       "allowNfcTagsWarning": "これがオンの間は、タグを読み取ると、システムの NFC サービスが独自の画面（アプリの一覧や Wi-Fi 接続のリクエストなど）をキオスクの上に表示することがあります。タグと、端末に触れられる人を自分で管理できる場合にのみオンにしてください。"
     },
+    "volumeControl": {
+      "volumeControl": "音量コントロール",
+      "volumeControlHint": "ユーザーが端末の音量をどのように調整できるかを選択します。",
+      "volumeNormal": "通常",
+      "volumeLocked": "ロック",
+      "volumeMinimum": "最低音量",
+      "minimumVolume": "最低音量（%）",
+      "minimumVolumeHint": "音量をこの割合より下げることはできません。"
+    },
     "autoLaunch": {
       "title": "自動起動",
       "launchOnBoot": "起動時に開始",
@@ -1605,7 +1614,8 @@
       "start": "このタブレットを設定",
       "startTv": "このテレビを設定",
       "cloudConnect": "FreeKiosk Cloud に接続",
-      "advanced": "FreeKiosk に慣れている方：すべての設定を開く"
+      "advanced": "FreeKiosk に慣れている方：すべての設定を開く",
+      "scanQr": "設定用QRコードをスキャン"
     },
     "url": {
       "title": "どのページを表示しますか？",
@@ -1662,7 +1672,38 @@
       "tvBack": "戻るボタンを 5 回続けて押し、PIN を入力します。",
       "pinningNote": "Android からロックの確認が表示されます。「了解」をタップしてください。",
       "start": "キオスクを開始",
-      "openSettings": "先に設定を開く"
+      "openSettings": "先に設定を開く",
+      "bootTitle": "起動時の自動開始にはもう 1 つ権限が必要です",
+      "bootText": "「他のアプリの上に重ねて表示」を許可しないと、Android は再起動後の FreeKiosk の起動を止めます。許可してから、ここに戻ってください。",
+      "bootAllow": "許可"
+    },
+    "qr": {
+      "title": "設定用QRコード",
+      "hint": "freekiosk.app/setup-qr/ で作成した設定用QRコードにカメラを向けてください",
+      "apply": "この設定を使う",
+      "on": "オン",
+      "off": "オフ",
+      "secretsWarning": "このコードにはPINまたはAPIキーが含まれています。撮影した人は誰でもそれを知ることができます。人目に触れない場所に保管してください。",
+      "pinMissing": "このコードにはPINが含まれていません。このデバイスで設定します。",
+      "errorApiKeySave": "APIキーを保存できませんでした。もう一度お試しください。",
+      "error": {
+        "notQr": "これはFreeKioskの設定用QRコードではありません。",
+        "version": "このQRコードは、より新しいバージョンのFreeKiosk用に作成されています。アプリを更新してから、もう一度スキャンしてください。",
+        "expired": "このQRコードは有効期限が切れています。freekiosk.app/setup-qr/ で新しく作成してください。",
+        "invalidUrl": "このQRコードのページアドレスが正しくありません。",
+        "invalidField": "このQRコードにはFreeKioskで使用できない値が含まれています（{{field}}）。"
+      },
+      "summary": {
+        "page": "ページ：{{url}}",
+        "kiosk": "デバイスのロック：{{value}}",
+        "autoLaunch": "起動時に開始：{{value}}",
+        "orientation": "画面の向き：{{value}}",
+        "brightness": "明るさ：{{value}} %",
+        "statusBar": "ステータスバー：{{value}}",
+        "pin": "PIN：コードに含まれています",
+        "apiKey": "REST APIキー：コードに含まれています（REST APIが有効になります）",
+        "expires": "有効期限：{{date}}"
+      }
     }
   }
 }

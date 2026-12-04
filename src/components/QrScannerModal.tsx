@@ -17,9 +17,11 @@ interface QrScannerModalProps {
   visible: boolean;
   onClose: () => void;
   onScanned: (value: string) => void;
+  /** Text under the frame; defaults to the cloud enrollment hint. */
+  hint?: string;
 }
 
-const QrScannerModal: React.FC<QrScannerModalProps> = ({ visible, onClose, onScanned }) => {
+const QrScannerModal: React.FC<QrScannerModalProps> = ({ visible, onClose, onScanned, hint }) => {
   const { t } = useTranslation();
   const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
@@ -73,7 +75,7 @@ const QrScannerModal: React.FC<QrScannerModalProps> = ({ visible, onClose, onSca
         <View style={styles.overlay} pointerEvents="none">
           <View style={styles.frame} />
           <Text style={styles.hint}>
-            {t('components.qrScannerModal.hint')}
+            {hint ?? t('components.qrScannerModal.hint')}
           </Text>
         </View>
 

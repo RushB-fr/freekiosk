@@ -1614,7 +1614,8 @@
       "start": "Dieses Tablet einrichten",
       "startTv": "Diesen Fernseher einrichten",
       "cloudConnect": "Mit FreeKiosk Cloud verbinden",
-      "advanced": "Ich kenne FreeKiosk: alle Einstellungen öffnen"
+      "advanced": "Ich kenne FreeKiosk: alle Einstellungen öffnen",
+      "scanQr": "Einrichtungs-QR-Code scannen"
     },
     "url": {
       "title": "Welche Seite soll angezeigt werden?",
@@ -1671,7 +1672,38 @@
       "tvBack": "Drücken Sie 5-mal hintereinander Zurück und geben Sie dann Ihre PIN ein.",
       "pinningNote": "Android bittet Sie, die Sperre zu bestätigen.",
       "start": "Kiosk starten",
-      "openSettings": "Zuerst die Einstellungen öffnen"
+      "openSettings": "Zuerst die Einstellungen öffnen",
+      "bootTitle": "Der Start beim Hochfahren braucht noch eine Berechtigung",
+      "bootText": "Ohne „Über anderen Apps einblenden“ verhindert Android, dass FreeKiosk nach einem Neustart startet. Erlaube es und komm dann hierher zurück.",
+      "bootAllow": "Erlauben"
+    },
+    "qr": {
+      "title": "Einrichtungs-QR-Code",
+      "hint": "Richte die Kamera auf den Einrichtungs-QR-Code von freekiosk.app/setup-qr/",
+      "apply": "Diese Einrichtung verwenden",
+      "on": "an",
+      "off": "aus",
+      "secretsWarning": "Dieser Code enthält eine PIN oder einen API-Schlüssel. Wer ihn fotografiert, kennt sie: Bewahre ihn geschützt auf.",
+      "pinMissing": "Dieser Code enthält keine PIN: Du wählst auf diesem Gerät eine.",
+      "errorApiKeySave": "Der API-Schlüssel konnte nicht gespeichert werden. Bitte versuche es erneut.",
+      "error": {
+        "notQr": "Das ist kein FreeKiosk-Einrichtungs-QR-Code.",
+        "version": "Dieser QR-Code wurde für eine neuere FreeKiosk-Version erstellt. Aktualisiere die App und scanne ihn erneut.",
+        "expired": "Dieser QR-Code ist abgelaufen. Erstelle einen neuen auf freekiosk.app/setup-qr/.",
+        "invalidUrl": "Die Seitenadresse in diesem QR-Code ist ungültig.",
+        "invalidField": "Dieser QR-Code enthält einen Wert, den FreeKiosk nicht verwenden kann ({{field}})."
+      },
+      "summary": {
+        "page": "Seite: {{url}}",
+        "kiosk": "Gerät sperren: {{value}}",
+        "autoLaunch": "Start beim Hochfahren: {{value}}",
+        "orientation": "Ausrichtung: {{value}}",
+        "brightness": "Helligkeit: {{value}} %",
+        "statusBar": "Statusleiste: {{value}}",
+        "pin": "PIN: im Code enthalten",
+        "apiKey": "REST-API-Schlüssel: im Code enthalten (die REST-API wird eingeschaltet)",
+        "expires": "Gültig bis {{date}}"
+      }
     }
   }
 }

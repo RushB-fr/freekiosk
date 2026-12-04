@@ -1615,7 +1615,8 @@
       "start": "Configura questo tablet",
       "startTv": "Configura questa TV",
       "cloudConnect": "Collegati a FreeKiosk Cloud",
-      "advanced": "Conosco FreeKiosk: apri tutte le impostazioni"
+      "advanced": "Conosco FreeKiosk: apri tutte le impostazioni",
+      "scanQr": "Scansiona un codice QR di configurazione"
     },
     "url": {
       "title": "Quale pagina mostrare?",
@@ -1672,7 +1673,38 @@
       "tvBack": "Premi Indietro 5 volte di seguito, poi inserisci il tuo PIN.",
       "pinningNote": "Android ti chiederà di confermare il blocco.",
       "start": "Avvia il chiosco",
-      "openSettings": "Apri prima le impostazioni"
+      "openSettings": "Apri prima le impostazioni",
+      "bootTitle": "L’avvio all’accensione richiede un altro permesso",
+      "bootText": "Senza «Visualizza sopra altre app», Android impedisce a FreeKiosk di avviarsi dopo un riavvio. Consentilo, poi torna qui.",
+      "bootAllow": "Consenti"
+    },
+    "qr": {
+      "title": "Codice QR di configurazione",
+      "hint": "Inquadra il codice QR di configurazione creato su freekiosk.app/setup-qr/",
+      "apply": "Usa questa configurazione",
+      "on": "attivo",
+      "off": "disattivo",
+      "secretsWarning": "Questo codice contiene un PIN o una chiave API. Chi lo fotografa li conosce: tienilo al riparo da sguardi indiscreti.",
+      "pinMissing": "Questo codice non contiene un PIN: ne sceglierai uno su questo dispositivo.",
+      "errorApiKeySave": "Impossibile salvare la chiave API. Riprova.",
+      "error": {
+        "notQr": "Questo non è un codice QR di configurazione di FreeKiosk.",
+        "version": "Questo codice QR è stato creato per una versione più recente di FreeKiosk. Aggiorna l’app e scansionalo di nuovo.",
+        "expired": "Questo codice QR è scaduto. Creane uno nuovo su freekiosk.app/setup-qr/.",
+        "invalidUrl": "L’indirizzo della pagina in questo codice QR non è valido.",
+        "invalidField": "Questo codice QR contiene un valore che FreeKiosk non può usare ({{field}})."
+      },
+      "summary": {
+        "page": "Pagina: {{url}}",
+        "kiosk": "Blocca il dispositivo: {{value}}",
+        "autoLaunch": "Avvio all’accensione: {{value}}",
+        "orientation": "Orientamento: {{value}}",
+        "brightness": "Luminosità: {{value}} %",
+        "statusBar": "Barra di stato: {{value}}",
+        "pin": "PIN: incluso nel codice",
+        "apiKey": "Chiave API REST: inclusa nel codice (l’API REST verrà attivata)",
+        "expires": "Valido fino al {{date}}"
+      }
     }
   }
 }

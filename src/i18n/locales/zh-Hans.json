@@ -1614,7 +1614,8 @@
       "start": "设置这台平板",
       "startTv": "设置这台电视",
       "cloudConnect": "连接到 FreeKiosk Cloud",
-      "advanced": "我了解 FreeKiosk：打开全部设置"
+      "advanced": "我了解 FreeKiosk：打开全部设置",
+      "scanQr": "扫描设置二维码"
     },
     "url": {
       "title": "要显示哪个页面？",
@@ -1671,7 +1672,38 @@
       "tvBack": "连续按 5 次“返回”键，然后输入您的 PIN。",
       "pinningNote": "Android 会请您确认锁定。",
       "start": "启动自助终端",
-      "openSettings": "先打开设置"
+      "openSettings": "先打开设置",
+      "bootTitle": "开机自动启动还需要一项权限",
+      "bootText": "没有“显示在其他应用上层”权限，Android 会阻止 FreeKiosk 在重启后自动启动。请允许该权限，然后返回此处。",
+      "bootAllow": "允许"
+    },
+    "qr": {
+      "title": "设置二维码",
+      "hint": "将相机对准在 freekiosk.app/setup-qr/ 生成的设置二维码",
+      "apply": "使用此设置",
+      "on": "开",
+      "off": "关",
+      "secretsWarning": "此二维码包含 PIN 或 API 密钥。任何拍下它的人都能知道：请妥善保管。",
+      "pinMissing": "此二维码不含 PIN：你将在此设备上自行选择。",
+      "errorApiKeySave": "无法保存 API 密钥。请重试。",
+      "error": {
+        "notQr": "这不是 FreeKiosk 设置二维码。",
+        "version": "此二维码是为更新版本的 FreeKiosk 生成的。请更新应用后重新扫描。",
+        "expired": "此二维码已过期。请在 freekiosk.app/setup-qr/ 重新生成。",
+        "invalidUrl": "此二维码中的页面地址无效。",
+        "invalidField": "此二维码包含 FreeKiosk 无法使用的值（{{field}}）。"
+      },
+      "summary": {
+        "page": "页面：{{url}}",
+        "kiosk": "锁定设备：{{value}}",
+        "autoLaunch": "开机启动：{{value}}",
+        "orientation": "屏幕方向：{{value}}",
+        "brightness": "亮度：{{value}} %",
+        "statusBar": "状态栏：{{value}}",
+        "pin": "PIN：已包含在二维码中",
+        "apiKey": "REST API 密钥：已包含在二维码中（将启用 REST API）",
+        "expires": "有效期至 {{date}}"
+      }
     }
   }
 }
