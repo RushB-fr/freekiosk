@@ -505,13 +505,13 @@
       "allowNfcTagsWarning": "Finché è attiva, il servizio NFC di sistema può mostrare proprie schermate sopra il chiosco quando viene letto un tag (ad esempio un elenco di app o una richiesta di connessione Wi-Fi). Attivala solo se controlli i tag e chi può accedere al dispositivo."
     },
     "volumeControl": {
-        "volumeControl": "Controllo del volume",
-        "volumeControlHint": "Scegli come gli utenti possono regolare il volume del dispositivo.",
-        "volumeNormal": "Normale",
-        "volumeLocked": "Bloccato",
-        "volumeMinimum": "Volume minimo",
-        "minimumVolume": "Volume minimo (%)",
-        "minimumVolumeHint": "Gli utenti non possono abbassare il volume al di sotto di questa percentuale."
+      "volumeControl": "Controllo del volume",
+      "volumeControlHint": "Scegli come gli utenti possono regolare il volume del dispositivo.",
+      "volumeNormal": "Normale",
+      "volumeLocked": "Bloccato",
+      "volumeMinimum": "Volume minimo",
+      "minimumVolume": "Volume minimo (%)",
+      "minimumVolumeHint": "Gli utenti non possono abbassare il volume al di sotto di questa percentuale."
     },
     "autoLaunch": {
       "title": "Avvio automatico",
