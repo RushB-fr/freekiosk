@@ -1,0 +1,28 @@
+<resources>
+    <string name="accessibility_service_description">FreeKiosk は、この端末で実行中のアプリにキーボード入力とリモート制御のコマンドを送るために、このサービスを使用します。外部アプリモードで REST API によるリモート制御を使うには、このサービスが必要です。</string>
+    <string name="boot_loading">キオスクを開始しています…</string>
+
+    <!-- Notification channels and ongoing notifications of the services (#420). The title of every
+         notification is the brand name and stays in the code. These follow the language of the device. -->
+    <string name="channel_monitor_name">バックグラウンドアプリの監視</string>
+    <string name="channel_monitor_description">管理対象アプリを監視して、動作を維持します</string>
+    <plurals name="notification_monitoring">
+        <item quantity="other">バックグラウンドアプリ %d 個を監視中</item>
+    </plurals>
+
+    <string name="channel_camera_name">リモートカメラ</string>
+    <string name="channel_camera_description">別のアプリを表示している間も、REST API と MQTT からカメラを使用できるようにします</string>
+    <string name="notification_camera">リモートカメラを利用できます</string>
+
+    <string name="channel_watchdog_name">キオスクの監視</string>
+    <string name="channel_watchdog_description">FreeKiosk をキオスクモードで動かし続けます</string>
+    <string name="notification_watchdog_connected">接続を維持中</string>
+    <string name="notification_watchdog_active">キオスクモード有効</string>
+
+    <string name="channel_overlay_name">FreeKiosk オーバーレイ</string>
+    <string name="channel_overlay_description">外部アプリモード用のオーバーレイサービス</string>
+    <string name="notification_overlay">外部アプリモード有効</string>
+
+    <string name="channel_wake_name">画面の復帰</string>
+    <string name="notification_wake">画面を復帰しています</string>
+</resources>

@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android hands a scanned NFC tag to its app through a screen of the system NFC service, which Lock Mode blocks: a tag that opens an app (a Home Assistant tag, for example) then does nothing. Turn this on to let that screen through. The app the tag opens must be allowed too, as a managed app. Applies the next time Lock Mode starts.",
       "allowNfcTagsWarning": "While this is on, the system NFC service can show its own screens over the kiosk when a tag is scanned (for example a list of apps or a Wi-Fi connection request). Only turn it on if you control the tags and who can reach the device."
     },
+    "volumeControl": {
+      "volumeControl": "Volume Control",
+      "volumeControlHint": "Choose how users can adjust the device volume.",
+      "volumeNormal": "Normal",
+      "volumeLocked": "Locked",
+      "volumeMinimum": "Minimum Volume",
+      "minimumVolume": "Minimum Volume (%)",
+      "minimumVolumeHint": "Users cannot lower the volume below this percentage."
+    },
     "autoLaunch": {
       "title": "Auto Launch",
       "launchOnBoot": "Launch on Boot",
@@ -806,7 +815,14 @@
     "preview": "Preview",
     "cancel": "Cancel",
     "update": "Update",
-    "add": "Add"
+    "add": "Add",
+    "navButtonSize": {
+      "title": "Navigation Button Size",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "xlarge": "Extra large"
+    }
   },
   "components": {
     "sessionReset": {
@@ -1605,7 +1621,8 @@
       "start": "Set up this tablet",
       "startTv": "Set up this TV",
       "cloudConnect": "Connect to FreeKiosk Cloud",
-      "advanced": "I know FreeKiosk: open all the settings"
+      "advanced": "I know FreeKiosk: open all the settings",
+      "scanQr": "Scan a setup QR code"
     },
     "url": {
       "title": "Which page should it show?",
@@ -1662,7 +1679,38 @@
       "tvBack": "Press Back 5 times in a row, then enter your PIN.",
       "pinningNote": "Android will ask you to confirm the lock: tap Got it.",
       "start": "Start the kiosk",
-      "openSettings": "Open the settings first"
+      "openSettings": "Open the settings first",
+      "bootTitle": "Starting at boot needs one more permission",
+      "bootText": "Without “Display over other apps”, Android stops FreeKiosk from starting after a restart. Allow it, then come back here.",
+      "bootAllow": "Allow"
+    },
+    "qr": {
+      "title": "Setup QR code",
+      "hint": "Point the camera at the setup QR code made on freekiosk.app/setup-qr/",
+      "apply": "Use this setup",
+      "on": "on",
+      "off": "off",
+      "secretsWarning": "This code contains a PIN or an API key. Anyone who photographs it knows them: keep it out of sight.",
+      "pinMissing": "This code has no PIN: you will choose one on this device.",
+      "errorApiKeySave": "The API key could not be saved. Please try again.",
+      "error": {
+        "notQr": "This is not a FreeKiosk setup QR code.",
+        "version": "This QR code was made for a newer version of FreeKiosk. Update the app, then scan it again.",
+        "expired": "This QR code has expired. Make a new one on freekiosk.app/setup-qr/.",
+        "invalidUrl": "The page address in this QR code is not valid.",
+        "invalidField": "This QR code holds a value FreeKiosk cannot use ({{field}})."
+      },
+      "summary": {
+        "page": "Page: {{url}}",
+        "kiosk": "Lock the device: {{value}}",
+        "autoLaunch": "Start at boot: {{value}}",
+        "orientation": "Orientation: {{value}}",
+        "brightness": "Brightness: {{value}} %",
+        "statusBar": "Status bar: {{value}}",
+        "pin": "PIN: included in the code",
+        "apiKey": "REST API key: included in the code (the REST API will be turned on)",
+        "expires": "Valid until {{date}}"
+      }
     }
   }
 }

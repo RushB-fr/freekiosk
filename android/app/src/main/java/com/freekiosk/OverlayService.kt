@@ -224,6 +224,19 @@ class OverlayService : Service() {
     private val volumeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == "android.media.VOLUME_CHANGED_ACTION") {
+                try {
+                    val streamType = intent.getIntExtra(
+                        "android.media.EXTRA_VOLUME_STREAM_TYPE",
+                        AudioManager.STREAM_MUSIC
+                    )
+
+                    if (streamType == AudioManager.STREAM_MUSIC) {
+                        enforceMinimumVolume()
+                    }
+                } catch (e: Exception) {
+                    DebugLog.d("OverlayService", "Minimum volume enforcement failed: ${e.message}")
+                }
+
                 DebugLog.d("OverlayService", "Volume changed - updating status bar")
                 updateStatusBar()
             }
@@ -1436,6 +1449,34 @@ class OverlayService : Service() {
             android.util.Log.d("OverlayService", "Cached launcher packages: $cachedLauncherPackages")
         }
         return cachedLauncherPackages?.contains(pkg) == true
+    }
+    private fun enforceMinimumVolume() {
+        val mode = VolumePolicy.readAsyncStorageValue(
+            this,
+            "@kiosk_volume_control_mode",
+            "normal"
+        )
+        if (mode != "minimum") return
+
+        val minimumPercent = VolumePolicy.readAsyncStorageValue(
+            this,
+            "@kiosk_volume_minimum_percent",
+            "20"
+        ).toIntOrNull()?.coerceIn(0, 100) ?: 20
+
+        try {
+            val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            val currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+            val minimumRaw = VolumePolicy.minimumRawVolume(maxVolume, minimumPercent)
+
+            if (currentVolume < minimumRaw) {
+                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, minimumRaw, 0)
+                DebugLog.d("OverlayService", "Restored minimum media volume: $minimumRaw")
+            }
+        } catch (e: Exception) {
+            DebugLog.d("OverlayService", "Could not enforce minimum volume: ${e.message}")
+        }
     }
 
     /**

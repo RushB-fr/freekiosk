@@ -128,6 +128,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [showVolume, setShowVolume] = useState(true);
   const [showTime, setShowTime] = useState(true);
   const [statusBarTheme, setStatusBarTheme] = useState<'dark' | 'light'>('dark');
+  const [dashboardNavButtonSize, setDashboardNavButtonSize] = useState(18);
   const timerRef = useRef<any>(null);
 
   // External app states
@@ -829,15 +830,24 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
           // TTS is handled natively by HttpServerModule TextToSpeech
           console.log('[API] TTS request (handled natively):', text);
         },
-        onSetVolume: async (value: number) => {
+        onSetVolume: async (value: number): Promise<boolean> => {
           try {
-            // API sends 0-100, native module handles it
-            if (HttpServerModule?.setVolume) {
-              await HttpServerModule.setVolume(value);
+            if (!HttpServerModule?.setVolume) {
+              return false;
             }
+
+            const applied = await HttpServerModule.setVolume(value);
+
+            if (applied !== true) {
+              console.warn('[API] Volume change blocked by volume policy');
+              return false;
+            }
+
             console.log('[API] Volume set to', value);
+            return true;
           } catch (error) {
             console.error('[API] Error setting volume:', error);
+            return false;
           }
         },
         onRotationStart: () => {
@@ -1418,12 +1428,15 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
 
   // Fade the black dim layer in. Its cleanup resets it to transparent, so the next
   // activation starts from 0 instead of flashing black for a frame.
+  // JS-driven on purpose: natively driven, the layer that has just mounted sometimes showed
+  // the end value (fully black at full brightness) for a moment before fading in, and a fade
+  // stopped early reported its value back after the reset, so the next one started there.
   useEffect(() => {
     if (!isScreensaverActive || screensaverType !== 'dim' || screensaverFadeMs <= 0) return;
     const fade = Animated.timing(screensaverFadeOpacity, {
       toValue: 1,
       duration: screensaverFadeMs,
-      useNativeDriver: true,
+      useNativeDriver: false,
     });
     fade.start();
     ignoreCameraMotionUntilRef.current = Date.now() + screensaverFadeMs + FADE_MOTION_SETTLE_MS;
@@ -2022,6 +2035,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedShowVolume = bool(K.STATUS_BAR_SHOW_VOLUME, true);
       const savedShowTime = bool(K.STATUS_BAR_SHOW_TIME, true);
       const savedStatusBarTheme = (str(K.STATUS_BAR_THEME) === 'light' ? 'light' : 'dark') as 'dark' | 'light';
+      const savedDashboardNavButtonSize = num(K.DASHBOARD_NAV_BUTTON_SIZE, 18);
 
       // #239: this MUST be applied before the URL. It drives allowFileAccess,
       // allowFileAccessFromFileURLs, allowUniversalAccessFromFileURLs and the file://*
@@ -2081,6 +2095,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       setShowVolume(savedShowVolume);
       setShowTime(savedShowTime);
       setStatusBarTheme(savedStatusBarTheme);
+      setDashboardNavButtonSize(savedDashboardNavButtonSize);
 
       // Load external app settings
       const savedDisplayMode = (str(K.DISPLAY_MODE) ?? 'webview') as 'webview' | 'external_app' | 'media_player';
@@ -3476,6 +3491,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       showTime={statusBarEnabled && showTime}
       theme={statusBarTheme}
       dashboardMode={dashboardModeEnabled}
+      navButtonSize={dashboardNavButtonSize}
       navCanGoBack={navState.canGoBack}
       navCanGoForward={navState.canGoForward}
       navTitle={dashboardShowGrid ? 'Dashboard' : navState.title}

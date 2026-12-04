@@ -26,7 +26,7 @@ export interface ApiCallbacks {
   onReload?: () => void;
   onSetUrl?: (url: string) => void;
   onTts?: (text: string) => void;
-  onSetVolume?: (value: number) => void;
+  onSetVolume?: (value: number) => Promise<boolean>;
   onRotationStart?: () => void;
   onRotationStop?: () => void;
   onToast?: (text: string) => void;
@@ -366,8 +366,9 @@ class ApiServiceClass {
    * This is the single source of truth for action *names*, not for execution. The
    * local REST server runs a good part of them natively before ever emitting to JS
    * (HttpServerModule.handleCommand), and the cloud channel now asks that same native
-   * handler first. MQTT does not: it emits straight to JS, so its commands still
-   * depend on the JS thread being alive. Worth aligning, with its own testing.
+   * handler first. MQTT does so only for the commands that have no case here
+   * (MqttModule.REST_HANDLED); its other commands still depend on the JS thread being
+   * alive. Worth aligning, with its own testing.
    */
   async executeAction(command: string, params: Record<string, any> = {}): Promise<ActionResult> {
     const cb = this.callbacks;
@@ -425,8 +426,18 @@ class ApiServiceClass {
       case 'setVolume':
         if (p.value === undefined) return fail('Missing volume value');
         if (!cb.onSetVolume) return fail('Handler unavailable');
-        cb.onSetVolume(p.value);
-        return ok();
+
+        try {
+          const applied = await cb.onSetVolume(p.value);
+
+          if (!applied) {
+            return fail('Volume change blocked by volume policy');
+          }
+
+          return ok();
+        } catch (error) {
+          return fail('Failed to change volume');
+        }
 
       case 'rotationStart':
         if (!cb.onRotationStart) return fail('Handler unavailable');

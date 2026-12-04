@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android przekazuje zeskanowany tag NFC do jego aplikacji przez ekran systemowej usługi NFC, który tryb blokady zatrzymuje: tag otwierający aplikację (na przykład tag Home Assistant) nic wtedy nie robi. Włącz tę opcję, aby przepuścić ten ekran. Aplikacja otwierana przez tag również musi być dozwolona, jako aplikacja zarządzana. Działa od następnego uruchomienia trybu blokady.",
       "allowNfcTagsWarning": "Gdy ta opcja jest włączona, systemowa usługa NFC może po zeskanowaniu tagu wyświetlać własne ekrany nad kioskiem (na przykład listę aplikacji lub prośbę o połączenie z Wi-Fi). Włączaj ją tylko wtedy, gdy kontrolujesz tagi i to, kto ma dostęp do urządzenia."
     },
+    "volumeControl": {
+      "volumeControl": "Sterowanie głośnością",
+      "volumeControlHint": "Wybierz, w jaki sposób użytkownicy mogą regulować głośność urządzenia.",
+      "volumeNormal": "Normalny",
+      "volumeLocked": "Zablokowany",
+      "volumeMinimum": "Minimalna głośność",
+      "minimumVolume": "Minimalna głośność (%)",
+      "minimumVolumeHint": "Użytkownicy nie mogą obniżyć głośności poniżej tego poziomu procentowego."
+    },
     "autoLaunch": {
       "title": "Autouruchamianie",
       "launchOnBoot": "Uruchamiaj przy starcie",
@@ -806,7 +815,14 @@
     "preview": "Podgląd",
     "cancel": "Anuluj",
     "update": "Zaktualizuj",
-    "add": "Dodaj"
+    "add": "Dodaj",
+    "navButtonSize": {
+      "title": "Rozmiar przycisków nawigacyjnych",
+      "small": "Mały",
+      "medium": "Średni",
+      "large": "Duży",
+      "xlarge": "Bardzo duży"
+    }
   },
   "components": {
     "sessionReset": {
@@ -1607,7 +1623,8 @@
       "start": "Skonfiguruj ten tablet",
       "startTv": "Skonfiguruj ten telewizor",
       "cloudConnect": "Połącz z FreeKiosk Cloud",
-      "advanced": "Znam FreeKiosk: otwórz wszystkie ustawienia"
+      "advanced": "Znam FreeKiosk: otwórz wszystkie ustawienia",
+      "scanQr": "Zeskanuj kod QR konfiguracji"
     },
     "url": {
       "title": "Jaką stronę wyświetlić?",
@@ -1664,7 +1681,38 @@
       "tvBack": "Naciśnij 5 razy z rzędu Wstecz, a następnie wpisz swój PIN.",
       "pinningNote": "Android poprosi o potwierdzenie blokady.",
       "start": "Uruchom kiosk",
-      "openSettings": "Najpierw otwórz ustawienia"
+      "openSettings": "Najpierw otwórz ustawienia",
+      "bootTitle": "Uruchamianie przy starcie wymaga jeszcze jednego uprawnienia",
+      "bootText": "Bez „Wyświetlania nad innymi aplikacjami” Android blokuje uruchomienie FreeKiosk po restarcie. Zezwól na to i wróć tutaj.",
+      "bootAllow": "Zezwól"
+    },
+    "qr": {
+      "title": "Kod QR konfiguracji",
+      "hint": "Skieruj aparat na kod QR konfiguracji utworzony na freekiosk.app/setup-qr/",
+      "apply": "Użyj tej konfiguracji",
+      "on": "włączone",
+      "off": "wyłączone",
+      "secretsWarning": "Ten kod zawiera PIN lub klucz API. Kto go sfotografuje, pozna je: trzymaj go z dala od wzroku innych.",
+      "pinMissing": "Ten kod nie zawiera PIN-u: wybierzesz go na tym urządzeniu.",
+      "errorApiKeySave": "Nie udało się zapisać klucza API. Spróbuj ponownie.",
+      "error": {
+        "notQr": "To nie jest kod QR konfiguracji FreeKiosk.",
+        "version": "Ten kod QR został utworzony dla nowszej wersji FreeKiosk. Zaktualizuj aplikację i zeskanuj go ponownie.",
+        "expired": "Ten kod QR wygasł. Utwórz nowy na freekiosk.app/setup-qr/.",
+        "invalidUrl": "Adres strony w tym kodzie QR jest nieprawidłowy.",
+        "invalidField": "Ten kod QR zawiera wartość, której FreeKiosk nie może użyć ({{field}})."
+      },
+      "summary": {
+        "page": "Strona: {{url}}",
+        "kiosk": "Zablokuj urządzenie: {{value}}",
+        "autoLaunch": "Uruchom przy starcie: {{value}}",
+        "orientation": "Orientacja: {{value}}",
+        "brightness": "Jasność: {{value}} %",
+        "statusBar": "Pasek stanu: {{value}}",
+        "pin": "PIN: zawarty w kodzie",
+        "apiKey": "Klucz REST API: zawarty w kodzie (REST API zostanie włączone)",
+        "expires": "Ważny do {{date}}"
+      }
     }
   }
 }

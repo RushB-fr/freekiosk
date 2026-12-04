@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android übergibt einen gescannten NFC-Tag über einen Bildschirm des System-NFC-Dienstes an die zugehörige App, und der Sperrmodus blockiert diesen: Ein Tag, der eine App öffnet (zum Beispiel ein Home-Assistant-Tag), bewirkt dann nichts. Schalten Sie dies ein, um diesen Bildschirm durchzulassen. Die App, die der Tag öffnet, muss ebenfalls erlaubt sein, als verwaltete App. Gilt ab dem nächsten Start des Sperrmodus.",
       "allowNfcTagsWarning": "Solange dies aktiv ist, kann der System-NFC-Dienst beim Scannen eines Tags eigene Bildschirme über dem Kiosk anzeigen (zum Beispiel eine App-Liste oder eine WLAN-Verbindungsanfrage). Aktivieren Sie es nur, wenn Sie die Tags und den Zugang zum Gerät kontrollieren."
     },
+    "volumeControl": {
+      "volumeControl": "Lautstärkeregelung",
+      "volumeControlHint": "Wählen Sie, wie Nutzer die Gerätelautstärke anpassen können.",
+      "volumeNormal": "Normal",
+      "volumeLocked": "Gesperrt",
+      "volumeMinimum": "Mindestlautstärke",
+      "minimumVolume": "Mindestlautstärke (%)",
+      "minimumVolumeHint": "Nutzer können die Lautstärke nicht unter diesen Prozentsatz senken."
+    },
     "autoLaunch": {
       "title": "Autostart",
       "launchOnBoot": "Beim Start öffnen",
@@ -806,7 +815,14 @@
     "preview": "Vorschau",
     "cancel": "Abbrechen",
     "update": "Aktualisieren",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "navButtonSize": {
+      "title": "Größe der Navigationsschaltflächen",
+      "small": "Klein",
+      "medium": "Mittel",
+      "large": "Groß",
+      "xlarge": "Extra groß"
+    }
   },
   "components": {
     "sessionReset": {
@@ -1605,7 +1621,8 @@
       "start": "Dieses Tablet einrichten",
       "startTv": "Diesen Fernseher einrichten",
       "cloudConnect": "Mit FreeKiosk Cloud verbinden",
-      "advanced": "Ich kenne FreeKiosk: alle Einstellungen öffnen"
+      "advanced": "Ich kenne FreeKiosk: alle Einstellungen öffnen",
+      "scanQr": "Einrichtungs-QR-Code scannen"
     },
     "url": {
       "title": "Welche Seite soll angezeigt werden?",
@@ -1662,7 +1679,38 @@
       "tvBack": "Drücken Sie 5-mal hintereinander Zurück und geben Sie dann Ihre PIN ein.",
       "pinningNote": "Android bittet Sie, die Sperre zu bestätigen.",
       "start": "Kiosk starten",
-      "openSettings": "Zuerst die Einstellungen öffnen"
+      "openSettings": "Zuerst die Einstellungen öffnen",
+      "bootTitle": "Der Start beim Hochfahren braucht noch eine Berechtigung",
+      "bootText": "Ohne „Über anderen Apps einblenden“ verhindert Android, dass FreeKiosk nach einem Neustart startet. Erlaube es und komm dann hierher zurück.",
+      "bootAllow": "Erlauben"
+    },
+    "qr": {
+      "title": "Einrichtungs-QR-Code",
+      "hint": "Richte die Kamera auf den Einrichtungs-QR-Code von freekiosk.app/setup-qr/",
+      "apply": "Diese Einrichtung verwenden",
+      "on": "an",
+      "off": "aus",
+      "secretsWarning": "Dieser Code enthält eine PIN oder einen API-Schlüssel. Wer ihn fotografiert, kennt sie: Bewahre ihn geschützt auf.",
+      "pinMissing": "Dieser Code enthält keine PIN: Du wählst auf diesem Gerät eine.",
+      "errorApiKeySave": "Der API-Schlüssel konnte nicht gespeichert werden. Bitte versuche es erneut.",
+      "error": {
+        "notQr": "Das ist kein FreeKiosk-Einrichtungs-QR-Code.",
+        "version": "Dieser QR-Code wurde für eine neuere FreeKiosk-Version erstellt. Aktualisiere die App und scanne ihn erneut.",
+        "expired": "Dieser QR-Code ist abgelaufen. Erstelle einen neuen auf freekiosk.app/setup-qr/.",
+        "invalidUrl": "Die Seitenadresse in diesem QR-Code ist ungültig.",
+        "invalidField": "Dieser QR-Code enthält einen Wert, den FreeKiosk nicht verwenden kann ({{field}})."
+      },
+      "summary": {
+        "page": "Seite: {{url}}",
+        "kiosk": "Gerät sperren: {{value}}",
+        "autoLaunch": "Start beim Hochfahren: {{value}}",
+        "orientation": "Ausrichtung: {{value}}",
+        "brightness": "Helligkeit: {{value}} %",
+        "statusBar": "Statusleiste: {{value}}",
+        "pin": "PIN: im Code enthalten",
+        "apiKey": "REST-API-Schlüssel: im Code enthalten (die REST-API wird eingeschaltet)",
+        "expires": "Gültig bis {{date}}"
+      }
     }
   }
 }

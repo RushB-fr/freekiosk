@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "O Android entrega uma tag NFC lida ao seu app por uma tela do serviço NFC do sistema, que o Modo Bloqueio impede: uma tag que abre um app (por exemplo uma tag do Home Assistant) então não faz nada. Ative para deixar essa tela passar. O app aberto pela tag também precisa estar permitido, como app gerenciado. Vale a partir da próxima vez que o Modo Bloqueio iniciar.",
       "allowNfcTagsWarning": "Enquanto isto estiver ligado, o serviço NFC do sistema pode mostrar telas próprias sobre o quiosque quando uma tag é lida (por exemplo uma lista de apps ou um pedido de conexão Wi-Fi). Ative só se você controla as tags e quem pode acessar o dispositivo."
     },
+    "volumeControl": {
+      "volumeControl": "Controle de volume",
+      "volumeControlHint": "Escolha como os usuários podem ajustar o volume do dispositivo.",
+      "volumeNormal": "Normal",
+      "volumeLocked": "Bloqueado",
+      "volumeMinimum": "Volume mínimo",
+      "minimumVolume": "Volume mínimo (%)",
+      "minimumVolumeHint": "Os usuários não podem diminuir o volume abaixo desta porcentagem."
+    },
     "autoLaunch": {
       "title": "Abertura automática",
       "launchOnBoot": "Abrir ao ligar",
@@ -806,7 +815,14 @@
     "preview": "Pré-visualização",
     "cancel": "Cancelar",
     "update": "Atualizar",
-    "add": "Adicionar"
+    "add": "Adicionar",
+    "navButtonSize": {
+      "title": "Tamanho dos botões de navegação",
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande",
+      "xlarge": "Extra grande"
+    }
   },
   "components": {
     "sessionReset": {
@@ -1605,7 +1621,8 @@
       "start": "Configurar este tablet",
       "startTv": "Configurar esta TV",
       "cloudConnect": "Conectar ao FreeKiosk Cloud",
-      "advanced": "Conheço o FreeKiosk: abrir todas as configurações"
+      "advanced": "Conheço o FreeKiosk: abrir todas as configurações",
+      "scanQr": "Escanear um QR code de configuração"
     },
     "url": {
       "title": "Qual página deve mostrar?",
@@ -1662,7 +1679,38 @@
       "tvBack": "Pressione Voltar 5 vezes seguidas e depois digite seu PIN.",
       "pinningNote": "O Android vai pedir para você confirmar o bloqueio.",
       "start": "Iniciar o quiosque",
-      "openSettings": "Abrir as configurações primeiro"
+      "openSettings": "Abrir as configurações primeiro",
+      "bootTitle": "Iniciar na inicialização precisa de mais uma permissão",
+      "bootText": "Sem “Sobrepor a outros apps”, o Android impede o FreeKiosk de iniciar após uma reinicialização. Permita e volte aqui.",
+      "bootAllow": "Permitir"
+    },
+    "qr": {
+      "title": "QR code de configuração",
+      "hint": "Aponte a câmera para o QR code de configuração criado em freekiosk.app/setup-qr/",
+      "apply": "Usar esta configuração",
+      "on": "ativado",
+      "off": "desativado",
+      "secretsWarning": "Este código contém um PIN ou uma chave de API. Quem o fotografar os conhece: mantenha-o longe de olhares.",
+      "pinMissing": "Este código não tem PIN: você vai escolher um neste dispositivo.",
+      "errorApiKeySave": "Não foi possível salvar a chave de API. Tente novamente.",
+      "error": {
+        "notQr": "Este não é um QR code de configuração do FreeKiosk.",
+        "version": "Este QR code foi criado para uma versão mais recente do FreeKiosk. Atualize o app e escaneie de novo.",
+        "expired": "Este QR code expirou. Crie um novo em freekiosk.app/setup-qr/.",
+        "invalidUrl": "O endereço da página neste QR code não é válido.",
+        "invalidField": "Este QR code contém um valor que o FreeKiosk não pode usar ({{field}})."
+      },
+      "summary": {
+        "page": "Página: {{url}}",
+        "kiosk": "Bloquear o dispositivo: {{value}}",
+        "autoLaunch": "Iniciar na inicialização: {{value}}",
+        "orientation": "Orientação: {{value}}",
+        "brightness": "Brilho: {{value}} %",
+        "statusBar": "Barra de status: {{value}}",
+        "pin": "PIN: incluído no código",
+        "apiKey": "Chave da API REST: incluída no código (a API REST será ativada)",
+        "expires": "Válido até {{date}}"
+      }
     }
   }
 }

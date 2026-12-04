@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android 会通过系统 NFC 服务的一个界面把扫描到的 NFC 标签交给对应的应用，而锁定模式会阻止这个界面：打开应用的标签（例如 Home Assistant 标签）因此没有任何反应。开启后可放行该界面。标签所打开的应用也必须被允许，作为受管理应用。下次锁定模式启动时生效。",
       "allowNfcTagsWarning": "开启期间，扫描标签时系统 NFC 服务可以在自助终端之上显示它自己的界面（例如应用列表或 Wi-Fi 连接请求）。只有在你能控制标签以及谁能接触设备时才开启。"
     },
+    "volumeControl": {
+      "volumeControl": "音量控制",
+      "volumeControlHint": "选择用户调整设备音量的方式。",
+      "volumeNormal": "正常",
+      "volumeLocked": "锁定",
+      "volumeMinimum": "最低音量",
+      "minimumVolume": "最低音量（%）",
+      "minimumVolumeHint": "用户无法将音量降低到此百分比以下。"
+    },
     "autoLaunch": {
       "title": "自动启动",
       "launchOnBoot": "开机启动",
@@ -806,7 +815,14 @@
     "preview": "预览",
     "cancel": "取消",
     "update": "更新",
-    "add": "添加"
+    "add": "添加",
+    "navButtonSize": {
+      "title": "导航按钮大小",
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "xlarge": "特大"
+    }
   },
   "components": {
     "sessionReset": {
@@ -1605,7 +1621,8 @@
       "start": "设置这台平板",
       "startTv": "设置这台电视",
       "cloudConnect": "连接到 FreeKiosk Cloud",
-      "advanced": "我了解 FreeKiosk：打开全部设置"
+      "advanced": "我了解 FreeKiosk：打开全部设置",
+      "scanQr": "扫描设置二维码"
     },
     "url": {
       "title": "要显示哪个页面？",
@@ -1662,7 +1679,38 @@
       "tvBack": "连续按 5 次“返回”键，然后输入您的 PIN。",
       "pinningNote": "Android 会请您确认锁定。",
       "start": "启动自助终端",
-      "openSettings": "先打开设置"
+      "openSettings": "先打开设置",
+      "bootTitle": "开机自动启动还需要一项权限",
+      "bootText": "没有“显示在其他应用上层”权限，Android 会阻止 FreeKiosk 在重启后自动启动。请允许该权限，然后返回此处。",
+      "bootAllow": "允许"
+    },
+    "qr": {
+      "title": "设置二维码",
+      "hint": "将相机对准在 freekiosk.app/setup-qr/ 生成的设置二维码",
+      "apply": "使用此设置",
+      "on": "开",
+      "off": "关",
+      "secretsWarning": "此二维码包含 PIN 或 API 密钥。任何拍下它的人都能知道：请妥善保管。",
+      "pinMissing": "此二维码不含 PIN：你将在此设备上自行选择。",
+      "errorApiKeySave": "无法保存 API 密钥。请重试。",
+      "error": {
+        "notQr": "这不是 FreeKiosk 设置二维码。",
+        "version": "此二维码是为更新版本的 FreeKiosk 生成的。请更新应用后重新扫描。",
+        "expired": "此二维码已过期。请在 freekiosk.app/setup-qr/ 重新生成。",
+        "invalidUrl": "此二维码中的页面地址无效。",
+        "invalidField": "此二维码包含 FreeKiosk 无法使用的值（{{field}}）。"
+      },
+      "summary": {
+        "page": "页面：{{url}}",
+        "kiosk": "锁定设备：{{value}}",
+        "autoLaunch": "开机启动：{{value}}",
+        "orientation": "屏幕方向：{{value}}",
+        "brightness": "亮度：{{value}} %",
+        "statusBar": "状态栏：{{value}}",
+        "pin": "PIN：已包含在二维码中",
+        "apiKey": "REST API 密钥：已包含在二维码中（将启用 REST API）",
+        "expires": "有效期至 {{date}}"
+      }
     }
   }
 }

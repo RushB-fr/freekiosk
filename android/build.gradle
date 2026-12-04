@@ -6,6 +6,9 @@ buildscript {
         targetSdkVersion = 36
         ndkVersion = "27.1.12297006"
         kotlinVersion = "2.1.20"
+        // Bundle the ML Kit barcode model (about 2.4 MB) instead of downloading it through Google Play
+        // Services: the QR scans (Cloud enrollment, setup QR code) must work on tablets without Google.
+        VisionCamera_enableCodeScanner = true
     }
     repositories {
         google()
