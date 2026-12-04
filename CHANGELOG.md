@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ***
 
+## [2.1.0] - 2026-12-04
+
+### Changed
+- 🏷️ **2.1.0-beta.4 is promoted to a stable release, with no code change.** The only differences from `v2.1.0-beta.4` are the version name (`2.1.0`) and the version code (58, so devices on the beta see it as an update; 57 belongs to `2.1.1-beta.1`). The changes merged since the beta, including the setup QR code scan, are not in this release.
+
+***
+
 ## [2.1.0-beta.4] - 2026-11-26
 
 ### Added
