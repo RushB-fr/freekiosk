@@ -128,6 +128,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [showVolume, setShowVolume] = useState(true);
   const [showTime, setShowTime] = useState(true);
   const [statusBarTheme, setStatusBarTheme] = useState<'dark' | 'light'>('dark');
+  const [dashboardNavButtonSize, setDashboardNavButtonSize] = useState(18);
   const timerRef = useRef<any>(null);
 
   // External app states
@@ -2034,6 +2035,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedShowVolume = bool(K.STATUS_BAR_SHOW_VOLUME, true);
       const savedShowTime = bool(K.STATUS_BAR_SHOW_TIME, true);
       const savedStatusBarTheme = (str(K.STATUS_BAR_THEME) === 'light' ? 'light' : 'dark') as 'dark' | 'light';
+      const savedDashboardNavButtonSize = num(K.DASHBOARD_NAV_BUTTON_SIZE, 18);
 
       // #239: this MUST be applied before the URL. It drives allowFileAccess,
       // allowFileAccessFromFileURLs, allowUniversalAccessFromFileURLs and the file://*
@@ -2093,6 +2095,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       setShowVolume(savedShowVolume);
       setShowTime(savedShowTime);
       setStatusBarTheme(savedStatusBarTheme);
+      setDashboardNavButtonSize(savedDashboardNavButtonSize);
 
       // Load external app settings
       const savedDisplayMode = (str(K.DISPLAY_MODE) ?? 'webview') as 'webview' | 'external_app' | 'media_player';
@@ -3488,6 +3491,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       showTime={statusBarEnabled && showTime}
       theme={statusBarTheme}
       dashboardMode={dashboardModeEnabled}
+      navButtonSize={dashboardNavButtonSize}
       navCanGoBack={navState.canGoBack}
       navCanGoForward={navState.canGoForward}
       navTitle={dashboardShowGrid ? 'Dashboard' : navState.title}

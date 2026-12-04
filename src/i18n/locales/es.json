@@ -815,7 +815,14 @@
     "preview": "Vista previa",
     "cancel": "Cancelar",
     "update": "Actualizar",
-    "add": "Agregar"
+    "add": "Agregar",
+    "navButtonSize": {
+      "title": "Tamaño de los botones de navegación",
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande",
+      "xlarge": "Extra grande"
+    }
   },
   "components": {
     "sessionReset": {

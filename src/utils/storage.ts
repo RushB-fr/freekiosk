@@ -231,6 +231,7 @@ export const KEYS = {
   DASHBOARD_MODE_ENABLED: '@kiosk_dashboard_mode_enabled',
   DASHBOARD_TILES: '@kiosk_dashboard_tiles',
   DASHBOARD_ICON_SIZE: '@kiosk_dashboard_icon_size',
+  DASHBOARD_NAV_BUTTON_SIZE: '@kiosk_dashboard_nav_button_size',
   DASHBOARD_NAV_AUTO_HIDE: '@kiosk_dashboard_nav_auto_hide',
   DASHBOARD_NAV_AUTO_HIDE_SECONDS: '@kiosk_dashboard_nav_auto_hide_seconds',
   DASHBOARD_SWIPE_BETWEEN_TILES: '@kiosk_dashboard_swipe_between_tiles',
@@ -3789,6 +3790,24 @@ export const StorageService = {
     } catch (error) {
       console.error('Error getting dashboard icon size:', error);
       return DEFAULT_DASHBOARD_ICON_SIZE;
+    }
+  },
+  saveDashboardNavButtonSize: async (size: number): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.DASHBOARD_NAV_BUTTON_SIZE, String(size));
+    } catch (error) {
+      console.error('Error saving dashboard navigation button size:', error);
+    }
+  },
+
+  getDashboardNavButtonSize: async (): Promise<number> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.DASHBOARD_NAV_BUTTON_SIZE);
+      const size = value === null ? 18 : Number(value);
+      return [14, 18, 22, 26].includes(size) ? size : 18;
+    } catch (error) {
+      console.error('Error getting dashboard navigation button size:', error);
+      return 18;
     }
   },
 
