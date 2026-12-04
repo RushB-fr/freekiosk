@@ -829,15 +829,24 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
           // TTS is handled natively by HttpServerModule TextToSpeech
           console.log('[API] TTS request (handled natively):', text);
         },
-        onSetVolume: async (value: number) => {
+        onSetVolume: async (value: number): Promise<boolean> => {
           try {
-            // API sends 0-100, native module handles it
-            if (HttpServerModule?.setVolume) {
-              await HttpServerModule.setVolume(value);
+            if (!HttpServerModule?.setVolume) {
+              return false;
             }
+
+            const applied = await HttpServerModule.setVolume(value);
+
+            if (applied !== true) {
+              console.warn('[API] Volume change blocked by volume policy');
+              return false;
+            }
+
             console.log('[API] Volume set to', value);
+            return true;
           } catch (error) {
             console.error('[API] Error setting volume:', error);
+            return false;
           }
         },
         onRotationStart: () => {

@@ -108,6 +108,8 @@ export const KEYS = {
   RETURN_MODE: '@kiosk_return_mode', // 'tap_anywhere' | 'button' | 'corner_sequence'
   RETURN_BUTTON_POSITION: '@kiosk_return_button_position', // 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
   VOLUME_UP_5TAP_ENABLED: '@kiosk_volume_up_5tap_enabled',
+  VOLUME_CONTROL_MODE: '@kiosk_volume_control_mode',
+  VOLUME_MINIMUM_PERCENT: '@kiosk_volume_minimum_percent',
   // Blocking Overlays
   BLOCKING_OVERLAYS_ENABLED: '@kiosk_blocking_overlays_enabled',
   BLOCKING_OVERLAYS_REGIONS: '@kiosk_blocking_overlays_regions',
@@ -2190,6 +2192,46 @@ export const StorageService = {
       return true;
     }
   },
+  // VOLUME CONTROL POLICY (#358)
+  saveVolumeControlMode: async (value: string): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.VOLUME_CONTROL_MODE, value);
+    } catch (error) {
+      console.error('Error saving volume control mode:', error);
+    }
+  },
+
+  getVolumeControlMode: async (): Promise<string> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.VOLUME_CONTROL_MODE);
+
+      return ['normal', 'locked', 'minimum'].includes(value || '')
+        ? value!
+        : 'normal';
+    } catch (error) {
+      console.error('Error getting volume control mode:', error);
+      return 'normal';
+    }
+  },
+
+  saveVolumeMinimumPercent: async (value: number): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.VOLUME_MINIMUM_PERCENT, String(value));
+    } catch (error) {
+      console.error('Error saving minimum volume:', error);
+    }
+  },
+
+  getVolumeMinimumPercent: async (): Promise<number> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.VOLUME_MINIMUM_PERCENT);
+      const parsed = value === null ? 20 : Number(value);
+      return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 20;
+    } catch (error) {
+      console.error('Error getting minimum volume:', error);
+      return 20;
+    }
+  },
 
   // BLOCKING OVERLAYS
   saveBlockingOverlaysEnabled: async (value: boolean): Promise<void> => {
@@ -4145,6 +4187,8 @@ export const StorageService = {
         returnButtonPosition: str(KEYS.RETURN_BUTTON_POSITION, 'bottom-right'),
         overlayButtonVisible: bool(KEYS.OVERLAY_BUTTON_VISIBLE),
         volumeUp5Tap: bool(KEYS.VOLUME_UP_5TAP_ENABLED, true),
+        volumeControlMode: str(KEYS.VOLUME_CONTROL_MODE, 'normal'),
+        volumeMinimumPercent: num(KEYS.VOLUME_MINIMUM_PERCENT, 20),
         autoLaunch: bool(KEYS.AUTO_LAUNCH),
         autoRelaunchApp: bool(KEYS.AUTO_RELAUNCH_APP, true),
         backButtonMode: str(KEYS.BACK_BUTTON_MODE, 'test'),
@@ -4429,6 +4473,24 @@ export const StorageService = {
       set(KEYS.RETURN_BUTTON_POSITION, sec.returnButtonPosition);
       set(KEYS.OVERLAY_BUTTON_VISIBLE, sec.overlayButtonVisible);
       set(KEYS.VOLUME_UP_5TAP_ENABLED, sec.volumeUp5Tap);
+
+      if (
+        typeof sec.volumeControlMode === 'string' &&
+        ['normal', 'locked', 'minimum'].includes(sec.volumeControlMode)
+      ) {
+        set(KEYS.VOLUME_CONTROL_MODE, sec.volumeControlMode);
+      }
+
+      if (sec.volumeMinimumPercent !== undefined) {
+        const minimum = Number(sec.volumeMinimumPercent);
+
+        if (Number.isFinite(minimum)) {
+          set(
+            KEYS.VOLUME_MINIMUM_PERCENT,
+            String(Math.max(0, Math.min(100, Math.round(minimum))))
+          );
+        }
+      }
       set(KEYS.AUTO_LAUNCH, sec.autoLaunch);
       set(KEYS.AUTO_RELAUNCH_APP, sec.autoRelaunchApp);
       set(KEYS.BACK_BUTTON_MODE, sec.backButtonMode);

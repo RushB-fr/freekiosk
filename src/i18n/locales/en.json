@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android hands a scanned NFC tag to its app through a screen of the system NFC service, which Lock Mode blocks: a tag that opens an app (a Home Assistant tag, for example) then does nothing. Turn this on to let that screen through. The app the tag opens must be allowed too, as a managed app. Applies the next time Lock Mode starts.",
       "allowNfcTagsWarning": "While this is on, the system NFC service can show its own screens over the kiosk when a tag is scanned (for example a list of apps or a Wi-Fi connection request). Only turn it on if you control the tags and who can reach the device."
     },
+    "volumeControl": {
+      "volumeControl": "Volume Control",
+      "volumeControlHint": "Choose how users can adjust the device volume.",
+      "volumeNormal": "Normal",
+      "volumeLocked": "Locked",
+      "volumeMinimum": "Minimum Volume",
+      "minimumVolume": "Minimum Volume (%)",
+      "minimumVolumeHint": "Users cannot lower the volume below this percentage."
+    },
     "autoLaunch": {
       "title": "Auto Launch",
       "launchOnBoot": "Launch on Boot",

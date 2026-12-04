@@ -26,7 +26,7 @@ export interface ApiCallbacks {
   onReload?: () => void;
   onSetUrl?: (url: string) => void;
   onTts?: (text: string) => void;
-  onSetVolume?: (value: number) => void;
+  onSetVolume?: (value: number) => Promise<boolean>;
   onRotationStart?: () => void;
   onRotationStop?: () => void;
   onToast?: (text: string) => void;
@@ -426,8 +426,18 @@ class ApiServiceClass {
       case 'setVolume':
         if (p.value === undefined) return fail('Missing volume value');
         if (!cb.onSetVolume) return fail('Handler unavailable');
-        cb.onSetVolume(p.value);
-        return ok();
+
+        try {
+          const applied = await cb.onSetVolume(p.value);
+
+          if (!applied) {
+            return fail('Volume change blocked by volume policy');
+          }
+
+          return ok();
+        } catch (error) {
+          return fail('Failed to change volume');
+        }
 
       case 'rotationStart':
         if (!cb.onRotationStart) return fail('Handler unavailable');

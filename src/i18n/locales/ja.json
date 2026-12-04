@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android は、読み取った NFC タグをシステムの NFC サービスの画面を経由してアプリに渡しますが、ロックモードはこの画面をブロックします。そのため、アプリを開くタグ（たとえば Home Assistant のタグ）は何も起こしません。これをオンにすると、その画面が通るようになります。タグが開くアプリも、管理対象アプリとして許可されている必要があります。次にロックモードが開始されたときに反映されます。",
       "allowNfcTagsWarning": "これがオンの間は、タグを読み取ると、システムの NFC サービスが独自の画面（アプリの一覧や Wi-Fi 接続のリクエストなど）をキオスクの上に表示することがあります。タグと、端末に触れられる人を自分で管理できる場合にのみオンにしてください。"
     },
+    "volumeControl": {
+      "volumeControl": "音量コントロール",
+      "volumeControlHint": "ユーザーが端末の音量をどのように調整できるかを選択します。",
+      "volumeNormal": "通常",
+      "volumeLocked": "ロック",
+      "volumeMinimum": "最低音量",
+      "minimumVolume": "最低音量（%）",
+      "minimumVolumeHint": "音量をこの割合より下げることはできません。"
+    },
     "autoLaunch": {
       "title": "自動起動",
       "launchOnBoot": "起動時に開始",

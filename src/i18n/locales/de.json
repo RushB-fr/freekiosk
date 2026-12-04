@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android übergibt einen gescannten NFC-Tag über einen Bildschirm des System-NFC-Dienstes an die zugehörige App, und der Sperrmodus blockiert diesen: Ein Tag, der eine App öffnet (zum Beispiel ein Home-Assistant-Tag), bewirkt dann nichts. Schalten Sie dies ein, um diesen Bildschirm durchzulassen. Die App, die der Tag öffnet, muss ebenfalls erlaubt sein, als verwaltete App. Gilt ab dem nächsten Start des Sperrmodus.",
       "allowNfcTagsWarning": "Solange dies aktiv ist, kann der System-NFC-Dienst beim Scannen eines Tags eigene Bildschirme über dem Kiosk anzeigen (zum Beispiel eine App-Liste oder eine WLAN-Verbindungsanfrage). Aktivieren Sie es nur, wenn Sie die Tags und den Zugang zum Gerät kontrollieren."
     },
+    "volumeControl": {
+        "volumeControl": "Lautstärkeregelung",
+        "volumeControlHint": "Wählen Sie, wie Nutzer die Gerätelautstärke anpassen können.",
+        "volumeNormal": "Normal",
+        "volumeLocked": "Gesperrt",
+        "volumeMinimum": "Mindestlautstärke",
+        "minimumVolume": "Mindestlautstärke (%)",
+        "minimumVolumeHint": "Nutzer können die Lautstärke nicht unter diesen Prozentsatz senken."
+    },
     "autoLaunch": {
       "title": "Autostart",
       "launchOnBoot": "Beim Start öffnen",

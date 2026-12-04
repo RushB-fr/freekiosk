@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android transmet un tag NFC lu à son appli par un écran du service NFC du système, que le mode verrouillé bloque : un tag qui ouvre une appli (un tag Home Assistant, par exemple) ne fait alors rien. Activez cette option pour laisser passer cet écran. L'appli ouverte par le tag doit aussi être autorisée, comme appli gérée. S'applique au prochain démarrage du mode verrouillé.",
       "allowNfcTagsWarning": "Tant que cette option est activée, le service NFC du système peut afficher ses propres écrans par-dessus le kiosque quand un tag est lu (par exemple une liste d'applis ou une demande de connexion Wi-Fi). Ne l'activez que si vous maîtrisez les tags et qui peut accéder à l'appareil."
     },
+    "volumeControl": {
+        "volumeControl": "Contrôle du volume",
+        "volumeControlHint": "Choisissez comment les utilisateurs peuvent régler le volume de l’appareil.",
+        "volumeNormal": "Normal",
+        "volumeLocked": "Verrouillé",
+        "volumeMinimum": "Volume minimum",
+        "minimumVolume": "Volume minimum (%)",
+        "minimumVolumeHint": "Les utilisateurs ne peuvent pas réduire le volume en dessous de ce pourcentage."
+    },
     "autoLaunch": {
       "title": "Lancement automatique",
       "launchOnBoot": "Lancer au démarrage",

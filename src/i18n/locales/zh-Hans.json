@@ -504,6 +504,15 @@
       "allowNfcTagsHint": "Android 会通过系统 NFC 服务的一个界面把扫描到的 NFC 标签交给对应的应用，而锁定模式会阻止这个界面：打开应用的标签（例如 Home Assistant 标签）因此没有任何反应。开启后可放行该界面。标签所打开的应用也必须被允许，作为受管理应用。下次锁定模式启动时生效。",
       "allowNfcTagsWarning": "开启期间，扫描标签时系统 NFC 服务可以在自助终端之上显示它自己的界面（例如应用列表或 Wi-Fi 连接请求）。只有在你能控制标签以及谁能接触设备时才开启。"
     },
+    "volumeControl": {
+        "volumeControl": "音量控制",
+        "volumeControlHint": "选择用户调整设备音量的方式。",
+        "volumeNormal": "正常",
+        "volumeLocked": "锁定",
+        "volumeMinimum": "最低音量",
+        "minimumVolume": "最低音量（%）",
+        "minimumVolumeHint": "用户无法将音量降低到此百分比以下。"
+    },
     "autoLaunch": {
       "title": "自动启动",
       "launchOnBoot": "开机启动",

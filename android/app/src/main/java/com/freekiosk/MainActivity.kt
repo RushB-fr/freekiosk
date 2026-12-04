@@ -146,6 +146,8 @@ class MainActivity : ReactActivity() {
       "return_tap_count" to "@kiosk_return_tap_count",
       "return_tap_timeout" to "@kiosk_return_tap_timeout",
       "volume_up_5tap_enabled" to "@kiosk_volume_up_5tap_enabled",
+      "volume_control_mode" to "@kiosk_volume_control_mode",
+      "volume_minimum_percent" to "@kiosk_volume_minimum_percent",
       "pause_page_screen_off" to "@kiosk_pause_page_screen_off",
       "webview_back_button_enabled" to "@kiosk_webview_back_button_enabled",
       "allow_power_button" to "@kiosk_allow_power_button",
@@ -1383,62 +1385,101 @@ class MainActivity : ReactActivity() {
   private val volumeUpTapTimeout = 2000L
 
   override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-    android.util.Log.d("MainActivity", "onKeyDown: keyCode=$keyCode, repeatCount=${event?.repeatCount ?: -1}")
-    
-    // Ignore auto-repeat events (when user HOLDS the volume button)
-    // Only count the initial press (repeatCount == 0)
-    if (event != null && event.repeatCount > 0) {
-      if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-        android.util.Log.d("MainActivity", "Ignoring volume key repeat (repeatCount=${event.repeatCount})")
-      }
+    android.util.Log.d(
+      "MainActivity",
+      "onKeyDown: keyCode=$keyCode, repeatCount=${event?.repeatCount ?: -1}"
+    )
+
+    val isVolumeUp = keyCode == KeyEvent.KEYCODE_VOLUME_UP
+    val isVolumeDown = keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+
+    if (!isVolumeUp && !isVolumeDown) {
       return super.onKeyDown(keyCode, event)
     }
-    
-    // Intercept Volume Up key events
-    if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
-      // Check if feature is enabled
-      val volumeUp5TapEnabled = getAsyncStorageValue("@kiosk_volume_up_5tap_enabled", "true") == "true"
 
-      // #180 — Only act while the Kiosk screen is the active route, so Volume-Up x5
-      // doesn't kick the user out of Pin/Settings (same gate as the tap fallback).
-      // kioskScreenActive is set true on KioskScreen mount/focus, so a genuinely
-      // stuck user (still on the kiosk screen) keeps the escape; it only goes false
-      // once we've already navigated to Pin/Settings.
+    val isInitialPress = event == null || event.repeatCount == 0
+
+    // Preserve the existing five-press Volume Up shortcut.
+    if (isVolumeUp && isInitialPress) {
+      val volumeUp5TapEnabled =
+        getAsyncStorageValue("@kiosk_volume_up_5tap_enabled", "true") == "true"
+
       if (volumeUp5TapEnabled && kioskScreenActive) {
         val currentTime = System.currentTimeMillis()
-        
-        // Reset counter if timeout exceeded
+
         if (currentTime - volumeUpLastTapTime > volumeUpTapTimeout) {
           volumeUpTapCount = 0
         }
-        
+
         volumeUpTapCount++
         volumeUpLastTapTime = currentTime
-        
-        android.util.Log.d("MainActivity", "Volume Up pressed! Count: $volumeUpTapCount")
-        
+
+        android.util.Log.d(
+          "MainActivity",
+          "Volume Up pressed! Count: $volumeUpTapCount"
+        )
+
         if (volumeUpTapCount >= 5) {
           volumeUpTapCount = 0
-          android.util.Log.d("MainActivity", "5-tap Volume Up detected! Navigating to PIN")
-          
           blockAutoRelaunch = true
-          
+
           Handler(Looper.getMainLooper()).postDelayed({
             sendNavigateToPinEvent()
           }, 100)
-          
-          return true // Consume the 5th tap - don't change volume
+
+          return true
         }
       }
-    } else if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-      // Volume Down resets the counter
-      if (volumeUpTapCount > 0) {
-        android.util.Log.d("MainActivity", "Volume Down pressed, resetting counter")
-        volumeUpTapCount = 0
+    }
+
+    if (isVolumeDown && isInitialPress) {
+      volumeUpTapCount = 0
+    }
+
+    // Fall back to normal volume behavior if the policy cannot be read.
+    val mode = getAsyncStorageValue(
+      "@kiosk_volume_control_mode",
+      "normal"
+    )
+
+    // Locked mode blocks both physical volume buttons.
+    if (mode == "locked") {
+      android.util.Log.d("MainActivity", "Hardware volume change blocked: locked")
+      return true
+    }
+
+    // Minimum mode blocks Volume Down at the configured threshold.
+    if (mode == "minimum" && isVolumeDown) {
+      try {
+        val audioManager =
+          getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+
+        val maxVolume =
+          audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+
+        val currentVolume =
+          audioManager.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+
+        val minimumPercent = getAsyncStorageValue(
+          "@kiosk_volume_minimum_percent",
+          "20"
+        ).toIntOrNull()?.coerceIn(0, 100) ?: 20
+
+        val minimumRaw = VolumePolicy.minimumRawVolume(maxVolume, minimumPercent)
+
+        if (currentVolume <= minimumRaw) {
+          android.util.Log.d(
+            "MainActivity",
+            "Volume Down blocked: minimum volume reached"
+          )
+          return true
+        }
+      } catch (e: Exception) {
+        android.util.Log.e("MainActivity", "Could not enforce minimum volume", e)
+        return super.onKeyDown(keyCode, event)
       }
     }
-    
-    // Let the event propagate normally
+
     return super.onKeyDown(keyCode, event)
   }
 

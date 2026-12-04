@@ -1,6 +1,7 @@
 package com.freekiosk.api
 
 import android.app.ActivityManager
+import com.freekiosk.VolumePolicy
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -1289,16 +1290,53 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
     fun removeListeners(count: Int) {
         // Required for RN event emitter
     }
-
     @ReactMethod
     fun setVolume(value: Int, promise: Promise) {
         try {
-            val audioManager = reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            val targetVolume = (value * maxVolume / 100).coerceIn(0, maxVolume)
-            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVolume, 0)
+            val audioManager =
+                reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+            val maxVolume =
+                audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+
+            val mode =
+                VolumePolicy.readAsyncStorageValue(
+                    reactContext,
+                    "@kiosk_volume_control_mode",
+                    "normal"
+                )
+
+            // Locked mode: prevent remote volume changes.
+            if (mode == "locked") {
+                Log.d(TAG, "Remote volume change blocked: locked mode")
+                promise.resolve(false)
+                return
+            }
+
+            var targetVolume =
+                (value.coerceIn(0, 100) * maxVolume / 100).coerceIn(0, maxVolume)
+
+            // Minimum mode: enforce the configured minimum.
+            if (mode == "minimum") {
+                val minimumPercent = VolumePolicy.readAsyncStorageValue(
+                    reactContext,
+                    "@kiosk_volume_minimum_percent",
+                    "20"
+                ).toIntOrNull()?.coerceIn(0, 100) ?: 20
+                val minimumRaw = VolumePolicy.minimumRawVolume(maxVolume, minimumPercent)
+
+                targetVolume = maxOf(targetVolume, minimumRaw)
+            }
+
+            audioManager.setStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                targetVolume,
+                0
+            )
+
             Log.d(TAG, "Volume set to $value% (raw: $targetVolume/$maxVolume)")
             promise.resolve(true)
+
         } catch (e: Exception) {
             Log.e(TAG, "Failed to set volume", e)
             promise.reject("VOLUME_ERROR", e.message)
