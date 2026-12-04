@@ -505,13 +505,13 @@
       "allowNfcTagsWarning": "Mientras esté activado, el servicio NFC del sistema puede mostrar sus propias pantallas sobre el quiosco al leer una etiqueta (por ejemplo una lista de apps o una solicitud de conexión Wi-Fi). Actívalo solo si controlas las etiquetas y quién puede acceder al dispositivo."
     },
     "volumeControl": {
-        "volumeControl": "Control de volumen",
-        "volumeControlHint": "Elige cómo pueden ajustar los usuarios el volumen del dispositivo.",
-        "volumeNormal": "Normal",
-        "volumeLocked": "Bloqueado",
-        "volumeMinimum": "Volumen mínimo",
-        "minimumVolume": "Volumen mínimo (%)",
-        "minimumVolumeHint": "Los usuarios no pueden bajar el volumen por debajo de este porcentaje."
+      "volumeControl": "Control de volumen",
+      "volumeControlHint": "Elige cómo pueden ajustar los usuarios el volumen del dispositivo.",
+      "volumeNormal": "Normal",
+      "volumeLocked": "Bloqueado",
+      "volumeMinimum": "Volumen mínimo",
+      "minimumVolume": "Volumen mínimo (%)",
+      "minimumVolumeHint": "Los usuarios no pueden bajar el volumen por debajo de este porcentaje."
     },
     "autoLaunch": {
       "title": "Inicio automático",

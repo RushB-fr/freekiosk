@@ -505,13 +505,13 @@
       "allowNfcTagsWarning": "Gdy ta opcja jest włączona, systemowa usługa NFC może po zeskanowaniu tagu wyświetlać własne ekrany nad kioskiem (na przykład listę aplikacji lub prośbę o połączenie z Wi-Fi). Włączaj ją tylko wtedy, gdy kontrolujesz tagi i to, kto ma dostęp do urządzenia."
     },
     "volumeControl": {
-        "volumeControl": "Sterowanie głośnością",
-        "volumeControlHint": "Wybierz, w jaki sposób użytkownicy mogą regulować głośność urządzenia.",
-        "volumeNormal": "Normalny",
-        "volumeLocked": "Zablokowany",
-        "volumeMinimum": "Minimalna głośność",
-        "minimumVolume": "Minimalna głośność (%)",
-        "minimumVolumeHint": "Użytkownicy nie mogą obniżyć głośności poniżej tego poziomu procentowego."
+      "volumeControl": "Sterowanie głośnością",
+      "volumeControlHint": "Wybierz, w jaki sposób użytkownicy mogą regulować głośność urządzenia.",
+      "volumeNormal": "Normalny",
+      "volumeLocked": "Zablokowany",
+      "volumeMinimum": "Minimalna głośność",
+      "minimumVolume": "Minimalna głośność (%)",
+      "minimumVolumeHint": "Użytkownicy nie mogą obniżyć głośności poniżej tego poziomu procentowego."
     },
     "autoLaunch": {
       "title": "Autouruchamianie",
