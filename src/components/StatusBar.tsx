@@ -31,6 +31,7 @@ interface SystemInfo {
 }
 
 interface StatusBarProps {
+  navButtonSize?: number;
   showBattery?: boolean;
   showWifi?: boolean;
   showBluetooth?: boolean;
@@ -57,6 +58,7 @@ const StatusBar: React.FC<StatusBarProps> = ({
   showTime = true,
   theme = 'dark',
   dashboardMode = false,
+  navButtonSize = 18,
   navCanGoBack = false,
   navCanGoForward = false,
   navTitle = '',
@@ -319,7 +321,7 @@ const StatusBar: React.FC<StatusBarProps> = ({
           >
             <MaterialCommunityIcons
               name="arrow-left"
-              size={18}
+              size={navButtonSize}
               color={colors.icon}
               style={{ opacity: (!showNavBar || !navCanGoBack) ? 0.3 : 1 }}
             />
@@ -332,7 +334,7 @@ const StatusBar: React.FC<StatusBarProps> = ({
           >
             <MaterialCommunityIcons
               name="arrow-right"
-              size={18}
+              size={navButtonSize}
               color={colors.icon}
               style={{ opacity: (!showNavBar || !navCanGoForward) ? 0.3 : 1 }}
             />
@@ -340,7 +342,7 @@ const StatusBar: React.FC<StatusBarProps> = ({
 
           {showNavBar && (
             <TouchableOpacity onPress={onNavRefresh} style={styles.navButton}>
-              <MaterialCommunityIcons name="refresh" size={18} color={colors.icon} />
+              <MaterialCommunityIcons name="refresh" size={navButtonSize} color={colors.icon} />
             </TouchableOpacity>
           )}
 
@@ -351,7 +353,7 @@ const StatusBar: React.FC<StatusBarProps> = ({
           >
             <MaterialCommunityIcons
               name="home"
-              size={18}
+              size={navButtonSize}
               color={colors.icon}
               style={{ opacity: !showNavBar ? 0.3 : 1 }}
             />
