@@ -17,8 +17,11 @@
  */
 import { isValidWizardPin, normalizeWizardUrl } from './setupWizard';
 
-/** The only format version this app reads. */
-export const SETUP_QR_VERSION = 1;
+/**
+ * The format versions this app reads. Version 2 adds the optional `settings` object (see
+ * SETUP_QR_SETTINGS); a version-1 reader refuses a version-2 code, so nothing is half applied.
+ */
+export const SETUP_QR_VERSIONS: readonly number[] = [1, 2];
 
 /** Largest payload read, in characters: a real code is far smaller, anything bigger is not ours. */
 export const SETUP_QR_MAX_LENGTH = 2000;
@@ -28,6 +31,35 @@ export type SetupQrOrientation = (typeof SETUP_QR_ORIENTATIONS)[number];
 
 /** Longest API key accepted; keys made by the app are 32 characters. */
 const API_KEY_MAX = 128;
+
+/**
+ * The settings a version-2 code may carry in `settings`, named like the structured config the app
+ * sends to the cloud (groups `general`, `display`, `security`; the iOS app maps the same names).
+ * The ranges are the ones both platforms accept, so a code is never refused on one of them only.
+ * Keep this list, the website's table and the iOS app in step (RushB-fr/freekiosk#460).
+ */
+export type SetupQrSettingSpec =
+  | { path: string; kind: 'boolean' }
+  | { path: string; kind: 'integer'; min: number; max: number }
+  | { path: string; kind: 'enum'; values: readonly string[] };
+
+export const SETUP_QR_SETTINGS: readonly SetupQrSettingSpec[] = [
+  { path: 'general.autoReload', kind: 'boolean' },
+  { path: 'general.hideErrorUrl', kind: 'boolean' },
+  { path: 'general.alwaysLoadFromNetwork', kind: 'boolean' },
+  { path: 'general.inactivityReturn.enabled', kind: 'boolean' },
+  { path: 'general.inactivityReturn.delay', kind: 'integer', min: 5, max: 3600 },
+  { path: 'display.pullToRefresh', kind: 'boolean' },
+  { path: 'display.disableOverscroll', kind: 'boolean' },
+  { path: 'display.zoom.level', kind: 'integer', min: 50, max: 200 },
+  { path: 'display.zoom.mode', kind: 'enum', values: ['standard', 'fit'] },
+  { path: 'display.zoom.disableUserZoom', kind: 'boolean' },
+  { path: 'security.returnTapCount', kind: 'integer', min: 3, max: 10 },
+  { path: 'security.returnTapTimeout', kind: 'integer', min: 1000, max: 5000 },
+  { path: 'security.pinMaxAttempts', kind: 'integer', min: 3, max: 10 },
+];
+
+export type SetupQrSettingValue = boolean | number | string;
 
 export interface SetupQrConfig {
   /** Page to show (already normalised: scheme added, checked against the blocked schemes). */
@@ -47,6 +79,10 @@ export interface SetupQrConfig {
   apiKey?: string;
   /** Instant after which the code is refused (UTC, from the website). */
   expires?: string;
+  /** Version 2: the settings of SETUP_QR_SETTINGS the code carries, by dotted path. */
+  settings?: Record<string, SetupQrSettingValue>;
+  /** Version 2: dotted paths in `settings` this app does not apply (iOS-only or newer settings). */
+  unusedSettings?: string[];
 }
 
 export type SetupQrError =
@@ -59,6 +95,39 @@ export type SetupQrError =
 export type SetupQrResult = { ok: true; config: SetupQrConfig } | { ok: false; error: SetupQrError; field?: string };
 
 const fail = (error: SetupQrError, field?: string): SetupQrResult => ({ ok: false, error, field });
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Dotted paths of every value (not object) in `node`, to find the ones this app does not know. */
+function leafPaths(node: Record<string, unknown>, prefix = ''): string[] {
+  return Object.entries(node).flatMap(([key, value]) =>
+    isPlainObject(value) ? leafPaths(value, `${prefix}${key}.`) : [`${prefix}${key}`],
+  );
+}
+
+/** Reads `settings` of a version-2 code; the failing field is a dotted path. */
+function parseSettings(raw: unknown): { settings: Record<string, SetupQrSettingValue>; unused: string[] } | string {
+  if (!isPlainObject(raw)) return 'settings';
+  const settings: Record<string, SetupQrSettingValue> = {};
+  for (const spec of SETUP_QR_SETTINGS) {
+    let value: unknown = raw;
+    for (const part of spec.path.split('.')) {
+      value = isPlainObject(value) ? value[part] : undefined;
+    }
+    if (value === undefined) continue;
+    if (spec.kind === 'boolean') {
+      if (typeof value !== 'boolean') return spec.path;
+    } else if (spec.kind === 'integer') {
+      if (typeof value !== 'number' || !Number.isInteger(value) || value < spec.min || value > spec.max) return spec.path;
+    } else if (typeof value !== 'string' || !spec.values.includes(value)) {
+      return spec.path;
+    }
+    settings[spec.path] = value as SetupQrSettingValue;
+  }
+  const known = new Set(SETUP_QR_SETTINGS.map((spec) => spec.path));
+  return { settings, unused: leafPaths(raw).filter((path) => !known.has(path)) };
+}
 
 /** True when the code carries a secret (PIN or API key), to warn before applying it. */
 export function carriesSecrets(config: SetupQrConfig): boolean {
@@ -81,7 +150,7 @@ export function parseSetupQr(raw: string, now: number = Date.now()): SetupQrResu
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return fail('notQr');
   const d = data as Record<string, unknown>;
   if (!('freekiosk' in d)) return fail('notQr');
-  if (d.freekiosk !== SETUP_QR_VERSION) return fail('version');
+  if (typeof d.freekiosk !== 'number' || !SETUP_QR_VERSIONS.includes(d.freekiosk)) return fail('version');
 
   if (d.expires !== undefined) {
     if (typeof d.expires !== 'string') return fail('invalidField', 'expires');
@@ -129,6 +198,14 @@ export function parseSetupQr(raw: string, now: number = Date.now()): SetupQrResu
   }
 
   if (typeof d.expires === 'string') config.expires = d.expires;
+
+  // Only a version-2 code carries `settings`; in a version-1 code the field is unknown and ignored.
+  if (d.freekiosk === 2 && d.settings !== undefined) {
+    const parsed = parseSettings(d.settings);
+    if (typeof parsed === 'string') return fail('invalidField', parsed);
+    if (Object.keys(parsed.settings).length > 0) config.settings = parsed.settings;
+    if (parsed.unused.length > 0) config.unusedSettings = parsed.unused;
+  }
 
   return { ok: true, config };
 }

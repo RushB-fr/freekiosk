@@ -1702,7 +1702,8 @@
         "statusBar": "Barra de status: {{value}}",
         "pin": "PIN: incluído no código",
         "apiKey": "Chave da API REST: incluída no código (a API REST será ativada)",
-        "expires": "Válido até {{date}}"
+        "expires": "Válido até {{date}}",
+        "unused": "Não usado por este app: {{list}}"
       }
     }
   }

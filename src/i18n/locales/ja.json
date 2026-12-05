@@ -1702,7 +1702,8 @@
         "statusBar": "ステータスバー：{{value}}",
         "pin": "PIN：コードに含まれています",
         "apiKey": "REST APIキー：コードに含まれています（REST APIが有効になります）",
-        "expires": "有効期限：{{date}}"
+        "expires": "有効期限：{{date}}",
+        "unused": "このアプリでは使用されません: {{list}}"
       }
     }
   }
