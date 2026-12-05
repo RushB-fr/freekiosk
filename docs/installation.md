@@ -228,6 +228,32 @@ Things to know:
 - Unknown fields are ignored, so a newer website never breaks an older app. A code made for a newer format version is refused with a message asking to update the app.
 - The QR reader uses the ML Kit model bundled in the app (about 2.4 MB), so it works on tablets without Google services.
 
+### Format version 2: more settings
+
+A code with `"freekiosk":2` may also carry a `settings` object, named like the structured config the app sends to the cloud (groups `general`, `display`, `security`). The nine fields above stay at the top level; `settings` only holds the new ones. A version-1 reader refuses a version-2 code and asks to update the app, so a code is never half applied; the website writes version 1 unless a setting is used. Both versions are read.
+
+```json
+{"freekiosk":2,"url":"https://example.com","settings":{"general":{"autoReload":true,"inactivityReturn":{"enabled":true,"delay":120}},"security":{"pinMaxAttempts":5}}}
+```
+
+| Name in `settings` | Value | Effect |
+|-------|-------|--------|
+| `general.autoReload` | `true` / `false` | Reload the page after a loading error |
+| `general.hideErrorUrl` | `true` / `false` | Leave the address out of the error screen |
+| `general.alwaysLoadFromNetwork` | `true` / `false` | Never use cached files |
+| `general.inactivityReturn.enabled` | `true` / `false` | Return to the start page after inactivity |
+| `general.inactivityReturn.delay` | 5 to 3600 (seconds) | That delay |
+| `display.pullToRefresh` | `true` / `false` | Drag down to reload the page |
+| `display.disableOverscroll` | `true` / `false` | Remove the elastic stretch at the page edges |
+| `display.zoom.level` | 50 to 200 | Page zoom |
+| `display.zoom.mode` | `standard`, `fit` | How the zoom is applied |
+| `display.zoom.disableUserZoom` | `true` / `false` | Block pinch and double-tap zoom |
+| `security.returnTapCount` | 3 to 10 | Taps that open the settings |
+| `security.returnTapTimeout` | 1000 to 5000 (ms) | Time window for those taps |
+| `security.pinMaxAttempts` | 3 to 10 | Wrong PINs before lockout |
+
+The ranges are the ones both the Android and the iOS app accept. A wrong type or a value out of range refuses the code and names the setting. A setting this app does not apply (for example the iOS-only `security.acceptAllCertificates`) is listed in the summary as not used.
+
 
 ## What's the Difference?
 

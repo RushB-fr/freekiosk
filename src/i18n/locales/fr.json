@@ -1702,7 +1702,8 @@
         "statusBar": "Barre d’état : {{value}}",
         "pin": "PIN : inclus dans le code",
         "apiKey": "Clé de l’API REST : incluse dans le code (l’API REST sera activée)",
-        "expires": "Valable jusqu’au {{date}}"
+        "expires": "Valable jusqu’au {{date}}",
+        "unused": "Non utilisé par cette application : {{list}}"
       }
     }
   }

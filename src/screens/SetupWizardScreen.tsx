@@ -37,7 +37,7 @@ import QrScannerModal from '../components/QrScannerModal';
 import OverlayPermissionModule from '../utils/OverlayPermissionModule';
 import { OVERLAY_GRANT_COMMAND } from '../components/settings/TvBootPermissionNotice';
 import { carriesSecrets, parseSetupQr } from '../utils/setupQr';
-import type { SetupQrConfig } from '../utils/setupQr';
+import type { SetupQrConfig, SetupQrSettingValue } from '../utils/setupQr';
 import { CLOUD_ENABLED } from '../config/features';
 import {
   TAP_RADIUS_DP,
@@ -66,6 +66,42 @@ const ORIENTATION_LABEL: Record<NonNullable<SetupQrConfig['orientation']>, strin
   landscape: 'landscape',
   reverse_portrait: 'reversePortrait',
   reverse_landscape: 'reverseLandscape',
+};
+
+/**
+ * Version-2 settings of a setup QR code (SETUP_QR_SETTINGS in setupQr.ts): how each is saved, and the
+ * key of the existing settings label shown in the summary. A new setting needs a line in both.
+ */
+const QR_SETTING_SAVE: Record<string, (value: SetupQrSettingValue) => Promise<void>> = {
+  'general.autoReload': (v) => StorageService.saveAutoReload(v as boolean),
+  'general.hideErrorUrl': (v) => StorageService.saveHideErrorUrl(v as boolean),
+  'general.alwaysLoadFromNetwork': (v) => StorageService.saveAlwaysLoadFromNetwork(v as boolean),
+  'general.inactivityReturn.enabled': (v) => StorageService.saveInactivityReturnEnabled(v as boolean),
+  'general.inactivityReturn.delay': (v) => StorageService.saveInactivityReturnDelay(v as number),
+  'display.pullToRefresh': (v) => StorageService.savePullToRefresh(v as boolean),
+  'display.disableOverscroll': (v) => StorageService.saveDisableOverscroll(v as boolean),
+  'display.zoom.level': (v) => StorageService.saveWebViewZoomLevel(v as number),
+  'display.zoom.mode': (v) => StorageService.saveWebViewZoomMode(v as string),
+  'display.zoom.disableUserZoom': (v) => StorageService.saveDisableUserZoom(v as boolean),
+  'security.returnTapCount': (v) => StorageService.saveReturnTapCount(v as number),
+  'security.returnTapTimeout': (v) => StorageService.saveReturnTapTimeout(v as number),
+  'security.pinMaxAttempts': (v) => StorageService.savePinMaxAttempts(v as number),
+};
+
+const QR_SETTING_LABEL: Record<string, string> = {
+  'general.autoReload': 'general.autoReload.reloadOnError',
+  'general.hideErrorUrl': 'general.autoReload.hideUrl',
+  'general.alwaysLoadFromNetwork': 'general.autoReload.alwaysNetwork',
+  'general.inactivityReturn.enabled': 'general.inactivityReturn.enable',
+  'general.inactivityReturn.delay': 'general.inactivityReturn.timeout',
+  'display.pullToRefresh': 'display.overscroll.pullToRefresh',
+  'display.disableOverscroll': 'display.overscroll.disable',
+  'display.zoom.level': 'display.zoom.title',
+  'display.zoom.mode': 'display.zoom.title',
+  'display.zoom.disableUserZoom': 'display.zoom.disableUserZoom',
+  'security.returnTapCount': 'security.returnToSettings.numTaps',
+  'security.returnTapTimeout': 'security.returnToSettings.timeout',
+  'security.pinMaxAttempts': 'general.password.maxAttempts',
 };
 
 /** The steps of a normal setup, in order: the progress line counts them (the welcome screen is not one). */
@@ -326,6 +362,9 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
             return;
           }
           await StorageService.saveRestApiEnabled(true);
+        }
+        for (const [path, value] of Object.entries(qrConfig.settings ?? {})) {
+          await QR_SETTING_SAVE[path]?.(value);
         }
       }
       await StorageService.saveAutoLaunch(autoLaunch);
@@ -685,6 +724,16 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       ...(qrConfig.statusBar !== undefined ? [t('setup.qr.summary.statusBar', { value: onOff(qrConfig.statusBar) })] : []),
       ...(qrConfig.pin !== undefined ? [t('setup.qr.summary.pin')] : []),
       ...(qrConfig.apiKey !== undefined ? [t('setup.qr.summary.apiKey')] : []),
+      ...Object.entries(qrConfig.settings ?? {}).map(([path, value]) => {
+        const shown =
+          typeof value === 'boolean'
+            ? onOff(value)
+            : path === 'display.zoom.mode'
+              ? t(value === 'fit' ? 'display.zoom.homeAssistant' : 'display.zoom.standard')
+              : String(value);
+        return `${t(QR_SETTING_LABEL[path])}: ${shown}`;
+      }),
+      ...(qrConfig.unusedSettings?.length ? [t('setup.qr.summary.unused', { list: qrConfig.unusedSettings.join(', ') })] : []),
       ...(expiresText ? [t('setup.qr.summary.expires', { date: expiresText })] : []),
     ];
     return (

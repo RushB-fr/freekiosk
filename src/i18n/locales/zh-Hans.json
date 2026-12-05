@@ -1702,7 +1702,8 @@
         "statusBar": "状态栏：{{value}}",
         "pin": "PIN：已包含在二维码中",
         "apiKey": "REST API 密钥：已包含在二维码中（将启用 REST API）",
-        "expires": "有效期至 {{date}}"
+        "expires": "有效期至 {{date}}",
+        "unused": "此应用不使用：{{list}}"
       }
     }
   }

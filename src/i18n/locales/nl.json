@@ -1702,7 +1702,8 @@
         "statusBar": "Statusbalk: {{value}}",
         "pin": "Pincode: in de code opgenomen",
         "apiKey": "REST-API-sleutel: in de code opgenomen (de REST-API wordt ingeschakeld)",
-        "expires": "Geldig tot {{date}}"
+        "expires": "Geldig tot {{date}}",
+        "unused": "Niet gebruikt door deze app: {{list}}"
       }
     }
   }

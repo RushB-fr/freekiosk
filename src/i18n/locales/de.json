@@ -1702,7 +1702,8 @@
         "statusBar": "Statusleiste: {{value}}",
         "pin": "PIN: im Code enthalten",
         "apiKey": "REST-API-Schlüssel: im Code enthalten (die REST-API wird eingeschaltet)",
-        "expires": "Gültig bis {{date}}"
+        "expires": "Gültig bis {{date}}",
+        "unused": "Von dieser App nicht verwendet: {{list}}"
       }
     }
   }

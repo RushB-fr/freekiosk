@@ -1704,7 +1704,8 @@
         "statusBar": "Pasek stanu: {{value}}",
         "pin": "PIN: zawarty w kodzie",
         "apiKey": "Klucz REST API: zawarty w kodzie (REST API zostanie włączone)",
-        "expires": "Ważny do {{date}}"
+        "expires": "Ważny do {{date}}",
+        "unused": "Nieużywane przez tę aplikację: {{list}}"
       }
     }
   }
