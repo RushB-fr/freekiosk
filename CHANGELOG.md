@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 📷 **More settings in the setup QR code (format version 2).** A code with `"freekiosk":2` can carry a `settings` object: automatic reload, return to the start page after inactivity, pull to refresh, overscroll, page zoom, the taps that open the settings and the PIN attempts (#460). Version-1 codes keep working; a version-1 app refuses a version-2 code and asks to update. The summary lists any setting the app does not apply. Checked by unit tests; not scanned on a device.
 - 🔊 **Configurable media volume control.** Settings > Security lets you keep normal volume controls, lock media volume, or enforce a configurable minimum percentage (#358). **Locked** swallows the volume keys while FreeKiosk is in front and refuses `setVolume` over REST, MQTT and the cloud; **minimum** stops Volume Down at the threshold and raises a lower `setVolume` request to it. Both refuse to mute. In external-app mode the keys go to the other app, so a page or an app can still change the volume: only the minimum is put back, by a receiver of the overlay service, which needs Android's Display over other apps permission (nothing puts a locked volume back). Over ADB: `volume_control_mode` and `volume_minimum_percent`. Checked by the author on a Motorola Edge 60 Pro; not checked by us on a device.
 
+### Fixed
+
+- 🔁 **Reload on Error no longer gets stuck on "Loading..." after a fast load failure.** A retry changed the WebView `source` to `about:blank` and back, and react-native-webview skips a source equal to the current URL, which after a fast failure is the failed URL (Chromium's error page). The retry now mounts a fresh WebView, which always loads its first source (#462).
+
 ***
 
 ## [2.1.0] - 2026-12-04

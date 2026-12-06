@@ -167,6 +167,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   const [mediaPaused, setMediaPaused] = useState<boolean>(initialMediaPaused);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
+  const [retryKey, setRetryKey] = useState<number>(0);
   const [errorReason, setErrorReason] = useState<string | null>(null);
   // The loading overlay follows the device's dark theme, so a dark dashboard is not
   // preceded by a white flash on every load.
@@ -293,6 +294,20 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
     blockedUrlTimerRef.current = setTimeout(() => setBlockedUrlMessage(null), 2000);
   }, [urlFilterShowFeedback]);
 
+  // #462: retry a failed load by mounting a fresh WebView, never by swapping its `source`.
+  // react-native-webview skips a source equal to the WebView's current URL, and after a fast
+  // failure the current URL is the failed one (Chromium's error page): the `about:blank` round
+  // trip could be skipped and the retry never loaded anything, leaving "Loading..." for good.
+  // A new native view has no current URL, so its first source always loads.
+  const scheduleAutoReload = (): void => {
+    setTimeout(() => {
+      setRetryKey(k => k + 1);
+      setError(false);
+      setLoading(true);
+      setPageLoaded(false);
+    }, 5000);
+  };
+
   // #366: the main page was blocked by the URL filter and nothing is shown. Say so on the error
   // screen instead of leaving a blank view, and retry like any other failure.
   const showBlockedPage = (blockedUrl: string): void => {
@@ -304,13 +319,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
     );
     setError(true);
     setLoading(false);
-    if (autoReload) {
-      setTimeout(() => {
-        setError(false);
-        setLoading(true);
-        setPageLoaded(false);
-      }, 5000);
-    }
+    if (autoReload) scheduleAutoReload();
   };
 
   // Expose goBack, scrollToTop, and clearCache methods to parent via ref
@@ -1378,13 +1387,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
     // This is the ONLY way to prevent the native WebView error page from covering our overlay
     webViewRef.current?.injectJavaScript('window.location.href = "about:blank"; true;');
     
-    if (autoReload) {
-      setTimeout(() => {
-        setError(false);
-        setLoading(true);
-        setPageLoaded(false);
-      }, 5000);
-    }
+    if (autoReload) scheduleAutoReload();
   };
 
   const handleHttpError = (event: any): void => {
@@ -1414,13 +1417,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
     webViewRef.current?.injectJavaScript('window.location.href = "about:blank"; true;');
 
     // Auto-retry only when the feature is enabled.
-    if (autoReload) {
-      setTimeout(() => {
-        setError(false);
-        setLoading(true);
-        setPageLoaded(false);
-      }, 5000);
-    }
+    if (autoReload) scheduleAutoReload();
   };
 
   // #198 — The Chromium renderer process died (typically an OOM kill). The native
@@ -1443,6 +1440,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   };
 
   const handleReload = (): void => {
+    setRetryKey(k => k + 1);
     setError(false);
     setLoading(true);
     setPageLoaded(false);
@@ -1589,6 +1587,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   return (
     <View style={styles.container}>
       <WebView
+        key={retryKey}
         ref={webViewRef}
         nativeConfig={{ component: NativeWebViewWithRef as any }}
         source={{ uri: error ? 'about:blank' : url }}
