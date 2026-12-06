@@ -44,4 +44,9 @@ object VolumePolicy {
         val percent = minimumPercent.coerceIn(0, 100)
         return (maxVolume * percent + 99) / 100
     }
+
+    fun shouldBlockMute(mode: String, minimumPercent: Int): Boolean {
+        return mode == "locked" ||
+            (mode == "minimum" && minimumPercent.coerceIn(0, 100) > 0)
+    }
 }

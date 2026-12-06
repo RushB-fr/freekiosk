@@ -1392,8 +1392,9 @@ class MainActivity : ReactActivity() {
 
     val isVolumeUp = keyCode == KeyEvent.KEYCODE_VOLUME_UP
     val isVolumeDown = keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+    val isVolumeMute = keyCode == KeyEvent.KEYCODE_VOLUME_MUTE
 
-    if (!isVolumeUp && !isVolumeDown) {
+    if (!isVolumeUp && !isVolumeDown && !isVolumeMute) {
       return super.onKeyDown(keyCode, event)
     }
 
@@ -1441,6 +1442,23 @@ class MainActivity : ReactActivity() {
       "@kiosk_volume_control_mode",
       "normal"
     )
+
+    if (isVolumeMute) {
+      val minimumPercent = if (mode == "minimum") {
+        getAsyncStorageValue(
+          "@kiosk_volume_minimum_percent",
+          "20"
+        ).toIntOrNull()?.coerceIn(0, 100) ?: 20
+      } else {
+        0
+      }
+
+      if (VolumePolicy.shouldBlockMute(mode, minimumPercent)) {
+        android.util.Log.d("MainActivity", "Hardware mute blocked: $mode")
+        return true
+      }
+      return super.onKeyDown(keyCode, event)
+    }
 
     // Locked mode blocks both physical volume buttons.
     if (mode == "locked") {
