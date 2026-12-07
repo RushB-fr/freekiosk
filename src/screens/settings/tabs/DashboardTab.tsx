@@ -262,26 +262,31 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ dashboardModeEnabled }) => 
         </View>
       </SettingsSection>
 
-      <SettingsSection title={t('dashboard.navButtonSize.title')} icon="arrow-left">
+      <SettingsSection
+        title={t('dashboard.navButtonSize.title')}
+        icon="arrow-left"
+      >
         <View style={styles.iconModeRow}>
           {[
-            { key: 'small', value: 14 },
-            { key: 'medium', value: 18 },
-            { key: 'large', value: 22 },
-            { key: 'xlarge', value: 26 },
+            { key: 'small', value: 18 },
+            { key: 'medium', value: 26 },
+            { key: 'large', value: 32 },
+            { key: 'xlarge', value: 48 },
           ].map(option => (
             <TouchableOpacity
               key={option.value}
               style={[
                 styles.iconModeButton,
-                navButtonSize === option.value && styles.iconModeButtonActive,
+                navButtonSize === option.value &&
+                  styles.iconModeButtonActive,
               ]}
               onPress={() => handleNavButtonSizeChange(option.value)}
             >
               <Text
                 style={[
                   styles.iconModeText,
-                  navButtonSize === option.value && styles.iconModeTextActive,
+                  navButtonSize === option.value &&
+                    styles.iconModeTextActive,
                 ]}
               >
                 {t(`dashboard.navButtonSize.${option.key}`)}

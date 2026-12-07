@@ -3802,11 +3802,21 @@ export const StorageService = {
 
   getDashboardNavButtonSize: async (): Promise<number> => {
     try {
-      const value = await AsyncStorage.getItem(KEYS.DASHBOARD_NAV_BUTTON_SIZE);
+      const value = await AsyncStorage.getItem(
+        KEYS.DASHBOARD_NAV_BUTTON_SIZE
+      );
+
       const size = value === null ? 18 : Number(value);
-      return [14, 18, 22, 26].includes(size) ? size : 18;
+
+      return Number.isFinite(size) && size >= 10 && size <= 80
+        ? size
+        : 18;
     } catch (error) {
-      console.error('Error getting dashboard navigation button size:', error);
+      console.error(
+        'Error getting dashboard navigation button size:',
+        error
+      );
+
       return 18;
     }
   },

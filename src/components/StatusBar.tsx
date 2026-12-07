@@ -313,7 +313,15 @@ const StatusBar: React.FC<StatusBarProps> = ({
 
       {/* Line 2: Dashboard navigation */}
       {dashboardMode && (
-        <View style={[styles.navContainer, { backgroundColor: colors.barBackground }]}>
+        <View
+          style={[
+            styles.navContainer,
+            {
+              backgroundColor: colors.barBackground,
+              height: 10 + navButtonSize,
+            },
+          ]}
+        >
           <TouchableOpacity
             onPress={onNavBack}
             disabled={!showNavBar || !navCanGoBack}
@@ -323,7 +331,9 @@ const StatusBar: React.FC<StatusBarProps> = ({
               name="arrow-left"
               size={navButtonSize}
               color={colors.icon}
-              style={{ opacity: (!showNavBar || !navCanGoBack) ? 0.3 : 1 }}
+              style={{
+                opacity: (!showNavBar || !navCanGoBack) ? 0.3 : 1,
+              }}
             />
           </TouchableOpacity>
 
@@ -336,13 +346,22 @@ const StatusBar: React.FC<StatusBarProps> = ({
               name="arrow-right"
               size={navButtonSize}
               color={colors.icon}
-              style={{ opacity: (!showNavBar || !navCanGoForward) ? 0.3 : 1 }}
+              style={{
+                opacity: (!showNavBar || !navCanGoForward) ? 0.3 : 1,
+              }}
             />
           </TouchableOpacity>
 
           {showNavBar && (
-            <TouchableOpacity onPress={onNavRefresh} style={styles.navButton}>
-              <MaterialCommunityIcons name="refresh" size={navButtonSize} color={colors.icon} />
+            <TouchableOpacity
+              onPress={onNavRefresh}
+              style={styles.navButton}
+            >
+              <MaterialCommunityIcons
+                name="refresh"
+                size={navButtonSize}
+                color={colors.icon}
+              />
             </TouchableOpacity>
           )}
 
@@ -355,12 +374,20 @@ const StatusBar: React.FC<StatusBarProps> = ({
               name="home"
               size={navButtonSize}
               color={colors.icon}
-              style={{ opacity: !showNavBar ? 0.3 : 1 }}
+              style={{
+                opacity: !showNavBar ? 0.3 : 1,
+              }}
             />
           </TouchableOpacity>
 
           <Text
-            style={[styles.navTitle, { color: colors.text }]}
+            style={[
+              styles.navTitle,
+              {
+                color: colors.text,
+                fontSize: Math.round(10 + navButtonSize / 6),
+              },
+            ]}
             numberOfLines={1}
             ellipsizeMode="tail"
           >
