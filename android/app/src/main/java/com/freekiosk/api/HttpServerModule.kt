@@ -461,6 +461,11 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
             put("loading", jsLoading)
         }
         status.put("webview", webviewStatus)
+
+        // Display mode (webview / external_app / media_player), read from storage:
+        // webview.currentUrl is the saved URL in every mode, so it cannot tell them apart.
+        status.put("displayMode", com.freekiosk.VolumePolicy.readAsyncStorageValue(
+            reactContext, "@kiosk_display_mode", "webview"))
         
         // Device
         val deviceStatus = JSONObject().apply {
