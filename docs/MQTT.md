@@ -179,6 +179,7 @@ A JSON object published periodically (default: every 30 seconds) containing all 
     "currentUrl": "http://192.168.1.244",
     "motionDetected": false
   },
+  "displayMode": "webview",
   "images": {
     "screenshotEnabled": true,
     "screenshotAuto": false,
@@ -245,6 +246,7 @@ All entities are grouped under one HA device:
 | **App Version** | `device.version` | — | — |
 | **Memory Used** | `memory.usedPercent` | — | % |
 | **Storage Free** | `storage.availableMB` | — | MB |
+| **Display Mode** | `displayMode` (`webview`, `external_app` or `media_player`) | — | — |
 | **Current URL** | `webview.currentUrl` | — | — |
 | **Volume** | `audio.volume` | — | % |
 
