@@ -952,6 +952,25 @@ Notes:
 - `android.software.managed_users` is usually missing on the same ROMs. Device
   Owner and lock task do not need it; work profiles and secondary users do.
 
+### Device Owner set on some tablets, not on others
+
+On a fleet, `dpm set-device-owner` can fail on a few tablets (an account left on
+them, for example) while the script carries on. Check every connected tablet:
+
+```bash
+for s in $(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }'); do
+  if adb -s "$s" shell dpm list-owners | grep -q "com.freekiosk/.DeviceAdminReceiver,DeviceOwner"; then
+    echo "$s  Device Owner OK"
+  else
+    echo "$s  NO DEVICE OWNER"
+  fi
+done
+```
+
+The PowerShell version, the exact outputs and how to fix a failed tablet are in
+[Device Owner set on some tablets, not on others](installation.md#device-owner-set-on-some-tablets-not-on-others)
+and on [freekiosk.app/device-owner-check](https://freekiosk.app/device-owner-check/).
+
 ### FreeKiosk does not start after a reboot
 
 First confirm it is really the boot path that is broken, not the app:
