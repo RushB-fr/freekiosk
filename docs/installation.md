@@ -293,6 +293,38 @@ adb devices
 | Hidden SIM account | Remove SIM card or disable SIM profile |
 | Device-specific accounts | Factory reset and try again (no accounts added) |
 
+### Device Owner set on some tablets, not on others
+
+When one script sets up many tablets, `dpm set-device-owner` can fail on a few of them (an account left on the tablet, for example) while the script carries on to the next one. Check every connected tablet:
+
+```bash
+# Linux, macOS, Git Bash on Windows
+for s in $(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }'); do
+  if adb -s "$s" shell dpm list-owners | grep -q "com.freekiosk/.DeviceAdminReceiver,DeviceOwner"; then
+    echo "$s  Device Owner OK"
+  else
+    echo "$s  NO DEVICE OWNER"
+  fi
+done
+```
+
+```powershell
+# Windows PowerShell
+$devices = adb devices | Select-Object -Skip 1 | Where-Object { $_ -match "\tdevice$" } | ForEach-Object { ($_ -split "\t")[0] }
+foreach ($s in $devices) {
+  $owners = adb -s $s shell dpm list-owners | Out-String
+  if ($owners -match "com\.freekiosk/\.DeviceAdminReceiver,DeviceOwner") { "$s  Device Owner OK" } else { "$s  NO DEVICE OWNER" }
+}
+```
+
+`dpm list-owners` answers `1 owner:` then `User  0: admin=com.freekiosk/.DeviceAdminReceiver,DeviceOwner,Affiliated` on a tablet with Device Owner, and `no owners` on one without (checked on Android 15 emulators, FreeKiosk 2.1.1-beta.1).
+
+On a tablet that failed: remove its accounts (see the table above), run `adb -s <serial> shell dpm set-device-owner com.freekiosk/.DeviceAdminReceiver` again, check again, then restart the tablet so that FreeKiosk starts with Device Owner.
+
+Right after the very first boot, the command once failed on an emulator with the accounts message although no account had been added; run a few seconds later, it worked.
+
+The whole story, with a check to put in your install script: [freekiosk.app/device-owner-check](https://freekiosk.app/device-owner-check/).
+
 ### "No devices/emulators found"
 
 **Causes & Solutions:**
