@@ -238,7 +238,9 @@
       "positionXHint": "Posizione orizzontale: 0% (sinistra) a 100% (destra)",
       "positionY": "Posizione Y (%)",
       "positionYHint": "Posizione verticale: 0% (alto) a 100% (basso)",
-      "resetPosition": "Ripristina la posizione predefinita"
+      "resetPosition": "Ripristina la posizione predefinita",
+      "backKey": "Il tasto Indietro torna indietro nella pagina",
+      "backKeyHint": "Il tasto Indietro (telecomando TV, pulsante o gesto) torna indietro nella cronologia della pagina. Permette a una pagina di chiudere una finestra con Indietro. Disattivato: Indietro non fa nulla nella schermata kiosk."
     },
     "backgroundApps": {
       "title": "App in background",

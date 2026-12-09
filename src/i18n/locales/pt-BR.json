@@ -238,7 +238,9 @@
       "positionXHint": "Posição horizontal: 0% (esquerda) a 100% (direita)",
       "positionY": "Posição Y (%)",
       "positionYHint": "Posição vertical: 0% (topo) a 100% (base)",
-      "resetPosition": "Restaurar posição padrão"
+      "resetPosition": "Restaurar posição padrão",
+      "backKey": "A tecla Voltar volta na página",
+      "backKeyHint": "A tecla Voltar (controle da TV, botão ou gesto) volta no histórico da página. Permite que uma página feche uma janela com Voltar. Desativado: Voltar não faz nada na tela do quiosque."
     },
     "backgroundApps": {
       "title": "Apps em segundo plano",

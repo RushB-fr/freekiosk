@@ -194,6 +194,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [webViewBackButtonEnabled, setWebViewBackButtonEnabled] = useState<boolean>(false);
   const [webViewBackButtonXPercent, setWebViewBackButtonXPercent] = useState<string>('2');
   const [webViewBackButtonYPercent, setWebViewBackButtonYPercent] = useState<string>('10');
+  const [webViewBackKeyEnabled, setWebViewBackKeyEnabled] = useState<boolean>(false);
   const [restartButtonEnabled, setRestartButtonEnabled] = useState<boolean>(false);
   const [restartButtonLongPressSeconds, setRestartButtonLongPressSeconds] = useState<number>(5);
 
@@ -672,6 +673,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedWebViewBackButtonEnabled = await StorageService.getWebViewBackButtonEnabled();
     const savedWebViewBackButtonXPercent = await StorageService.getWebViewBackButtonXPercent();
     const savedWebViewBackButtonYPercent = await StorageService.getWebViewBackButtonYPercent();
+    const savedWebViewBackKeyEnabled = await StorageService.getWebViewBackKeyEnabled();
 
     // Restart Button settings
     const savedRestartButtonEnabled = await StorageService.getRestartButtonEnabled();
@@ -751,6 +753,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setWebViewBackButtonEnabled(savedWebViewBackButtonEnabled);
     setWebViewBackButtonXPercent(String(savedWebViewBackButtonXPercent));
     setWebViewBackButtonYPercent(String(savedWebViewBackButtonYPercent));
+    setWebViewBackKeyEnabled(savedWebViewBackKeyEnabled);
     setRestartButtonEnabled(savedRestartButtonEnabled);
     setRestartButtonLongPressSeconds(savedRestartButtonLongPressSeconds);
     setAutoBrightnessEnabled(savedAutoBrightnessEnabled);
@@ -1795,6 +1798,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
       const yPercent = parseFloat(webViewBackButtonYPercent);
       await StorageService.saveWebViewBackButtonXPercent(isNaN(xPercent) ? 2 : Math.max(0, Math.min(100, xPercent)));
       await StorageService.saveWebViewBackButtonYPercent(isNaN(yPercent) ? 10 : Math.max(0, Math.min(100, yPercent)));
+      await StorageService.saveWebViewBackKeyEnabled(webViewBackKeyEnabled);
 
       // Save Restart Button settings
       await StorageService.saveRestartButtonEnabled(restartButtonEnabled);
@@ -2252,6 +2256,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               setWebViewBackButtonXPercent('2');
               setWebViewBackButtonYPercent('10');
             }}
+            webViewBackKeyEnabled={webViewBackKeyEnabled}
+            onWebViewBackKeyEnabledChange={setWebViewBackKeyEnabled}
             restartButtonEnabled={restartButtonEnabled}
             onRestartButtonEnabledChange={setRestartButtonEnabled}
             sessionResetButtonEnabled={sessionResetButtonEnabled}

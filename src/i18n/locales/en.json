@@ -238,7 +238,9 @@
       "positionXHint": "Horizontal position: 0% (left) to 100% (right)",
       "positionY": "Position Y (%)",
       "positionYHint": "Vertical position: 0% (top) to 100% (bottom)",
-      "resetPosition": "Reset to Default Position"
+      "resetPosition": "Reset to Default Position",
+      "backKey": "Back key goes back in the page",
+      "backKeyHint": "The Back key (TV remote, button or gesture) steps back in the page history. Lets a page close a dialog on Back. Off: Back does nothing on the kiosk screen."
     },
     "backgroundApps": {
       "title": "Background Apps",

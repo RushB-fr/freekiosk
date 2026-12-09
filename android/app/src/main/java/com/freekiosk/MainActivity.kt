@@ -150,6 +150,7 @@ class MainActivity : ReactActivity() {
       "volume_minimum_percent" to "@kiosk_volume_minimum_percent",
       "pause_page_screen_off" to "@kiosk_pause_page_screen_off",
       "webview_back_button_enabled" to "@kiosk_webview_back_button_enabled",
+      "webview_back_key_enabled" to "@kiosk_webview_back_key_enabled",
       "allow_power_button" to "@kiosk_allow_power_button",
       "allow_notifications" to "@kiosk_allow_notifications",
       "allow_system_info" to "@kiosk_allow_system_info",

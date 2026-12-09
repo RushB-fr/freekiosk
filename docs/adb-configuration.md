@@ -230,6 +230,7 @@ Every key below is a straight passthrough: the value you pass is stored as-is.
 | `--es volume_control_mode "normal"` | Media volume policy: `normal`, `locked` or `minimum`. In `locked`, the first four Volume Up presses are swallowed; the fifth still opens the PIN screen if the five-press shortcut is enabled. |
 | `--ei volume_minimum_percent 20` | Minimum media volume percentage when the policy is `minimum` (0–100; default 20) |
 | `--ez webview_back_button_enabled true` | Show an in-page back button in WebView mode |
+| `--ez webview_back_key_enabled true` | In WebView mode, the Back key (TV remote, button or gesture) goes back in the page history. Off by default: Back does nothing on the kiosk screen. Back ×5 still opens the PIN screen on a TV |
 | `--es back_button_timer_delay "10"` | Countdown in seconds when `back_button_mode` is `timer` |
 | `--ez overlay_button_visible true` | Show the floating return button in External App mode |
 | `--es overlay_button_position "bottom-right"` | Corner for that button |

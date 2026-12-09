@@ -238,7 +238,9 @@
       "positionXHint": "Horizontale Position: 0 % (links) bis 100 % (rechts)",
       "positionY": "Position Y (%)",
       "positionYHint": "Vertikale Position: 0 % (oben) bis 100 % (unten)",
-      "resetPosition": "Auf Standardposition zurücksetzen"
+      "resetPosition": "Auf Standardposition zurücksetzen",
+      "backKey": "Zurück-Taste geht auf der Seite zurück",
+      "backKeyHint": "Die Zurück-Taste (TV-Fernbedienung, Taste oder Geste) geht im Seitenverlauf zurück. So kann eine Seite einen Dialog mit Zurück schließen. Aus: Zurück bewirkt auf dem Kiosk-Bildschirm nichts."
     },
     "backgroundApps": {
       "title": "Hintergrund-Apps",

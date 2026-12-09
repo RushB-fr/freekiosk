@@ -271,6 +271,9 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [webViewBackButtonXPercent, setWebViewBackButtonXPercent] = useState<number>(2);
   const [webViewBackButtonYPercent, setWebViewBackButtonYPercent] = useState<number>(10);
   const [canGoBack, setCanGoBack] = useState<boolean>(false);
+  // Back key goes back in the page (#471). A ref, not state: the Back handler below is
+  // registered once and must read the current value.
+  const webViewBackKeyEnabledRef = useRef<boolean>(false);
 
   // Restart Button (top-right overlay, long-press reloads the WebView)
   const [restartButtonEnabled, setRestartButtonEnabled] = useState<boolean>(false);
@@ -461,7 +464,14 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   useEffect(() => {
     revokeSettingsAccess();
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-      // Consume the back gesture — do nothing in kiosk mode
+      // Opt-in (#471): in WebView mode, Back steps back in the page history, so a page can
+      // close a dialog on Back (history.pushState + popstate). Android's WebView never hands
+      // Back to the page as a key event, so this is the only way it can see it. With no
+      // history, goBack() does nothing, which is the default behaviour below.
+      if (webViewBackKeyEnabledRef.current && displayModeRef.current === 'webview') {
+        webViewRef.current?.goBack();
+      }
+      // Consume the back gesture: it never leaves the kiosk screen
       return true;
     });
     return () => backHandler.remove();
@@ -2214,6 +2224,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       setWebViewBackButtonEnabled(savedWebViewBackButtonEnabled);
       setWebViewBackButtonXPercent(savedWebViewBackButtonXPercent);
       setWebViewBackButtonYPercent(savedWebViewBackButtonYPercent);
+      webViewBackKeyEnabledRef.current = bool(K.WEBVIEW_BACK_KEY_ENABLED, false);
 
       const savedRestartButtonEnabled = bool(K.RESTART_BUTTON_ENABLED, false);
       const savedRestartButtonLongPressSeconds = num(K.RESTART_BUTTON_LONG_PRESS_SECONDS, 5);
