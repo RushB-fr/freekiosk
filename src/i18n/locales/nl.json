@@ -238,7 +238,9 @@
       "positionXHint": "Horizontale positie: 0% (links) tot 100% (rechts)",
       "positionY": "Positie Y (%)",
       "positionYHint": "Verticale positie: 0% (boven) tot 100% (onder)",
-      "resetPosition": "Standaardpositie herstellen"
+      "resetPosition": "Standaardpositie herstellen",
+      "backKey": "Terug-toets gaat terug in de pagina",
+      "backKeyHint": "De Terug-toets (tv-afstandsbediening, knop of gebaar) gaat terug in de paginageschiedenis. Zo kan een pagina een dialoog sluiten met Terug. Uit: Terug doet niets op het kioskscherm."
     },
     "backgroundApps": {
       "title": "Apps op de achtergrond",

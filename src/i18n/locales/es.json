@@ -238,7 +238,9 @@
       "positionXHint": "Posición horizontal: 0 % (izquierda) a 100 % (derecha)",
       "positionY": "Posición Y (%)",
       "positionYHint": "Posición vertical: 0 % (arriba) a 100 % (abajo)",
-      "resetPosition": "Restablecer la posición predeterminada"
+      "resetPosition": "Restablecer la posición predeterminada",
+      "backKey": "La tecla Atrás retrocede en la página",
+      "backKeyHint": "La tecla Atrás (mando de TV, botón o gesto) retrocede en el historial de la página. Permite que una página cierre un diálogo con Atrás. Desactivado: Atrás no hace nada en la pantalla del kiosco."
     },
     "backgroundApps": {
       "title": "Apps en segundo plano",

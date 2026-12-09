@@ -88,6 +88,7 @@ const BACKUP_KEYS = [
   '@kiosk_webview_back_button_enabled',
   '@kiosk_webview_back_button_x_percent',
   '@kiosk_webview_back_button_y_percent',
+  '@kiosk_webview_back_key_enabled',
   // Auto-Brightness
   '@kiosk_auto_brightness_enabled',
   '@kiosk_auto_brightness_min',

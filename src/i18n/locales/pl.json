@@ -238,7 +238,9 @@
       "positionXHint": "Pozycja w poziomie: od 0% (lewo) do 100% (prawo)",
       "positionY": "Pozycja Y (%)",
       "positionYHint": "Pozycja w pionie: od 0% (góra) do 100% (dół)",
-      "resetPosition": "Przywróć domyślną pozycję"
+      "resetPosition": "Przywróć domyślną pozycję",
+      "backKey": "Klawisz Wstecz cofa na stronie",
+      "backKeyHint": "Klawisz Wstecz (pilot TV, przycisk lub gest) cofa w historii strony. Pozwala stronie zamknąć okno klawiszem Wstecz. Wyłączone: Wstecz nic nie robi na ekranie kiosku."
     },
     "backgroundApps": {
       "title": "Aplikacje w tle",

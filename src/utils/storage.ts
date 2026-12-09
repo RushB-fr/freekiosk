@@ -119,6 +119,8 @@ export const KEYS = {
   WEBVIEW_BACK_BUTTON_ENABLED: '@kiosk_webview_back_button_enabled',
   WEBVIEW_BACK_BUTTON_X_PERCENT: '@kiosk_webview_back_button_x_percent',
   WEBVIEW_BACK_BUTTON_Y_PERCENT: '@kiosk_webview_back_button_y_percent',
+  // Back key (remote, button or gesture) steps back in the page history (#471)
+  WEBVIEW_BACK_KEY_ENABLED: '@kiosk_webview_back_key_enabled',
   // Restart Button (WebView reload via long-press, top-right)
   RESTART_BUTTON_ENABLED: '@kiosk_restart_button_enabled',
   RESTART_BUTTON_LONG_PRESS_SECONDS: '@kiosk_restart_button_long_press_seconds',
@@ -694,6 +696,7 @@ export const StorageService = {
         KEYS.WEBVIEW_BACK_BUTTON_ENABLED,
         KEYS.WEBVIEW_BACK_BUTTON_X_PERCENT,
         KEYS.WEBVIEW_BACK_BUTTON_Y_PERCENT,
+        KEYS.WEBVIEW_BACK_KEY_ENABLED,
         // Restart Button
         KEYS.RESTART_BUTTON_ENABLED,
         KEYS.RESTART_BUTTON_LONG_PRESS_SECONDS,
@@ -2322,6 +2325,25 @@ export const StorageService = {
     } catch (error) {
       console.error('Error getting webview back button Y percent:', error);
       return 10;
+    }
+  },
+
+  // Back key goes back in the page (#471)
+  saveWebViewBackKeyEnabled: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.WEBVIEW_BACK_KEY_ENABLED, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving webview back key enabled:', error);
+    }
+  },
+
+  getWebViewBackKeyEnabled: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.WEBVIEW_BACK_KEY_ENABLED);
+      return value ? JSON.parse(value) === true : false;
+    } catch (error) {
+      console.error('Error getting webview back key enabled:', error);
+      return false;
     }
   },
 
@@ -4068,6 +4090,9 @@ export const StorageService = {
           xPercent: num(KEYS.WEBVIEW_BACK_BUTTON_X_PERCENT, 2),
           yPercent: num(KEYS.WEBVIEW_BACK_BUTTON_Y_PERCENT, 10),
         },
+        webviewBackKey: {
+          enabled: bool(KEYS.WEBVIEW_BACK_KEY_ENABLED),
+        },
         inactivityReturn: {
           enabled: bool(KEYS.INACTIVITY_RETURN_ENABLED),
           delay: num(KEYS.INACTIVITY_RETURN_DELAY, 60),
@@ -4332,6 +4357,10 @@ export const StorageService = {
         set(KEYS.WEBVIEW_BACK_BUTTON_ENABLED, wbb.enabled);
         set(KEYS.WEBVIEW_BACK_BUTTON_X_PERCENT, wbb.xPercent);
         set(KEYS.WEBVIEW_BACK_BUTTON_Y_PERCENT, wbb.yPercent);
+      }
+      const wbk = g.webviewBackKey as Record<string, unknown> | undefined;
+      if (wbk && typeof wbk.enabled === 'boolean') {
+        set(KEYS.WEBVIEW_BACK_KEY_ENABLED, wbk.enabled);
       }
       const ir = g.inactivityReturn as Record<string, unknown> | undefined;
       if (ir) {

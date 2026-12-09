@@ -146,6 +146,8 @@ interface GeneralTabProps {
   webViewBackButtonYPercent: string;
   onWebViewBackButtonYPercentChange: (value: string) => void;
   onResetWebViewBackButtonPosition: () => void;
+  webViewBackKeyEnabled: boolean;
+  onWebViewBackKeyEnabledChange: (value: boolean) => void;
 
   // Restart Button (webview only): long-press reloads the WebView
   restartButtonEnabled: boolean;
@@ -288,6 +290,8 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   webViewBackButtonYPercent,
   onWebViewBackButtonYPercentChange,
   onResetWebViewBackButtonPosition,
+  webViewBackKeyEnabled,
+  onWebViewBackKeyEnabledChange,
   restartButtonEnabled,
   onRestartButtonEnabledChange,
   sessionResetButtonEnabled,
@@ -1255,6 +1259,15 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
               />
             </>
           )}
+
+          {/* #471: on a TV the remote's Back is the natural way to close a dialog of the page */}
+          <View style={styles.rotationSpacer} />
+          <SettingsSwitch
+            label={t('general.webNav.backKey')}
+            hint={t('general.webNav.backKeyHint')}
+            value={webViewBackKeyEnabled}
+            onValueChange={onWebViewBackKeyEnabledChange}
+          />
         </SettingsSection>
       )}
 

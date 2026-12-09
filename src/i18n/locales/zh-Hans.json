@@ -238,7 +238,9 @@
       "positionXHint": "水平位置：0%（左）到 100%（右）",
       "positionY": "Y 位置（%）",
       "positionYHint": "垂直位置：0%（顶部）到 100%（底部）",
-      "resetPosition": "恢复默认位置"
+      "resetPosition": "恢复默认位置",
+      "backKey": "返回键在页面中后退",
+      "backKeyHint": "返回键（电视遥控器、按键或手势）在页面历史中后退，页面可以用返回键关闭对话框。关闭时：返回键在信息亭界面上不起作用。"
     },
     "backgroundApps": {
       "title": "后台应用",

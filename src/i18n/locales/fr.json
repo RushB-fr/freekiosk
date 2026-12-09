@@ -238,7 +238,9 @@
       "positionXHint": "Position horizontale : 0 % (gauche) à 100 % (droite)",
       "positionY": "Position Y (%)",
       "positionYHint": "Position verticale : 0 % (haut) à 100 % (bas)",
-      "resetPosition": "Réinitialiser à la position par défaut"
+      "resetPosition": "Réinitialiser à la position par défaut",
+      "backKey": "La touche Retour revient en arrière dans la page",
+      "backKeyHint": "La touche Retour (télécommande TV, bouton ou geste) revient en arrière dans l'historique de la page. Permet à une page de fermer une fenêtre avec Retour. Désactivé : Retour ne fait rien sur l'écran kiosque."
     },
     "backgroundApps": {
       "title": "Applications en arrière-plan",
