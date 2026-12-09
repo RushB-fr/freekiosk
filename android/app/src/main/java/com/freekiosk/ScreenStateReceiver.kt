@@ -120,14 +120,9 @@ class ScreenStateReceiver : BroadcastReceiver() {
 
     private fun dismissKeyboard(context: Context) {
         try {
-            val reactApp = context.applicationContext
-            if (reactApp is com.facebook.react.ReactApplication) {
-                val reactContext = reactApp.reactNativeHost.reactInstanceManager?.currentReactContext
-                val activity = reactContext?.currentActivity
-                if (activity != null) {
-                    KeyboardUtils.dismiss(activity)
-                }
-            }
+            // Not via ReactApplication.reactNativeHost: that getter throws on the new
+            // architecture, which made this a silent no-op.
+            KioskModule.currentActivityOrNull()?.let { KeyboardUtils.dismiss(it) }
         } catch (e: Exception) {
             Log.w(TAG, "Could not dismiss keyboard on screen off: ${e.message}")
         }
@@ -150,11 +145,10 @@ class ScreenStateReceiver : BroadcastReceiver() {
 
             // Try to set activity flags (dismiss keyguard, keep screen on)
             try {
-                val reactApp = context.applicationContext
-                if (reactApp is com.facebook.react.ReactApplication) {
-                    val reactHost = reactApp.reactNativeHost
-                    val reactContext = reactHost.reactInstanceManager?.currentReactContext
-                    val activity = reactContext?.currentActivity
+                run {
+                    // reactNativeHost throws on the new architecture, so neither the flags
+                    // below nor the MainActivity fallback ever ran. Go through KioskModule.
+                    val activity = KioskModule.currentActivityOrNull()
                     if (activity != null) {
                         activity.runOnUiThread {
                             try {

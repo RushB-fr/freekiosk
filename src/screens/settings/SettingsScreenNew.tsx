@@ -197,7 +197,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [keepScreenOn, setKeepScreenOn] = useState<boolean>(true);
   const [autoWakeOnScreenOff, setAutoWakeOnScreenOff] = useState<boolean>(false);
   const [otgAlwaysOn, setOtgAlwaysOn] = useState<boolean>(false);
-  const [thermalProtectionEnabled, setThermalProtectionEnabled] = useState<boolean>(false);
+  const [thermalProtectionEnabled, setThermalProtectionEnabled] = useState<boolean>(true);
   const [showScheduleRuleEditor, setShowScheduleRuleEditor] = useState<boolean>(false);
   const [editingScheduleRule, setEditingScheduleRule] = useState<ScreenScheduleRule | null>(null);
   

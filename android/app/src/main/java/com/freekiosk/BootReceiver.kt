@@ -146,6 +146,11 @@ class BootReceiver : BroadcastReceiver() {
                 return
             }
 
+            // AlarmManager forgets everything on a reboot. Put the screen scheduler's wake
+            // and sleep alarms back now, natively, rather than whenever the JS bundle has
+            // finished loading. No-op when the scheduler is off.
+            ScreenScheduleAlarms.rescheduleFromStorage(context)
+
             // #199 — Persist the opt-in screen-lock compatibility setting to DE storage so the
             // next LOCKED_BOOT_COMPLETED can read it before CE unlocks. CE is available now.
             val compatSetting = isScreenLockCompatSetting(context)
@@ -225,6 +230,8 @@ class BootReceiver : BroadcastReceiver() {
      */
     private fun handlePackageReplaced(context: Context) {
         DebugLog.d("BootReceiver", "Package replaced - restoring kiosk services")
+        // An update cancels the app's alarms just like a reboot does.
+        ScreenScheduleAlarms.rescheduleFromStorage(context)
         startKioskWatchdogIfNeeded(context)
 
         if (!shouldRunUnattended(context)) {

@@ -95,6 +95,34 @@ const isTimeInWindow = (current: string, start: string, end: string): boolean =>
 };
 
 /**
+ * A day's on/off windows that are actually in force.
+ *
+ * - Active day: session 1, plus session 2 and 3 when enabled.
+ * - Day off (`enabled: false`): only the maintenance session (session 3), when enabled.
+ *
+ * The second case is what closes the weekend gap. Session 3 used to be ignored on a day
+ * off, so with Saturday and Sunday off nothing was scheduled between Friday's last
+ * switch-off and Monday 00:00, about 56 hours, however the days were configured.
+ *
+ * Keep in step with ScreenScheduleAlarms.readDays() on the native side.
+ */
+export const getDaySessions = (dayConfig?: DaySchedule): Array<{ on: string; off: string }> => {
+  if (!dayConfig) return [];
+  const sessions: Array<{ on: string; off: string }> = [];
+  const add = (on?: string, off?: string) => {
+    if (isValidTime(on) && isValidTime(off) && on !== off) {
+      sessions.push({ on: on as string, off: off as string });
+    }
+  };
+  if (dayConfig.enabled) {
+    add(dayConfig.onTime, dayConfig.offTime);
+    if (dayConfig.enableSession2) add(dayConfig.onTime2, dayConfig.offTime2);
+  }
+  if (dayConfig.enableSession3) add(dayConfig.onTime3, dayConfig.offTime3);
+  return sessions;
+};
+
+/**
  * Check if the tablet screen should be ON right now according to the daily schedule.
  * Returns true if the screen should be ON (active).
  * Returns false if the screen should be OFF (sleeping / outside active hours / holiday).
@@ -107,112 +135,52 @@ export const shouldScreenBeOnDailySchedule = (schedules: DaySchedule[], now?: Da
   const currentTime = getCurrentTimeString(d);
 
   const dayConfig = schedules.find(s => s.day === currentDay);
-  if (!dayConfig || !dayConfig.enabled) {
-    // Hari libur / tidak aktif -> layar MATI
-    return false;
-  }
+  // "5:30" and "05:30" are both valid input; compare on a normalised form.
+  const pad = (t: string) => (t.length === 4 ? `0${t}` : t);
+  return getDaySessions(dayConfig).some(session =>
+    isTimeInWindow(currentTime, pad(session.on), pad(session.off)),
+  );
+};
 
-  // Sesi 1
-  if (isTimeInWindow(currentTime, dayConfig.onTime, dayConfig.offTime)) {
-    return true;
-  }
+/** Earliest session boundary (start or end) strictly after `now`, up to a week ahead. */
+const getNextDailyBoundary = (
+  schedules: DaySchedule[],
+  pick: (session: { on: string; off: string }) => string,
+  now?: Date,
+): Date | null => {
+  if (!schedules || schedules.length === 0) return null;
 
-  // Sesi 2 (jika diaktifkan)
-  if (dayConfig.enableSession2 && dayConfig.onTime2 && dayConfig.offTime2) {
-    if (isTimeInWindow(currentTime, dayConfig.onTime2, dayConfig.offTime2)) {
-      return true;
+  const d = now || new Date();
+
+  for (let offset = 0; offset <= 7; offset++) {
+    const candidateDay = (d.getDay() + offset) % 7;
+    const dayConfig = schedules.find(s => s.day === candidateDay);
+
+    let best: Date | null = null;
+    for (const session of getDaySessions(dayConfig)) {
+      const candidate = new Date(d);
+      candidate.setDate(candidate.getDate() + offset);
+      const { hours, minutes } = parseTime(pick(session));
+      candidate.setHours(hours, minutes, 0, 0);
+      if (candidate > d && (!best || candidate < best)) best = candidate;
     }
+    if (best) return best;
   }
 
-  // Sesi 3 (refresh tengah malam, jika diaktifkan)
-  if (dayConfig.enableSession3 && dayConfig.onTime3 && dayConfig.offTime3) {
-    if (isTimeInWindow(currentTime, dayConfig.onTime3, dayConfig.offTime3)) {
-      return true;
-    }
-  }
-
-  return false;
+  return null;
 };
 
 /**
  * Compute the next time the screen should turn ON (Wake) based on daily schedule.
  */
-export const getNextDailyWakeTime = (schedules: DaySchedule[], now?: Date): Date | null => {
-  if (!schedules || schedules.length === 0) return null;
-
-  const d = now || new Date();
-
-  for (let offset = 0; offset <= 7; offset++) {
-    const candidateDay = (d.getDay() + offset) % 7;
-    const dayConfig = schedules.find(s => s.day === candidateDay);
-
-    if (dayConfig && dayConfig.enabled) {
-      const timesToCheck: string[] = [];
-      if (isValidTime(dayConfig.onTime)) timesToCheck.push(dayConfig.onTime);
-      if (dayConfig.enableSession2 && isValidTime(dayConfig.onTime2)) {
-        timesToCheck.push(dayConfig.onTime2!);
-      }
-      if (dayConfig.enableSession3 && isValidTime(dayConfig.onTime3)) {
-        timesToCheck.push(dayConfig.onTime3!);
-      }
-      // Sort chronologically so 00:00 comes before 05:30
-      timesToCheck.sort();
-
-      for (const timeStr of timesToCheck) {
-        const candidate = new Date(d);
-        candidate.setDate(candidate.getDate() + offset);
-        const { hours, minutes } = parseTime(timeStr);
-        candidate.setHours(hours, minutes, 0, 0);
-
-        if (candidate > d) {
-          return candidate;
-        }
-      }
-    }
-  }
-
-  return null;
-};
+export const getNextDailyWakeTime = (schedules: DaySchedule[], now?: Date): Date | null =>
+  getNextDailyBoundary(schedules, session => session.on, now);
 
 /**
  * Compute the next time the screen should turn OFF (Sleep) based on daily schedule.
  */
-export const getNextDailySleepTime = (schedules: DaySchedule[], now?: Date): Date | null => {
-  if (!schedules || schedules.length === 0) return null;
-
-  const d = now || new Date();
-
-  for (let offset = 0; offset <= 7; offset++) {
-    const candidateDay = (d.getDay() + offset) % 7;
-    const dayConfig = schedules.find(s => s.day === candidateDay);
-
-    if (dayConfig && dayConfig.enabled) {
-      const timesToCheck: string[] = [];
-      if (isValidTime(dayConfig.offTime)) timesToCheck.push(dayConfig.offTime);
-      if (dayConfig.enableSession2 && isValidTime(dayConfig.offTime2)) {
-        timesToCheck.push(dayConfig.offTime2!);
-      }
-      if (dayConfig.enableSession3 && isValidTime(dayConfig.offTime3)) {
-        timesToCheck.push(dayConfig.offTime3!);
-      }
-      // Sort chronologically so 00:05 comes before 08:30
-      timesToCheck.sort();
-
-      for (const timeStr of timesToCheck) {
-        const candidate = new Date(d);
-        candidate.setDate(candidate.getDate() + offset);
-        const { hours, minutes } = parseTime(timeStr);
-        candidate.setHours(hours, minutes, 0, 0);
-
-        if (candidate > d) {
-          return candidate;
-        }
-      }
-    }
-  }
-
-  return null;
-};
+export const getNextDailySleepTime = (schedules: DaySchedule[], now?: Date): Date | null =>
+  getNextDailyBoundary(schedules, session => session.off, now);
 
 /**
  * Check if the current time falls within a sleep window for a given rule.

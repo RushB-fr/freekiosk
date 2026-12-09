@@ -99,6 +99,10 @@ class KioskWatchdogService : Service() {
                 readFlag(context, "@kiosk_otg_always_on") ||
                 prefs.getBoolean("otg_always_on", false) ||
                 readFlag(context, "@kiosk_thermal_protection_enabled") ||
+                // Default false here on purpose, although thermal protection itself is on
+                // by default: an unset preference must not be a reason to run a permanent
+                // foreground service on a device that uses nothing else. The thermal check
+                // rides on this service whenever another feature already keeps it up.
                 prefs.getBoolean("thermal_protection_enabled", false)
         }
 

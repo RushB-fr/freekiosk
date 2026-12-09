@@ -713,7 +713,7 @@ class FreeKioskAccessibilityService : AccessibilityService() {
         if (pkg != packageName) {
             try {
                 val prefs = getSharedPreferences("FreeKioskSettings", android.content.Context.MODE_PRIVATE)
-                if (prefs.getBoolean("thermal_protection_enabled", false)) {
+                if (prefs.getBoolean("thermal_protection_enabled", true)) {
                     tryDismissOverheatDialog()
                 }
             } catch (e: Exception) {

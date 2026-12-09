@@ -140,6 +140,18 @@ class CloudSyncServiceClass {
 
   // ─── Lifecycle ───────────────────────────────────────────────────────────────
 
+  /**
+   * Put the battery-optimisation dialog in front of the user at most once per device.
+   * Nothing to do when the exemption is already held. The flag is set before the dialog
+   * opens: it records that the offer was made, whatever the answer.
+   */
+  private async offerBatteryExemptionOnce(): Promise<void> {
+    if (await KioskModule.isIgnoringBatteryOptimizations().catch(() => false)) return;
+    if (await StorageService.isBatteryExemptionOffered()) return;
+    await StorageService.markBatteryExemptionOffered();
+    await KioskModule.requestIgnoreBatteryOptimizations();
+  }
+
   async start(): Promise<void> {
     if (this.isRunning) return;
     const creds = await getCloudCredentials();
@@ -161,7 +173,10 @@ class CloudSyncServiceClass {
     // system dialog (there is no silent path, even as Device Owner) which the system
     // suppresses in lock task, and is a no-op once granted or in Play builds. Best-effort:
     // the wake lock is the primary mechanism.
-    KioskModule.requestIgnoreBatteryOptimizations().catch(() => {/* best-effort */});
+    // Offered once per device. This used to run on every start(), so a device where the
+    // exemption had been declined got the system dialog again at each launch. After the
+    // first offer it is granted from the settings UI instead.
+    this.offerBatteryExemptionOnce().catch(() => {/* best-effort */});
     // Close out whatever the previous process left open (a reboot we executed, a
     // result the network refused) before the first heartbeat. Fire-and-forget: it
     // must never delay the device coming back online.

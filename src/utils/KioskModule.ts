@@ -38,7 +38,16 @@ interface KioskModuleInterface {
     areNotificationsEnabled: boolean;
     isIgnoringBatteryOptimizations: boolean;
     isDeviceOwner: boolean;
+    // USE_FULL_SCREEN_INTENT special access (Android 14+); always true below that
+    canUseFullScreenIntent: boolean;
+    // Device Owner, an active device admin, or the accessibility service can switch the screen off
+    canTurnScreenOff: boolean;
   }>;
+  // Opens the "full-screen notifications" special-access screen (Android 14+)
+  requestFullScreenIntentPermission(): Promise<boolean>;
+  // Optional hardware runtime permissions, asked only from the settings UI
+  checkHardwarePermissions(): Promise<Record<HardwarePermissionKind, boolean>>;
+  requestHardwarePermission(kind: HardwarePermissionKind): Promise<boolean>;
   canScheduleExactAlarms(): Promise<boolean>;
   requestScheduleExactAlarms(): Promise<boolean>;
   canDrawOverlays(): Promise<boolean>;
@@ -50,6 +59,9 @@ interface KioskModuleInterface {
   scheduleScreenWake(wakeTimeMs: number): Promise<boolean>;
   scheduleScreenSleep(sleepTimeMs: number): Promise<boolean>;
   cancelScheduledScreenAlarms(): Promise<boolean>;
+  // Mirror the schedule (DaySchedule[] as JSON, "[]" for legacy rules) so the native side
+  // can chain the next alarm and restore both after a reboot without JS
+  syncScreenSchedule(enabled: boolean, dailyJson: string): Promise<boolean>;
   // ADB Config PIN sync
   saveAdbPinHash(pin: string): Promise<boolean>;
   clearAdbPinHash(): Promise<boolean>;
@@ -98,10 +110,15 @@ interface KioskModuleInterface {
     isOverheating: boolean;
     isCharging: boolean;
     isCoolingDown: boolean;
+    // 0 normal, 1 warm (>= 42°C, backlight capped at 35%), 2 hot (>= 45°C, capped at 15%)
+    level: number;
+    brightnessCap: number;
     isAccessibilityEnabled: boolean;
   }>;
   openAccessibilitySettings(): Promise<boolean>;
 }
+
+export type HardwarePermissionKind = 'camera' | 'microphone' | 'location' | 'bluetooth' | 'nearbyWifi';
 
 const { KioskModule } = NativeModules;
 

@@ -31,7 +31,7 @@ import android.view.WindowInsetsController
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.Manifest
-import androidx.core.app.ActivityCompat
+
 import androidx.core.content.ContextCompat
 
 class MainActivity : ReactActivity() {
@@ -294,20 +294,13 @@ class MainActivity : ReactActivity() {
       return  // Exit - app restarting with new config
     }
 
-    // Request location permission for WiFi SSID access (Android 8+ requires it)
-    requestLocationPermission()
-
-    // Request Bluetooth runtime permissions (Android 12+ / API 31+)
-    requestBluetoothPermissions()
-
-    // Request Android 13+ WiFi scan permission for visible SSID results
-    requestWifiPermissions()
-
-    // Request camera permission for motion detection
-    requestCameraPermission()
-
-    // Request notification permission for Android 13+ (needed for fullScreenIntent wake)
-    requestNotificationPermission()
+    // Runtime permissions: granted silently as Device Owner, and NOT requested otherwise.
+    // This used to fire five requestPermissions() calls back to back on every onCreate.
+    // Android serves one request at a time, so they surfaced one per app start, at
+    // moments nobody had asked for anything (a watchdog relaunch, a scheduled wake).
+    // Without Device Owner they are now asked only on a tap in the settings UI
+    // (Display tab / permission wizard, KioskModule.requestHardwarePermission).
+    grantRuntimePermissionsIfDeviceOwner()
 
     // Adjust content padding when the soft keyboard appears.
     // In immersive/kiosk mode adjustResize is ignored, so we listen for IME insets
@@ -401,20 +394,32 @@ class MainActivity : ReactActivity() {
     }
   }
 
-  private fun requestLocationPermission() {
-    val needed = mutableListOf<String>()
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-        != PackageManager.PERMISSION_GRANTED) {
-      needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
-    }
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
-        != PackageManager.PERMISSION_GRANTED) {
-      needed.add(Manifest.permission.ACCESS_COARSE_LOCATION)
-    }
-    if (needed.isEmpty()) return
+  /**
+   * Device Owner only: grant every runtime permission FreeKiosk declares a use for,
+   * with no dialog. A no-op on any other device, where the user grants them from the
+   * settings UI instead.
+   */
+  private fun grantRuntimePermissionsIfDeviceOwner() {
+    if (!devicePolicyManager.isDeviceOwnerApp(packageName)) return
 
-    if (devicePolicyManager.isDeviceOwnerApp(packageName)) {
-      needed.forEach { perm ->
+    val wanted = mutableListOf(
+      Manifest.permission.ACCESS_FINE_LOCATION,   // Wi-Fi SSID (Android 8+)
+      Manifest.permission.ACCESS_COARSE_LOCATION,
+      Manifest.permission.CAMERA,                 // motion detection, WebRTC
+      Manifest.permission.RECORD_AUDIO
+    )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      wanted.add(Manifest.permission.BLUETOOTH_CONNECT)
+      wanted.add(Manifest.permission.BLUETOOTH_SCAN)
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      wanted.add(Manifest.permission.NEARBY_WIFI_DEVICES)  // visible SSID scan results
+      wanted.add(Manifest.permission.POST_NOTIFICATIONS)   // full-screen-intent wake
+    }
+
+    wanted
+      .filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+      .forEach { perm ->
         try {
           devicePolicyManager.setPermissionGrantState(
             adminComponent,
@@ -424,104 +429,6 @@ class MainActivity : ReactActivity() {
           )
         } catch (_: Exception) {}
       }
-    } else {
-      ActivityCompat.requestPermissions(this, needed.toTypedArray(), 1001)
-    }
-  }
-
-  private fun requestCameraPermission() {
-    val needed = mutableListOf<String>()
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-        != PackageManager.PERMISSION_GRANTED) {
-      needed.add(Manifest.permission.CAMERA)
-    }
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-        != PackageManager.PERMISSION_GRANTED) {
-      needed.add(Manifest.permission.RECORD_AUDIO)
-    }
-
-    if (needed.isEmpty()) return
-
-    // Device Owner can grant silently (consistent with location/bluetooth/wifi
-    // above); otherwise fall back to the runtime prompt.
-    if (devicePolicyManager.isDeviceOwnerApp(packageName)) {
-      needed.forEach { perm ->
-        try {
-          devicePolicyManager.setPermissionGrantState(
-            adminComponent,
-            packageName,
-            perm,
-            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
-          )
-        } catch (_: Exception) {}
-      }
-    } else {
-      ActivityCompat.requestPermissions(this, needed.toTypedArray(), 1002)
-    }
-  }
-
-  private fun requestBluetoothPermissions() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-
-    val needed = mutableListOf<String>()
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
-        != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.BLUETOOTH_CONNECT)
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN)
-        != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.BLUETOOTH_SCAN)
-    if (needed.isEmpty()) return
-
-    if (devicePolicyManager.isDeviceOwnerApp(packageName)) {
-      needed.forEach { perm ->
-        try {
-          devicePolicyManager.setPermissionGrantState(
-            adminComponent,
-            packageName,
-            perm,
-            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
-          )
-        } catch (_: Exception) {}
-      }
-    } else {
-      ActivityCompat.requestPermissions(this, needed.toTypedArray(), 1003)
-    }
-  }
-
-  private fun requestWifiPermissions() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.NEARBY_WIFI_DEVICES)
-        == PackageManager.PERMISSION_GRANTED) return
-
-    if (devicePolicyManager.isDeviceOwnerApp(packageName)) {
-      try {
-        devicePolicyManager.setPermissionGrantState(
-          adminComponent,
-          packageName,
-          Manifest.permission.NEARBY_WIFI_DEVICES,
-          DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
-        )
-      } catch (_: Exception) {}
-    } else {
-      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES), 1004)
-    }
-  }
-
-  private fun requestNotificationPermission() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-        == PackageManager.PERMISSION_GRANTED) return
-
-    if (devicePolicyManager.isDeviceOwnerApp(packageName)) {
-      try {
-        devicePolicyManager.setPermissionGrantState(
-          adminComponent,
-          packageName,
-          Manifest.permission.POST_NOTIFICATIONS,
-          DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
-        )
-      } catch (_: Exception) {}
-    } else {
-      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1005)
-    }
   }
 
   /**

@@ -49,6 +49,8 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    // Before anything else, so a crash during React Native start-up is covered too.
+    CrashGuard.install(this)
     loadReactNative(this)
   }
 }

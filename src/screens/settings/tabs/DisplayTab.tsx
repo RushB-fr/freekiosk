@@ -14,6 +14,7 @@ import {
   SettingsInfoBox,
 } from '../../../components/settings';
 import DailyScheduleEditor from '../../../components/settings/DailyScheduleEditor';
+import OptionalHardwarePermissions from '../../../components/settings/OptionalHardwarePermissions';
 import { ScreenScheduleRule, DaySchedule } from '../../../types/screenScheduler';
 import { Colors, Spacing, Typography } from '../../../theme';
 import type { MediaItem } from '../../../types/mediaPlayer';
@@ -148,7 +149,7 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   onAutoWakeOnScreenOffChange = () => {},
   otgAlwaysOn = false,
   onOtgAlwaysOnChange = () => {},
-  thermalProtectionEnabled = false,
+  thermalProtectionEnabled = true,
   onThermalProtectionEnabledChange = () => {},
 }) => {
   const [canWriteSysBrightness, setCanWriteSysBrightness] = useState<boolean>(true);
@@ -158,6 +159,8 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
     isOverheating: boolean;
     isCharging: boolean;
     isCoolingDown: boolean;
+    level?: number;
+    brightnessCap?: number;
     isAccessibilityEnabled: boolean;
   } | null>(null);
   const [wakePerms, setWakePerms] = useState({
@@ -166,6 +169,8 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
     areNotificationsEnabled: true,
     isIgnoringBatteryOptimizations: true,
     isDeviceOwner: false,
+    canUseFullScreenIntent: true,
+    canTurnScreenOff: true,
   });
 
   const refreshWakePerms = useCallback(async () => {
@@ -179,6 +184,9 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
             areNotificationsEnabled: Boolean(perms.areNotificationsEnabled),
             isIgnoringBatteryOptimizations: Boolean(perms.isIgnoringBatteryOptimizations),
             isDeviceOwner: Boolean(perms.isDeviceOwner),
+            // Absent on an older native build: treat as granted rather than nag.
+            canUseFullScreenIntent: perms.canUseFullScreenIntent !== false,
+            canTurnScreenOff: perms.canTurnScreenOff !== false,
           });
         }
       }
@@ -204,6 +212,7 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
     !(wakePerms?.canDrawOverlays ?? true) ||
     !(wakePerms?.canScheduleExactAlarms ?? true) ||
     !(wakePerms?.areNotificationsEnabled ?? true) ||
+    !(wakePerms?.canUseFullScreenIntent ?? true) ||
     !(wakePerms?.isIgnoringBatteryOptimizations ?? true);
 
   return (
@@ -279,6 +288,9 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                 <View style={styles.infoBoxDim}>
                   <Text style={styles.infoTextDim}>
                     💡 Mode Dim aktif: Tablet tidak memerlukan izin bangun khusus karena aplikasi tetap berjalan di latar depan (foreground) dan layar diredupkan ke 0%. Bebas dari risiko lockscreen dan batasan baterai Android.
+                  </Text>
+                  <Text style={[styles.infoTextDim, { marginTop: Spacing.xs }]}>
+                    Catatan: lampu latar layar IPS tetap menyala saat diredupkan. Untuk jeda mati lebih dari 12 jam (hari libur / akhir pekan), layar akan dimatikan total secara otomatis HANYA jika tablet ini bisa mematikan dan membangunkan layarnya sendiri (Device Owner, atau semua izin Mode Hybrid aktif). Jika tidak, layar tetap diredupkan.
                   </Text>
                 </View>
               ) : (
@@ -366,6 +378,39 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                       </TouchableOpacity>
                     )}
                   </View>
+
+                  {/* Item 3b: Full-screen intent (Android 14+) */}
+                  <View style={styles.permRow}>
+                    <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                      <Text style={styles.permName}>
+                        {wakePerms?.canUseFullScreenIntent ? '✅' : '❌'} Notifikasi Layar Penuh (Full-Screen Intent)
+                      </Text>
+                      <Text style={styles.permDesc}>
+                        Wajib di Android 14+: tanpa akses ini alarm bangun hanya muncul sebagai banner dan layar bisa tetap mati.
+                      </Text>
+                    </View>
+                    {!wakePerms?.canUseFullScreenIntent && (
+                      <TouchableOpacity
+                        style={styles.grantBtn}
+                        onPress={async () => {
+                          await KioskModule?.requestFullScreenIntentPermission?.();
+                          setTimeout(refreshWakePerms, 1000);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={styles.grantBtnText}>Aktifkan</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+
+                  {/* Item 3c: something must be able to switch the screen off */}
+                  {!wakePerms?.canTurnScreenOff && (
+                    <View style={styles.warningBox}>
+                      <Text style={styles.warningText}>
+                        ⚠️ Tablet ini belum bisa mematikan layar secara fisik (bukan Device Owner, admin perangkat belum aktif, dan layanan aksesibilitas mati). Mode Hybrid hanya akan meredupkan layar.
+                      </Text>
+                    </View>
+                  )}
 
                   {/* Item 4: Battery Optimization */}
                   <View style={styles.permRow}>
@@ -545,7 +590,7 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
       <SettingsSection title="Proteksi Panas & Overheat" icon="shield-alert">
         <SettingsSwitch
           label="Tutup Pop-up Panas & Mode Pendinginan"
-          hint="Otomatis menutup pop-up sistem saat tablet kepanasan dan menurunkan kecerahan sementara ke 30% agar suhu cepat turun dan pengisian daya kembali normal."
+          hint="Otomatis menutup pop-up sistem saat tablet kepanasan dan menurunkan kecerahan bertahap: maksimal 35% mulai 42°C, maksimal 15% mulai 45°C, kembali normal di 40°C."
           value={thermalProtectionEnabled}
           onValueChange={(val) => {
             onThermalProtectionEnabledChange(val);
@@ -560,7 +605,9 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs }}>
               <Text style={styles.permName}>
                 Suhu Baterai: {thermalStatus ? `${thermalStatus.temperatureC.toFixed(1)}°C` : '—'}
-                {thermalStatus?.isCoolingDown ? ' (Mode Pendinginan Aktif)' : ''}
+                {thermalStatus?.isCoolingDown
+                  ? ` (Mode Pendinginan Aktif — maks ${Math.round((thermalStatus.brightnessCap ?? 1) * 100)}%)`
+                  : ''}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -606,6 +653,9 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
           </View>
         )}
       </SettingsSection>
+
+      {/* 6. Izin perangkat keras opsional (hanya untuk fitur yang diaktifkan) */}
+      <OptionalHardwarePermissions />
     </View>
   );
 };

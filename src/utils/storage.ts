@@ -250,6 +250,8 @@ export const KEYS = {
   // themselves live encrypted in the Keychain and KioskWatchdogService reads its flags
   // straight out of the AsyncStorage SQLite file, with no JS bridge available.
   CLOUD_ENROLLED: '@cloud_enrolled',
+  // Device-local: the battery-optimisation dialog was already offered once on this device
+  BATTERY_EXEMPTION_OFFERED: '@battery_exemption_offered',
   // Set once the user closes the "manage your tablets from the cloud" banner in Settings.
   CLOUD_PROMO_DISMISSED: '@cloud_promo_dismissed',
 };
@@ -2450,10 +2452,11 @@ export const StorageService = {
   getThermalProtectionEnabled: async (): Promise<boolean> => {
     try {
       const value = await AsyncStorage.getItem(KEYS.THERMAL_PROTECTION_ENABLED);
-      return value !== null ? JSON.parse(value) : false;
+      // On by default, like the native side (KioskModule.checkAndHandleThermalState).
+      return value !== null ? JSON.parse(value) : true;
     } catch (error) {
       console.error('Error getting thermal protection:', error);
-      return false;
+      return true;
     }
   },
 
@@ -3724,6 +3727,21 @@ export const StorageService = {
   saveCloudEnrolled: async (value: boolean): Promise<void> => {
     try { await AsyncStorage.setItem(KEYS.CLOUD_ENROLLED, JSON.stringify(value)); }
     catch (error) { console.error('Error saving cloud enrolled flag:', error); }
+  },
+
+  /**
+   * Whether the battery-optimisation dialog has already been put in front of the user by
+   * the cloud sync start-up. It is offered once; after that the exemption is granted from
+   * the settings UI (Display tab / permission wizard), not by a dialog at every start.
+   */
+  isBatteryExemptionOffered: async (): Promise<boolean> => {
+    try { return (await AsyncStorage.getItem(KEYS.BATTERY_EXEMPTION_OFFERED)) === 'true'; }
+    catch (error) { console.error('Error reading battery exemption flag:', error); return false; }
+  },
+
+  markBatteryExemptionOffered: async (): Promise<void> => {
+    try { await AsyncStorage.setItem(KEYS.BATTERY_EXEMPTION_OFFERED, 'true'); }
+    catch (error) { console.error('Error saving battery exemption flag:', error); }
   },
 
   isCloudPromoDismissed: async (): Promise<boolean> => {

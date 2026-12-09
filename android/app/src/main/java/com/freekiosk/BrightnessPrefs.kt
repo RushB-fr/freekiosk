@@ -38,6 +38,17 @@ object BrightnessPrefs {
     /** Unset marker. Float, because the window attribute scale is 0f..1f. */
     const val UNSET = -1f
 
+    /** Scheduled-wake level when the user never chose one. Deliberately not 100%. */
+    const val DEFAULT_WAKE_LEVEL = 0.65f
+
+    /**
+     * Upper bound imposed by thermal protection (KioskModule.checkAndHandleThermalState),
+     * 1f when the device is cool. Every path that writes a window brightness through this
+     * object honours it, so a wake during a cool-down does not undo the cool-down.
+     */
+    @Volatile
+    var thermalCap: Float = 1f
+
     /**
      * Floor for a *persisted* level. 0f is a legitimate transient value (it is how the
      * screensaver makes the screen look off) but a terrible thing to store: the wake
@@ -176,15 +187,45 @@ object BrightnessPrefs {
      * runOnUiThread.
      */
     fun applyToWindow(context: Context, window: Window) {
+        applyLevel(context, window, stored(context))
+    }
+
+    /**
+     * Level for a *scheduled* wake. The scheduler used to force 1.0 here, which on an IPS
+     * panel means the backlight at full power every morning whatever the user had chosen.
+     * Now: the stored level, or [DEFAULT_WAKE_LEVEL] when none was ever set. Unlike
+     * [applyToWindow] this never hands the panel back to the system, because the window
+     * was dimmed to near zero for the sleep and the system value may well be 100%.
+     */
+    fun applyWakeLevel(context: Context, window: Window) {
         val level = stored(context)
+        applyLevel(context, window, if (level == UNSET) DEFAULT_WAKE_LEVEL else level)
+    }
+
+    private fun applyLevel(context: Context, window: Window, requested: Float) {
         try {
             val layoutParams = window.attributes
-            layoutParams.screenBrightness =
-                if (level == UNSET) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else level
+            layoutParams.screenBrightness = capped(context, requested)
             window.attributes = layoutParams
         } catch (e: Exception) {
             Log.e(TAG, "Could not apply brightness to window: ${e.message}")
         }
+    }
+
+    /**
+     * [requested] limited by the thermal cap. With no override requested the panel follows
+     * the system value, so the cap is only imposed when that value is above it (or cannot
+     * be read): a cap must never make the screen brighter.
+     */
+    private fun capped(context: Context, requested: Float): Float {
+        val cap = thermalCap
+        if (requested == UNSET) {
+            if (cap >= 1f) return WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            val system = systemLevel(context)
+            return if (system == UNSET || system > cap) cap
+            else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+        return requested.coerceAtMost(cap)
     }
 
     /**

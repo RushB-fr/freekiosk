@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, TouchableWithoutFeedback, NativeEventEmitter, NativeModules, AppState, DeviceEventEmitter, Dimensions, Pressable, BackHandler, Keyboard } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TouchableWithoutFeedback, NativeEventEmitter, NativeModules, AppState, DeviceEventEmitter, Dimensions, Pressable, BackHandler, Keyboard } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import RNBrightness from '../utils/BrightnessModule';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
@@ -51,6 +51,29 @@ interface KioskScreenProps {
 
 /** Duration (ms) the motion pre-check window runs before activating the screensaver. */
 const MOTION_PRE_CHECK_DELAY_MS = 10_000;
+
+// ---- Screen sleep scheduler tuning ----
+const SCHEDULE_CHECK_AWAKE_MS = 30000;
+const SCHEDULE_CHECK_ASLEEP_MS = 60000;
+// A dimmed IPS panel still has its backlight and the SoC powered. Past this, a sleep is
+// done with the screen physically off when the device can wake itself up again.
+const MAX_DIM_SLEEP_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * Whether a physical screen-off is safe here: the device can switch the screen off, and
+ * holds what the scheduled wake needs to switch it back on (Device Owner, or overlay +
+ * notifications + full-screen-intent access).
+ */
+const canWakeFromScreenOff = async (): Promise<boolean> => {
+  try {
+    const perms = await KioskModule.checkWakePermissions();
+    if (!perms?.canTurnScreenOff) return false;
+    if (perms.isDeviceOwner) return true;
+    return Boolean(perms.canDrawOverlays && perms.areNotificationsEnabled && perms.canUseFullScreenIntent);
+  } catch {
+    return false;
+  }
+};
 
 const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const isFocused = useIsFocused();
@@ -177,6 +200,15 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [isScheduledSleep, setIsScheduledSleep] = useState<boolean>(false); // true when screen is OFF due to scheduler
   const isScheduledSleepRef = useRef<boolean>(false);
   const screenSchedulerTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // How the current scheduled sleep was actually carried out. Differs from the setting
+  // when a long dim sleep was upgraded to a physical screen-off (see enterScheduledSleep).
+  const effectiveSleepModeRef = useRef<'dim' | 'turn_off'>('dim');
+  // Last sleep alarm handed to AlarmManager, so the 30s check does not set it again
+  // and again while nothing has changed.
+  const lastSleepAlarmMsRef = useRef<number | null>(null);
+  // Thermal protection (native): 0 normal, 1 warm (>= 42°C), 2 hot (>= 45°C).
+  const [thermalState, setThermalState] = useState<{ level: number; temperatureC: number }>({ level: 0, temperatureC: 0 });
+  const thermalCapRef = useRef<number>(1);
   
   // Keep Screen On setting
   const [keepScreenOn, setKeepScreenOn] = useState<boolean>(true);
@@ -1244,6 +1276,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       ApiService.updateStatus({ scheduledSleep: false });
       DeviceControlService.setScheduledSleep(false);
       // Cancel any pending scheduler alarms
+      lastSleepAlarmMsRef.current = null;
       KioskModule.cancelScheduledScreenAlarms().catch(() => {});
       // Brightness is intentionally not restored here
 
@@ -1467,9 +1500,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   // This is necessary because lockNow() (Device Owner) suspends the JS thread,
   // so setInterval can't reliably fire for wake-up.
 
-  // Helper: schedule the next native alarm for wake-up
-  // Helper: schedule the next native alarm for wake-up
-  const scheduleNativeWakeAlarm = useCallback(async (activeRule?: ScreenScheduleRule) => {
+  // Helper: schedule the next native alarm for wake-up. Returns the wake time, if any.
+  const scheduleNativeWakeAlarm = useCallback(async (activeRule?: ScreenScheduleRule): Promise<Date | null> => {
     let wakeDate: Date | null = null;
     if (screenSchedulerDailySchedules && screenSchedulerDailySchedules.length > 0) {
       wakeDate = getNextDailyWakeTime(screenSchedulerDailySchedules, new Date());
@@ -1487,6 +1519,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         console.error('[ScreenScheduler] Failed to set native wake alarm:', error);
       }
     }
+    return wakeDate;
   }, [screenSchedulerDailySchedules, screenSchedulerRules]);
 
   // Helper: schedule the next native alarm for sleep
@@ -1500,8 +1533,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       if (nextSleep) sleepDate = nextSleep.date;
     }
     if (sleepDate) {
+      // Called every 30s while awake; the alarm only needs setting when it changes.
+      if (lastSleepAlarmMsRef.current === sleepDate.getTime()) return;
       try {
         await KioskModule.scheduleScreenSleep(sleepDate.getTime());
+        lastSleepAlarmMsRef.current = sleepDate.getTime();
         console.log('[ScreenScheduler] Native sleep alarm set for ' + sleepDate.toLocaleTimeString());
       } catch (error) {
         console.error('[ScreenScheduler] Failed to set native sleep alarm:', error);
@@ -1522,8 +1558,29 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       if (brightnessManagementRef.current && autoBrightnessEnabled) {
         await AutoBrightnessModule.stopAutoBrightness();
       }
-      await scheduleNativeWakeAlarm(activeRule);
-      if (screenSchedulerSleepModeRef.current === 'turn_off') {
+      const wakeDate = await scheduleNativeWakeAlarm(activeRule);
+
+      // Dim mode keeps the panel and its backlight powered for the whole sleep. That is
+      // fine overnight, but not for a stretch longer than MAX_DIM_SLEEP_MS (a day off, a
+      // weekend): there the screen is switched off for real, provided this device can
+      // both do that and wake itself up again. Otherwise it stays dimmed, which is safe.
+      // Not with "Keep OTG always on": with the screen off the device dozes, the watchdog
+      // that re-asserts the OTG switch stops ticking, and several OEMs (ColorOS, OxygenOS)
+      // cut OTG power on an idle device, dropping the attached scanner / RFID reader.
+      let sleepMode: 'dim' | 'turn_off' = screenSchedulerSleepModeRef.current;
+      if (
+        sleepMode === 'dim' &&
+        wakeDate &&
+        wakeDate.getTime() - Date.now() > MAX_DIM_SLEEP_MS &&
+        !(await StorageService.getOtgAlwaysOn().catch(() => false)) &&
+        (await canWakeFromScreenOff())
+      ) {
+        console.log('[ScreenScheduler] Sleep longer than 12h — switching the screen off instead of dimming');
+        sleepMode = 'turn_off';
+      }
+      effectiveSleepModeRef.current = sleepMode;
+
+      if (sleepMode === 'turn_off') {
         console.log('[ScreenScheduler] Hybrid mode: Dimming brightness to 0 and turning screen OFF');
         if (brightnessManagementRef.current) {
           try {
@@ -1559,11 +1616,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     resetTimer();
 
     try {
-      if (screenSchedulerSleepModeRef.current === 'turn_off') {
+      if (effectiveSleepModeRef.current === 'turn_off') {
         console.log('[ScreenScheduler] Screen waking from physical screen off via turnScreenOn');
         await KioskModule.turnScreenOn();
       } else {
-        // Restore screen from dim — sets brightness to max, releases wake lock
+        // Restore screen from dim — back to the stored brightness
         await KioskModule.restoreScreenFromScheduledSleep();
         console.log('[ScreenScheduler] Screen restored from scheduled sleep');
       }
@@ -1572,24 +1629,27 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         if (autoBrightnessEnabled) {
           await AutoBrightnessModule.startAutoBrightness(autoBrightnessMin, autoBrightnessMax, autoBrightnessInterval, autoBrightnessOffset);
         } else {
-          // Set to maximum brightness on scheduled wake as requested
-          await RNBrightness.setBrightnessLevel(1.0);
+          // The user's own brightness, never above the thermal cap. This used to force
+          // 100% on every scheduled wake, the hottest setting an IPS backlight has.
+          await RNBrightness.setBrightnessLevel(Math.min(defaultBrightness, thermalCapRef.current));
         }
       }
     } catch (error) {
       console.error('[ScreenScheduler] Error restoring screen:', error);
-      // Fallback: try turnScreenOn + set brightness to max
+      // Fallback: try turnScreenOn + restore the stored brightness
       try {
         await KioskModule.turnScreenOn();
       } catch (e) { /* ignore */ }
       if (brightnessManagementRef.current) {
         try {
-          await RNBrightness.setBrightnessLevel(1.0);
+          await RNBrightness.setBrightnessLevel(Math.min(defaultBrightness, thermalCapRef.current));
         } catch (e) {
           console.error('[ScreenScheduler] Brightness restore also failed:', e);
         }
       }
     }
+
+    effectiveSleepModeRef.current = screenSchedulerSleepModeRef.current;
 
     if (screenSchedulerEnabled) {
       await scheduleNativeSleepAlarm();
@@ -1627,6 +1687,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     }
 
     if (!screenSchedulerEnabled) {
+      lastSleepAlarmMsRef.current = null;
       if (isScheduledSleepRef.current) {
         console.log('[ScreenScheduler] Scheduler disabled - waking screen');
         (async () => {
@@ -1663,10 +1724,14 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     // Check immediately
     checkScreenSchedule();
 
-    // Check every 30 seconds — serves as:
-    //   - Primary entry into sleep (JS side, screen is still on so timer works)
-    //   - Backup wake for non-Device-Owner mode (screen stays on, just dimmed)
-    screenSchedulerTimerRef.current = setInterval(checkScreenSchedule, 30000);
+    // Check every 30 seconds while awake — the primary entry into sleep (the screen is
+    // on, so the timer runs). While asleep it is only the backup for the native wake
+    // alarm (dim mode, where the screen stays on), so it runs half as often and leaves
+    // the CPU idle longer.
+    screenSchedulerTimerRef.current = setInterval(
+      checkScreenSchedule,
+      isScheduledSleep ? SCHEDULE_CHECK_ASLEEP_MS : SCHEDULE_CHECK_AWAKE_MS,
+    );
 
     return () => {
       if (screenSchedulerTimerRef.current) {
@@ -1674,7 +1739,24 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         screenSchedulerTimerRef.current = null;
       }
     };
-  }, [screenSchedulerEnabled, screenSchedulerDailySchedules, screenSchedulerRules, enterScheduledSleep, exitScheduledSleep, scheduleNativeSleepAlarm]);
+  }, [screenSchedulerEnabled, screenSchedulerDailySchedules, screenSchedulerRules, enterScheduledSleep, exitScheduledSleep, scheduleNativeSleepAlarm, isScheduledSleep]);
+
+  // Thermal protection: native lowers the backlight on its own (KioskModule
+  // checkAndHandleThermalState); this only mirrors the state for the on-screen hint and
+  // so that JS does not push the brightness back above the cap.
+  useEffect(() => {
+    const apply = (level: number, temperatureC: number, cap: number) => {
+      thermalCapRef.current = cap > 0 && cap <= 1 ? cap : 1;
+      setThermalState({ level, temperatureC });
+    };
+    KioskModule.getThermalStatus?.()
+      .then(st => st && apply(st.level ?? 0, st.temperatureC ?? 0, st.brightnessCap ?? 1))
+      .catch(() => {});
+    const subscription = DeviceEventEmitter.addListener('onThermalStateChanged', (event: any) => {
+      apply(Number(event?.level) || 0, Number(event?.temperatureC) || 0, Number(event?.brightnessCap) || 1);
+    });
+    return () => subscription.remove();
+  }, []);
 
 
   useEffect(() => {
@@ -2064,6 +2146,12 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedScreenSchedulerDailySchedules = jsonParse(K.SCREEN_SCHEDULER_DAILY_SCHEDULES, DEFAULT_DAY_SCHEDULES) as DaySchedule[];
       setScreenSchedulerDailySchedules(savedScreenSchedulerDailySchedules);
       setScreenSchedulerWakeOnTouch(savedScreenSchedulerWakeOnTouch);
+      // Mirror the schedule for the native receivers, which chain the next wake/sleep
+      // alarm and restore both after a reboot without waiting for this bundle.
+      KioskModule.syncScreenSchedule?.(
+        savedScreenSchedulerEnabled,
+        JSON.stringify(Array.isArray(savedScreenSchedulerDailySchedules) ? savedScreenSchedulerDailySchedules : []),
+      )?.catch(() => {});
       
       // Load Keep Screen On setting
       const savedKeepScreenOn = bool(K.KEEP_SCREEN_ON, true);
@@ -3347,6 +3435,18 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         </TouchableOpacity>
       )}
 
+      {/* Thermal hint: small, non-interactive, and hidden while the screen is asleep */}
+      {thermalState.level > 0 && !isScheduledSleep && !isScreensaverActive && (
+        <View
+          pointerEvents="none"
+          style={[styles.thermalBadge, thermalState.level >= 2 && styles.thermalBadgeHot]}
+        >
+          <Text style={styles.thermalBadgeText}>
+            {`🌡 ${thermalState.temperatureC.toFixed(0)}°C · layar diredupkan`}
+          </Text>
+        </View>
+      )}
+
       {/* Scheduled Sleep overlay - always black, independent from screensaver */}
       {isScheduledSleep && (
         <TouchableOpacity
@@ -3408,6 +3508,24 @@ const styles = StyleSheet.create({
   screensaverBlack: {
     backgroundColor: '#000',
     opacity: 1,
+  },
+  thermalBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    zIndex: 900,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    backgroundColor: 'rgba(180, 83, 9, 0.85)',
+  },
+  thermalBadgeHot: {
+    backgroundColor: 'rgba(185, 28, 28, 0.9)',
+  },
+  thermalBadgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '600',
   },
   screensaverTransparent: {
     backgroundColor: 'transparent',

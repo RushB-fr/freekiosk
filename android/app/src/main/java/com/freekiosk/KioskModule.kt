@@ -89,10 +89,6 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             }
         }
 
-        @Volatile
-        var isThermalCoolingDown = false
-            private set
-
         /**
          * Keep USB OTG active ONLY when an existing OS OTG setting was turned off ("0").
          * Reading current value before writing guarantees we NEVER fire ContentObserver
@@ -155,62 +151,143 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
         }
 
         /**
-         * Monitor battery temperature. When overheating (>= 45°C or BATTERY_HEALTH_OVERHEAT),
-         * enter cool-down mode (reduce backlight brightness to 30% to shed heat while hardware
-         * PMIC pauses charging). Once cooled down (<= 40°C and healthy), restore normal brightness
-         * so charging and full operation resume cleanly.
+         * The activity React Native is attached to, or null when there is none (process
+         * started in the background by an alarm or a service). For receivers, which have
+         * no React context of their own.
+         */
+        fun currentActivityOrNull(): android.app.Activity? =
+            try { currentInstance?.reactApplicationContext?.currentActivity } catch (_: Exception) { null }
+
+        /**
+         * Thermal protection level: 0 = normal, 1 = warm (>= 42°C), 2 = hot (>= 45°C or
+         * the battery reports BATTERY_HEALTH_OVERHEAT).
+         */
+        @Volatile
+        var thermalLevel = 0
+            private set
+
+        val isThermalCoolingDown: Boolean
+            get() = thermalLevel > 0
+
+        private const val THERMAL_WARM_C = 42.0
+        private const val THERMAL_HOT_C = 45.0
+        /** Leave "hot" only once clearly below it, so the level does not flap around 45. */
+        private const val THERMAL_HOT_EXIT_C = 43.0
+        private const val THERMAL_NORMAL_C = 40.0
+        private const val THERMAL_CAP_WARM = 0.35f
+        private const val THERMAL_CAP_HOT = 0.15f
+
+        private fun thermalCapFor(level: Int): Float = when (level) {
+            2 -> THERMAL_CAP_HOT
+            1 -> THERMAL_CAP_WARM
+            else -> 1f
+        }
+
+        /** Battery temperature in °C and whether the battery itself reports overheating. */
+        private fun readBatteryThermal(context: Context): Pair<Double, Boolean> {
+            val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
+            val health = batteryIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
+                ?: BatteryManager.BATTERY_HEALTH_UNKNOWN
+            return Pair(tempTenths / 10.0, health == BatteryManager.BATTERY_HEALTH_OVERHEAT)
+        }
+
+        /**
+         * Monitor battery temperature and step the backlight down as it rises: capped at
+         * 35% from 42°C, at 15% from 45°C (or when the battery reports overheating), and
+         * released at 40°C. The backlight is the largest heat source FreeKiosk controls on
+         * an IPS panel; charging is paused by the hardware PMIC, not by us.
+         *
+         * Called every ~60s by KioskWatchdogService, so it only runs while that service
+         * does (Lock Mode, the screen scheduler, MQTT or a cloud enrolment). On by default.
+         *
+         * The cap is a ceiling, never a target: a window already darker than it (the
+         * scheduled-sleep dim, the screensaver) is left alone, and leaving a level only
+         * restores a brightness that this function itself had put there.
          */
         fun checkAndHandleThermalState(context: Context) {
             try {
                 val prefs = context.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
-                if (!prefs.getBoolean("thermal_protection_enabled", false)) {
-                    if (isThermalCoolingDown) {
-                        isThermalCoolingDown = false
+                val activity = currentInstance?.reactApplicationContext?.currentActivity
+
+                if (!prefs.getBoolean("thermal_protection_enabled", true)) {
+                    if (thermalLevel != 0) {
+                        val previousCap = BrightnessPrefs.thermalCap
+                        thermalLevel = 0
+                        BrightnessPrefs.thermalCap = 1f
+                        applyThermalCap(context, activity, previousCap)
+                        emitThermalState(0, readBatteryThermal(context).first)
                     }
                     return
                 }
 
-                val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-                val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
-                val tempC = tempTenths / 10.0
-                val health = batteryIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
-                    ?: BatteryManager.BATTERY_HEALTH_UNKNOWN
-                val isOverheat = (tempC >= 45.0) || (health == BatteryManager.BATTERY_HEALTH_OVERHEAT)
+                val (tempC, overheat) = readBatteryThermal(context)
+                val newLevel = when {
+                    overheat || tempC >= THERMAL_HOT_C -> 2
+                    tempC >= THERMAL_WARM_C -> if (thermalLevel == 2 && tempC > THERMAL_HOT_EXIT_C) 2 else 1
+                    tempC <= THERMAL_NORMAL_C -> 0
+                    // 40..42°C: hold a warm level that is already active, never start one.
+                    else -> thermalLevel.coerceAtMost(1)
+                }
 
-                val activity = currentInstance?.reactApplicationContext?.currentActivity
-
-                if (isOverheat && !isThermalCoolingDown) {
-                    isThermalCoolingDown = true
-                    android.util.Log.w("KioskModule", "🔥 Overheat detected (${tempC}°C) — entering cool-down mode (brightness 30%)")
-                    activity?.runOnUiThread {
-                        try {
-                            val lp = activity.window.attributes
-                            lp.screenBrightness = 0.30f
-                            activity.window.attributes = lp
-                        } catch (_: Exception) {}
-                    }
-                    val params = Arguments.createMap().apply {
-                        putBoolean("coolingDown", true)
-                        putDouble("temperatureC", tempC)
-                    }
-                    sendEventFromNative("onThermalStateChanged", params)
-                } else if (isThermalCoolingDown && tempC <= 40.0 && health != BatteryManager.BATTERY_HEALTH_OVERHEAT) {
-                    isThermalCoolingDown = false
-                    android.util.Log.i("KioskModule", "❄️ Cooled down (${tempC}°C) — restoring normal brightness")
-                    activity?.runOnUiThread {
-                        try {
-                            BrightnessPrefs.applyToWindow(context, activity.window)
-                        } catch (_: Exception) {}
-                    }
-                    val params = Arguments.createMap().apply {
-                        putBoolean("coolingDown", false)
-                        putDouble("temperatureC", tempC)
-                    }
-                    sendEventFromNative("onThermalStateChanged", params)
+                val previousCap = BrightnessPrefs.thermalCap
+                if (newLevel != thermalLevel) {
+                    android.util.Log.w("KioskModule", "Thermal level $thermalLevel -> $newLevel at ${tempC}°C (cap ${thermalCapFor(newLevel)})")
+                    thermalLevel = newLevel
+                    BrightnessPrefs.thermalCap = thermalCapFor(newLevel)
+                    applyThermalCap(context, activity, previousCap)
+                    emitThermalState(newLevel, tempC)
+                } else if (newLevel > 0) {
+                    // Something (JS brightness, auto-brightness) may have raised the level
+                    // since the last tick. Put the ceiling back.
+                    applyThermalCap(context, activity, previousCap)
                 }
             } catch (e: Exception) {
                 android.util.Log.w("KioskModule", "checkAndHandleThermalState error: ${e.message}")
             }
+        }
+
+        private fun applyThermalCap(context: Context, activity: android.app.Activity?, previousCap: Float) {
+            activity ?: return
+            activity.runOnUiThread {
+                try {
+                    val window = activity.window
+                    val lp = window.attributes
+                    val current = lp.screenBrightness
+                    val cap = BrightnessPrefs.thermalCap
+                    // True when the window is still at the brightness a previous cap set.
+                    val atPreviousCap = previousCap < 1f && kotlin.math.abs(current - previousCap) < 0.02f
+                    when {
+                        // Cap lifted or relaxed: only undo our own dimming.
+                        cap > previousCap -> {
+                            if (atPreviousCap) BrightnessPrefs.applyToWindow(context, window)
+                        }
+                        // System-managed brightness: cap only if the system value is above it.
+                        current < 0f -> {
+                            val system = BrightnessPrefs.systemLevel(context)
+                            if (system == BrightnessPrefs.UNSET || system > cap) {
+                                lp.screenBrightness = cap
+                                window.attributes = lp
+                            }
+                        }
+                        current > cap -> {
+                            lp.screenBrightness = cap
+                            window.attributes = lp
+                        }
+                        else -> {}
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        private fun emitThermalState(level: Int, tempC: Double) {
+            val params = Arguments.createMap().apply {
+                putBoolean("coolingDown", level > 0)
+                putInt("level", level)
+                putDouble("temperatureC", tempC)
+                putDouble("brightnessCap", thermalCapFor(level).toDouble())
+            }
+            sendEventFromNative("onThermalStateChanged", params)
         }
 
         /**
@@ -1384,7 +1461,12 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      * Dim screen for scheduled sleep — NEVER uses lockNow().
      * Always dims brightness to near-zero while keeping the screen technically alive
      * so the app stays in RAM, JS timers keep running, and wake is instant.
-     * Also acquires a PARTIAL_WAKE_LOCK to prevent CPU sleep.
+     *
+     * No wake lock is taken. FLAG_KEEP_SCREEN_ON already keeps the display, and with it
+     * the CPU, awake; the PARTIAL_WAKE_LOCK this used to hold with no timeout added
+     * nothing while the window was up and pinned the CPU awake for good if the window
+     * ever went away (a 56-hour weekend sleep held it the whole time). The wake itself
+     * comes from AlarmManager.setAlarmClock, which fires in Doze.
      */
     @ReactMethod
     fun dimScreenForScheduledSleep(promise: Promise) {
@@ -1401,18 +1483,11 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                         // Ensure FLAG_KEEP_SCREEN_ON is set so the screen doesn't actually turn off
                         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-                        // Acquire a PARTIAL_WAKE_LOCK indefinitely during scheduled sleep so it never
-                        // expires after 12 hours (e.g. overnight 12.5h or weekend 60h+).
-                        // Released cleanly in restoreScreenFromScheduledSleep(), turnScreenOn(), or destroy.
+                        // Drop a lock left over from an earlier turnScreenOn(); none is needed here.
                         wakeLock?.let { if (it.isHeld) it.release() }
-                        val powerManager = reactApplicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
-                        wakeLock = powerManager.newWakeLock(
-                            PowerManager.PARTIAL_WAKE_LOCK,
-                            "FreeKiosk:ScheduledSleepCPU"
-                        ).apply { setReferenceCounted(false) }
-                        wakeLock?.acquire()
+                        wakeLock = null
 
-                        android.util.Log.d("KioskModule", "Screen dimmed for scheduled sleep (brightness=0.001, keepScreenOn=true, wakeLock=acquired)")
+                        android.util.Log.d("KioskModule", "Screen dimmed for scheduled sleep (brightness=0.001, keepScreenOn=true, no wake lock)")
                         promise.resolve(true)
                     } catch (e: Exception) {
                         android.util.Log.e("KioskModule", "Failed to dim screen for scheduled sleep: ${e.message}")
@@ -1428,8 +1503,9 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     }
 
     /**
-     * Restore screen brightness to maximum after scheduled sleep.
-     * Releases the sleep wake lock and restores full brightness.
+     * Restore screen brightness after scheduled sleep: the level the user stored, or
+     * BrightnessPrefs.DEFAULT_WAKE_LEVEL when none was set, and never above the thermal
+     * cap. This used to force 100%, the hottest setting an IPS backlight has.
      */
     @ReactMethod
     fun restoreScreenFromScheduledSleep(promise: Promise) {
@@ -1438,10 +1514,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             if (activity != null) {
                 activity.runOnUiThread {
                     try {
-                        // Set brightness to maximum
-                        val layoutParams = activity.window.attributes
-                        layoutParams.screenBrightness = 1.0f
-                        activity.window.attributes = layoutParams
+                        BrightnessPrefs.applyWakeLevel(reactApplicationContext, activity.window)
 
                         // Ensure FLAG_KEEP_SCREEN_ON based on user preference
                         val prefs = reactApplicationContext.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
@@ -1454,7 +1527,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                         wakeLock?.let { if (it.isHeld) it.release() }
                         wakeLock = null
 
-                        android.util.Log.d("KioskModule", "Screen restored from scheduled sleep (brightness=1.0)")
+                        android.util.Log.d("KioskModule", "Screen restored from scheduled sleep (stored brightness)")
                         promise.resolve(true)
                     } catch (e: Exception) {
                         android.util.Log.e("KioskModule", "Failed to restore screen: ${e.message}")
@@ -1581,6 +1654,11 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      * - areNotificationsEnabled: POST_NOTIFICATIONS (needed for fullScreenIntent wake on Android 13+)
      * - isIgnoringBatteryOptimizations: Battery unrestricted
      * - isDeviceOwner: Device Owner mode active
+     * - canUseFullScreenIntent: USE_FULL_SCREEN_INTENT special access (Android 14+). The
+     *   wake is a full-screen-intent notification; without the access the system demotes
+     *   it to a heads-up banner and the panel may stay off.
+     * - canTurnScreenOff: something can physically switch the screen off (Device Owner,
+     *   an active device admin, or the accessibility service on Android 9+)
      */
     @ReactMethod
     fun checkWakePermissions(promise: Promise) {
@@ -1627,9 +1705,154 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             } catch (_: Exception) { false }
             map.putBoolean("isDeviceOwner", isOwner)
 
+            // 6. canUseFullScreenIntent (Android 14+)
+            map.putBoolean("canUseFullScreenIntent", canUseFullScreenIntent(ctx))
+
+            // 7. canTurnScreenOff
+            val canTurnOff = try {
+                val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                val admin = ComponentName(ctx, DeviceAdminReceiver::class.java)
+                isOwner || dpm?.isAdminActive(admin) == true ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && FreeKioskAccessibilityService.isRunning())
+            } catch (_: Exception) { false }
+            map.putBoolean("canTurnScreenOff", canTurnOff)
+
             promise.resolve(map)
         } catch (e: Exception) {
             promise.reject("ERROR", "Failed to check wake permissions: ${e.message}")
+        }
+    }
+
+    private fun canUseFullScreenIntent(ctx: Context): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+                nm?.canUseFullScreenIntent() ?: true
+            } else true
+        } catch (_: Exception) { true }
+    }
+
+    /**
+     * Open the "full-screen notifications" special-access screen for FreeKiosk
+     * (Android 14+). Nothing to grant on older versions, where the manifest permission
+     * is enough. Like every other settings screen it is blocked while lock task is
+     * active, so it has to be granted before Lock Mode is turned on.
+     */
+    @ReactMethod
+    fun requestFullScreenIntentPermission(promise: Promise) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+                canUseFullScreenIntent(reactApplicationContext)) {
+                promise.resolve(true)
+                return
+            }
+            val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                data = Uri.parse("package:${reactApplicationContext.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            reactApplicationContext.startActivity(intent)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            android.util.Log.e("KioskModule", "requestFullScreenIntentPermission failed: ${e.message}")
+            promise.resolve(false)
+        }
+    }
+
+    /** Runtime permissions behind each optional hardware feature. */
+    private fun hardwarePermissions(kind: String): List<String> = when (kind) {
+        "camera" -> listOf(android.Manifest.permission.CAMERA)
+        "microphone" -> listOf(android.Manifest.permission.RECORD_AUDIO)
+        "location" -> listOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        "bluetooth" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) listOf(
+            android.Manifest.permission.BLUETOOTH_CONNECT,
+            android.Manifest.permission.BLUETOOTH_SCAN
+        ) else emptyList()
+        "nearbyWifi" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) listOf(
+            android.Manifest.permission.NEARBY_WIFI_DEVICES
+        ) else emptyList()
+        else -> emptyList()
+    }
+
+    private fun missingHardwarePermissions(kind: String): List<String> =
+        hardwarePermissions(kind).filter {
+            androidx.core.content.ContextCompat.checkSelfPermission(reactApplicationContext, it) !=
+                PackageManager.PERMISSION_GRANTED
+        }
+
+    /**
+     * Status of the optional hardware permissions, for the settings UI. MainActivity no
+     * longer asks for these at start-up on a device that is not Device Owner; the UI
+     * shows the ones a turned-on feature needs and the user grants them from there.
+     */
+    @ReactMethod
+    fun checkHardwarePermissions(promise: Promise) {
+        try {
+            val map = Arguments.createMap()
+            for (kind in listOf("camera", "microphone", "location", "bluetooth", "nearbyWifi")) {
+                map.putBoolean(kind, missingHardwarePermissions(kind).isEmpty())
+            }
+            promise.resolve(map)
+        } catch (e: Exception) {
+            promise.reject("ERROR", "Failed to check hardware permissions: ${e.message}")
+        }
+    }
+
+    /**
+     * Ask for one optional hardware permission, on an explicit tap in the settings UI.
+     * Device Owner grants it silently. Otherwise the runtime dialog is shown; once the
+     * user has refused it for good Android no longer shows it, so the app details screen
+     * is opened instead. Resolves true when nothing is missing any more.
+     */
+    @ReactMethod
+    fun requestHardwarePermission(kind: String, promise: Promise) {
+        try {
+            val ctx = reactApplicationContext
+            val missing = missingHardwarePermissions(kind)
+            if (missing.isEmpty()) {
+                promise.resolve(true)
+                return
+            }
+
+            val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            if (dpm.isDeviceOwnerApp(ctx.packageName)) {
+                val admin = ComponentName(ctx, DeviceAdminReceiver::class.java)
+                missing.forEach { perm ->
+                    try {
+                        dpm.setPermissionGrantState(
+                            admin, ctx.packageName, perm,
+                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
+                        )
+                    } catch (_: Exception) {}
+                }
+                promise.resolve(missingHardwarePermissions(kind).isEmpty())
+                return
+            }
+
+            val activity = ctx.currentActivity
+            if (activity == null) {
+                promise.resolve(false)
+                return
+            }
+            val prefs = ctx.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
+            val askedKey = "hw_perm_asked_$kind"
+            val permanentlyDenied = prefs.getBoolean(askedKey, false) &&
+                missing.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+            if (permanentlyDenied) {
+                ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:${ctx.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            } else {
+                prefs.edit().putBoolean(askedKey, true).apply()
+                ActivityCompat.requestPermissions(activity, missing.toTypedArray(), 1010)
+            }
+            promise.resolve(false)
+        } catch (e: Exception) {
+            android.util.Log.e("KioskModule", "requestHardwarePermission($kind) failed: ${e.message}")
+            promise.resolve(false)
         }
     }
 
@@ -1991,12 +2214,26 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     // ==================== Screen Scheduler Alarms ====================
 
     /**
-     * Schedule a native alarm to wake the screen at a specific time.
-     * Uses AlarmManager.setAlarmClock() (#307): exact, allowed in Doze, and it needs no
-     * SCHEDULE_EXACT_ALARM permission. An inexact alarm (setAndAllowWhileIdle) may be delivered
-     * anywhere in a window of 75% of the time left, up to an hour, so a wake set in the evening
-     * for 07:00 could fire as late as 08:00. The system lists it as the next alarm.
-     * This is critical because JS timers are suspended when the screen is off via lockNow().
+     * Mirror the effective schedule for the native side (ScreenScheduleAlarms), so the
+     * receivers and BootReceiver can chain the next alarm with no JS thread around.
+     * [dailyJson] is the DaySchedule[] array, or "[]" when the legacy rule list is in
+     * use, in which case only JS schedules.
+     */
+    @ReactMethod
+    fun syncScreenSchedule(enabled: Boolean, dailyJson: String?, promise: Promise) {
+        try {
+            ScreenScheduleAlarms.sync(reactApplicationContext, enabled, dailyJson)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            android.util.Log.e("KioskModule", "Failed to sync screen schedule: ${e.message}")
+            promise.resolve(false)
+        }
+    }
+
+    /**
+     * Schedule a native alarm to wake the screen at a specific time
+     * (AlarmManager.setAlarmClock, see ScreenScheduleAlarms). Needed because JS timers are
+     * suspended once the screen is off via lockNow().
      *
      * @param wakeTimeMs Unix timestamp in milliseconds for the wake time
      */
@@ -2004,39 +2241,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     fun scheduleScreenWake(wakeTimeMs: Double, promise: Promise) {
         try {
             val context = reactApplicationContext
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-            
-            val intent = Intent(context, ScreenSchedulerReceiver::class.java).apply {
-                action = ScreenSchedulerReceiver.ACTION_SCREEN_WAKE
-            }
-            val pendingIntent = android.app.PendingIntent.getBroadcast(
-                context,
-                1001, // unique request code for wake
-                intent,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            )
-
-            // The "show" intent is what the system opens when the alarm is tapped in its UI
-            val showIntent = android.app.PendingIntent.getActivity(
-                context,
-                1003, // unique request code for the alarm-clock "show" intent
-                Intent(context, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                },
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            )
-            try {
-                alarmManager.setAlarmClock(
-                    android.app.AlarmManager.AlarmClockInfo(wakeTimeMs.toLong(), showIntent),
-                    pendingIntent
-                )
-            } catch (e: Exception) {
-                alarmManager.setAndAllowWhileIdle(
-                    android.app.AlarmManager.RTC_WAKEUP,
-                    wakeTimeMs.toLong(),
-                    pendingIntent
-                )
-            }
+            ScreenScheduleAlarms.setWake(context, wakeTimeMs.toLong())
 
             // Ensure keep-alive service is active to protect process from low memory killer
             try {
@@ -2044,13 +2249,6 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             } catch (e: Exception) {
                 android.util.Log.w("KioskModule", "Could not start keep-alive watchdog: ${e.message}")
             }
-
-            val calendar = java.util.Calendar.getInstance().apply { timeInMillis = wakeTimeMs.toLong() }
-            val timeStr = String.format("%02d:%02d:%02d", 
-                calendar.get(java.util.Calendar.HOUR_OF_DAY),
-                calendar.get(java.util.Calendar.MINUTE),
-                calendar.get(java.util.Calendar.SECOND))
-            android.util.Log.d("KioskModule", "⏰ Screen WAKE alarm scheduled for $timeStr (${wakeTimeMs.toLong()}ms)")
             promise.resolve(true)
         } catch (e: Exception) {
             android.util.Log.e("KioskModule", "Failed to schedule wake alarm: ${e.message}")
@@ -2067,52 +2265,13 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     fun scheduleScreenSleep(sleepTimeMs: Double, promise: Promise) {
         try {
             val context = reactApplicationContext
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-            
-            val intent = Intent(context, ScreenSchedulerReceiver::class.java).apply {
-                action = ScreenSchedulerReceiver.ACTION_SCREEN_SLEEP
-            }
-            val pendingIntent = android.app.PendingIntent.getBroadcast(
-                context,
-                1002, // unique request code for sleep
-                intent,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            )
+            ScreenScheduleAlarms.setSleep(context, sleepTimeMs.toLong())
 
-            val showIntent = android.app.PendingIntent.getActivity(
-                context,
-                1004,
-                Intent(context, MainActivity::class.java),
-                android.app.PendingIntent.FLAG_IMMUTABLE
-            )
-
-            // Use setAlarmClock for EXACT sleep timing (never delayed by Doze)
-            try {
-                alarmManager.setAlarmClock(
-                    android.app.AlarmManager.AlarmClockInfo(sleepTimeMs.toLong(), showIntent),
-                    pendingIntent
-                )
-            } catch (e: Exception) {
-                alarmManager.setAndAllowWhileIdle(
-                    android.app.AlarmManager.RTC_WAKEUP,
-                    sleepTimeMs.toLong(),
-                    pendingIntent
-                )
-            }
-
-            // Ensure keep-alive service is active to protect process from low memory killer
             try {
                 KioskWatchdogService.startKeepAliveIfNeeded(context)
             } catch (e: Exception) {
                 android.util.Log.w("KioskModule", "Could not start keep-alive watchdog: ${e.message}")
             }
-
-            val calendar = java.util.Calendar.getInstance().apply { timeInMillis = sleepTimeMs.toLong() }
-            val timeStr = String.format("%02d:%02d:%02d",
-                calendar.get(java.util.Calendar.HOUR_OF_DAY),
-                calendar.get(java.util.Calendar.MINUTE),
-                calendar.get(java.util.Calendar.SECOND))
-            android.util.Log.d("KioskModule", "⏰ Screen SLEEP alarm scheduled for $timeStr (${sleepTimeMs.toLong()}ms)")
             promise.resolve(true)
         } catch (e: Exception) {
             android.util.Log.e("KioskModule", "Failed to schedule sleep alarm: ${e.message}")
@@ -2126,29 +2285,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     @ReactMethod
     fun cancelScheduledScreenAlarms(promise: Promise) {
         try {
-            val context = reactApplicationContext
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-
-            // Cancel wake alarm
-            val wakeIntent = Intent(context, ScreenSchedulerReceiver::class.java).apply {
-                action = ScreenSchedulerReceiver.ACTION_SCREEN_WAKE
-            }
-            val wakePendingIntent = android.app.PendingIntent.getBroadcast(
-                context, 1001, wakeIntent,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            )
-            alarmManager.cancel(wakePendingIntent)
-
-            // Cancel sleep alarm
-            val sleepIntent = Intent(context, ScreenSchedulerReceiver::class.java).apply {
-                action = ScreenSchedulerReceiver.ACTION_SCREEN_SLEEP
-            }
-            val sleepPendingIntent = android.app.PendingIntent.getBroadcast(
-                context, 1002, sleepIntent,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            )
-            alarmManager.cancel(sleepPendingIntent)
-
+            ScreenScheduleAlarms.cancelAll(reactApplicationContext)
             android.util.Log.d("KioskModule", "All screen scheduler alarms cancelled")
             promise.resolve(true)
         } catch (e: Exception) {
@@ -2688,12 +2825,9 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             if (enabled) {
                 checkAndHandleThermalState(ctx)
                 KioskWatchdogService.startKeepAliveIfNeeded(ctx)
-            } else if (isThermalCoolingDown) {
-                isThermalCoolingDown = false
-                val activity = ctx.currentActivity
-                activity?.runOnUiThread {
-                    try { BrightnessPrefs.applyToWindow(ctx, activity.window) } catch (_: Exception) {}
-                }
+            } else {
+                // Lifts any active cap and restores the brightness it had lowered.
+                checkAndHandleThermalState(ctx)
             }
             promise.resolve(true)
         } catch (e: Exception) {
@@ -2718,13 +2852,15 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                 ?: BatteryManager.BATTERY_STATUS_UNKNOWN
             val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL
-            val isOverheating = (tempC >= 45.0) || (health == BatteryManager.BATTERY_HEALTH_OVERHEAT)
+            val isOverheating = (tempC >= THERMAL_HOT_C) || (health == BatteryManager.BATTERY_HEALTH_OVERHEAT)
 
             val map = Arguments.createMap().apply {
                 putDouble("temperatureC", tempC)
                 putBoolean("isOverheating", isOverheating)
                 putBoolean("isCharging", isCharging)
                 putBoolean("isCoolingDown", isThermalCoolingDown)
+                putInt("level", thermalLevel)
+                putDouble("brightnessCap", BrightnessPrefs.thermalCap.toDouble())
                 putBoolean("isAccessibilityEnabled", FreeKioskAccessibilityService.isRunning())
             }
             promise.resolve(map)

@@ -108,11 +108,11 @@ class ScreenSchedulerReceiver : BroadcastReceiver() {
             // 3. Dismiss keyguard / show over lock screen on the activity
             //    This is needed if the user has a PIN/pattern lock.
             try {
-                val reactApp = context.applicationContext
-                if (reactApp is com.facebook.react.ReactApplication) {
-                    val reactHost = reactApp.reactNativeHost
-                    val reactContext = reactHost.reactInstanceManager?.currentReactContext
-                    val activity = reactContext?.currentActivity
+                run {
+                    // Through KioskModule rather than ReactApplication.reactNativeHost: the
+                    // app only provides a ReactHost (new architecture), so that getter is
+                    // not a dependable way to reach the activity.
+                    val activity = KioskModule.currentActivityOrNull()
                     if (activity != null) {
                         activity.runOnUiThread {
                             try {
@@ -139,13 +139,11 @@ class ScreenSchedulerReceiver : BroadcastReceiver() {
                                     activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                                 }
 
-                                // Set brightness to 1.0 (Maximum) on wake
-                                val layoutParams = activity.window.attributes
-                                layoutParams.screenBrightness = 1.0f
-                                activity.window.attributes = layoutParams
-                                BrightnessPrefs.applyToWindow(context, activity.window)
+                                // The level the user stored (or a moderate default), under
+                                // the thermal cap. Not 100%: see BrightnessPrefs.applyWakeLevel.
+                                BrightnessPrefs.applyWakeLevel(context, activity.window)
 
-                                Log.d(TAG, "Activity flags restored: KEEP_SCREEN_ON, brightness 1.0, keyguard dismissed")
+                                Log.d(TAG, "Activity flags restored: KEEP_SCREEN_ON, stored brightness, keyguard dismissed")
                             } catch (e: Exception) {
                                 Log.e(TAG, "Failed to set activity flags: ${e.message}")
                             }
@@ -158,7 +156,16 @@ class ScreenSchedulerReceiver : BroadcastReceiver() {
                 Log.w(TAG, "Could not access activity for flags: ${e.message}")
             }
 
-            // 4. Send event to JS via KioskModule's static method
+            // 4. Chain the next sleep natively. JS does the same when it is alive; when this
+            //    alarm is what restarted the process there is no JS yet, and without this
+            //    the screen would stay on until the bundle had loaded and caught up.
+            try {
+                ScreenScheduleAlarms.scheduleNextSleep(context)
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not chain the next sleep alarm: ${e.message}")
+            }
+
+            // 5. Send event to JS via KioskModule's static method
             KioskModule.sendEventFromNative("onScheduledWake", null)
 
             Log.d(TAG, "Screen wake triggered successfully, JS event sent")
@@ -170,61 +177,59 @@ class ScreenSchedulerReceiver : BroadcastReceiver() {
     private fun handleSleep(context: Context) {
         Log.d(TAG, "⏰ Scheduled SLEEP alarm fired")
         try {
+            // 1. Chain the next wake first, natively and unconditionally. This used to be
+            //    left to JS, which is not there when the alarm restarted a killed process:
+            //    the tablet then went to sleep (or did nothing) with no wake scheduled.
+            try {
+                ScreenScheduleAlarms.scheduleNextWake(context)
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not chain the next wake alarm: ${e.message}")
+            }
+
             val prefs = context.getSharedPreferences("FreeKioskSettings", Context.MODE_PRIVATE)
             val sleepMode = prefs.getString("screen_scheduler_sleep_mode", "dim") ?: "dim"
             Log.d(TAG, "Sleep mode configured: $sleepMode")
 
-            // Dismiss soft keyboard if open
-            try {
-                val reactApp = context.applicationContext
-                if (reactApp is com.facebook.react.ReactApplication) {
-                    val activity = reactApp.reactNativeHost.reactInstanceManager?.currentReactContext?.currentActivity
-                    if (activity != null) {
-                        KeyboardUtils.dismiss(activity)
-                        if (sleepMode == "turn_off") {
-                            // Hybrid mode: Dim window first, then turn off screen
-                            activity.runOnUiThread {
-                                try {
-                                    val layoutParams = activity.window.attributes
-                                    layoutParams.screenBrightness = 0.001f
-                                    activity.window.attributes = layoutParams
-                                } catch (_: Exception) {}
-                            }
-                            // Physical screen off via Device Owner or Admin
-                            try {
-                                val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? android.app.admin.DevicePolicyManager
-                                val adminComponent = android.content.ComponentName(context, DeviceAdminReceiver::class.java)
-                                if (dpm != null && (dpm.isDeviceOwnerApp(context.packageName) || dpm.isAdminActive(adminComponent))) {
-                                    ScreenStateReceiver.markDeliberateScreenOff(context)
-                                    dpm.lockNow()
-                                    Log.d(TAG, "Hybrid sleep: Screen dimmed to 0 and turned OFF via lockNow()")
-                                }
-                            } catch (e: Exception) {
-                                Log.w(TAG, "Could not lock screen directly: ${e.message}")
-                            }
-                        } else {
-                            // Dim the screen instead of locking — keeps app in foreground/RAM
-                            activity.runOnUiThread {
-                                try {
-                                    val layoutParams = activity.window.attributes
-                                    layoutParams.screenBrightness = 0.001f
-                                    activity.window.attributes = layoutParams
-                                    activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                                    Log.d(TAG, "Screen dimmed to near-zero in receiver (app stays in RAM)")
-                                } catch (e: Exception) {
-                                    Log.w(TAG, "Could not dim screen: ${e.message}")
-                                }
-                            }
+            // 2. Dim the window when there is one. No wake lock is taken on this path:
+            //    going to sleep needs nothing kept awake.
+            val activity = KioskModule.currentActivityOrNull()
+            if (activity != null) {
+                try { KeyboardUtils.dismiss(activity) } catch (_: Exception) {}
+                activity.runOnUiThread {
+                    try {
+                        val layoutParams = activity.window.attributes
+                        layoutParams.screenBrightness = 0.001f
+                        activity.window.attributes = layoutParams
+                        if (sleepMode != "turn_off") {
+                            // Dim mode keeps the app in the foreground and in RAM.
+                            activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                         }
+                        Log.d(TAG, "Window dimmed to near-zero for scheduled sleep")
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Could not dim screen: ${e.message}")
                     }
                 }
-            } catch (e: Exception) {
-                Log.w(TAG, "Could not dismiss keyboard / handle sleep: ${e.message}")
+            } else {
+                Log.d(TAG, "No activity (process started in the background): nothing to dim, next wake is scheduled")
             }
 
-            // Send event to JS so the app can handle the sleep properly
-            KioskModule.sendEventFromNative("onScheduledSleep", null)
+            // 3. Physical screen off does not need an activity either.
+            if (sleepMode == "turn_off") {
+                try {
+                    val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? android.app.admin.DevicePolicyManager
+                    val adminComponent = android.content.ComponentName(context, DeviceAdminReceiver::class.java)
+                    if (dpm != null && (dpm.isDeviceOwnerApp(context.packageName) || dpm.isAdminActive(adminComponent))) {
+                        ScreenStateReceiver.markDeliberateScreenOff(context)
+                        dpm.lockNow()
+                        Log.d(TAG, "Hybrid sleep: screen turned OFF via lockNow()")
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Could not lock screen directly: ${e.message}")
+                }
+            }
 
+            // 4. Let JS update its own state when it is running.
+            KioskModule.sendEventFromNative("onScheduledSleep", null)
             Log.d(TAG, "Sleep event sent to JS")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to trigger sleep: ${e.message}", e)

@@ -4,10 +4,45 @@
 
 import 'react-native-gesture-handler';
 import { AppRegistry, AppState } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import App from './App';
 import { name as appName } from './app.json';
 import { CLOUD_ENABLED } from './src/config/features';
 import { CloudSyncService } from './src/utils/CloudSyncService';
+
+/**
+ * Global JS error handler.
+ *
+ * A fatal JS error in a release build makes React Native throw on the native side, which
+ * used to end in the system "app has stopped" dialog on a kiosk nobody is watching. The
+ * error is now recorded first (readable after the restart under @last_js_crash), then
+ * handed to the default handler: the native crash that follows is caught by CrashGuard
+ * (MainApplication), which logs it and schedules a clean restart on an unattended device.
+ * Swallowing the error instead would leave a half-broken UI on screen with no restart.
+ *
+ * Non-fatal errors and development builds keep React Native's own behaviour (redbox).
+ */
+const defaultErrorHandler = ErrorUtils.getGlobalHandler();
+ErrorUtils.setGlobalHandler((error, isFatal) => {
+  if (isFatal && !__DEV__) {
+    try {
+      AsyncStorage.setItem(
+        '@last_js_crash',
+        JSON.stringify({
+          at: new Date().toISOString(),
+          message: String(error?.message ?? error),
+          stack: String(error?.stack ?? '').slice(0, 4000),
+        }),
+      ).catch(() => {});
+    } catch {
+      // Recording the crash must never be what prevents the restart.
+    }
+    // Give the write a moment to reach the disk before the process goes down.
+    setTimeout(() => defaultErrorHandler?.(error, isFatal), 300);
+    return;
+  }
+  defaultErrorHandler?.(error, isFatal);
+});
 
 AppRegistry.registerComponent(appName, () => App);
 
