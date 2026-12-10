@@ -580,6 +580,7 @@ export const StorageService = {
   async clearAll(): Promise<void> {
     try {
       await AsyncStorage.multiRemove([
+        KEYS.DASHBOARD_NAV_BUTTON_SIZE,
         KEYS.URL,
         KEYS.PIN,
         KEYS.AUTO_RELOAD,
@@ -4129,6 +4130,10 @@ export const StorageService = {
         dashboardMode: bool(KEYS.DASHBOARD_MODE_ENABLED),
         dashboardTiles: json(KEYS.DASHBOARD_TILES, []),
         dashboardIconSize: parseDashboardIconSize(str(KEYS.DASHBOARD_ICON_SIZE)),
+        dashboardNavButtonSize: num(
+          KEYS.DASHBOARD_NAV_BUTTON_SIZE,
+          18
+        ),
         dashboardNavAutoHide: {
           enabled: bool(KEYS.DASHBOARD_NAV_AUTO_HIDE),
           seconds: num(KEYS.DASHBOARD_NAV_AUTO_HIDE_SECONDS, 4),
@@ -4401,6 +4406,19 @@ export const StorageService = {
       set(KEYS.DASHBOARD_TILES, g.dashboardTiles);
       if (g.dashboardIconSize !== undefined) {
         set(KEYS.DASHBOARD_ICON_SIZE, parseDashboardIconSize(g.dashboardIconSize));
+      }
+      if (g.dashboardNavButtonSize !== undefined) {
+        const size = g.dashboardNavButtonSize;
+
+        set(
+          KEYS.DASHBOARD_NAV_BUTTON_SIZE,
+          typeof size === 'number' &&
+            Number.isFinite(size) &&
+            size >= 10 &&
+            size <= 80
+            ? size
+            : 18
+        );
       }
       const dn = g.dashboardNavAutoHide as Record<string, unknown> | undefined;
       if (dn) {
