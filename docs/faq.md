@@ -70,7 +70,7 @@
      tells you and opens that Android screen, or over ADB:
      `adb shell appops set com.freekiosk MANAGE_EXTERNAL_STORAGE allow`. **Not in the Play Store build**, which has
      no such permission: use the app's folder or the next option there.
-  3. **General > Website URL > Choose a local HTML file**: pick the page with Android's document picker. The file is
+  3. **General > URL to Display > Choose a local HTML file**: pick the page with Android's document picker. The file is
      read where it is (the address is a `content://` document that FreeKiosk keeps the permission on, also after a
      restart), so a page that another app rewrites is shown fresh. It needs no extra permission, but the images and
      scripts next to the page do not load: use one self-contained file. A TV without a document picker has no such button.
@@ -80,13 +80,13 @@
      after picking the file again.
 
 **Q: How do I change the URL?**
-- **A:** Tap 5 times bottom-right → Enter PIN → Settings → Change URL.
+- **A:** Tap 5 times bottom-right → Enter PIN → **General** tab → **URL to Display**.
 
 **Q: I forgot my PIN code. What do I do?**
 - **A:** If Device Owner is active: You'll need to factory reset. ADB cannot remove Device Owner without the app (`dpm remove-active-admin` is refused for a released build). This is by design for security.
 
 **Q: Can I rotate between multiple URLs?**
-- **A:** Not yet, but planned for v1.1! You can use a single URL pointing to a page that rotates content.
+- **A:** Yes. In **Settings > General > URL Rotation**, turn on **Enable Rotation**, add at least 2 URLs and set the **Rotation Interval (seconds)**. To show given URLs at set times instead, use **Settings > General > URL Planner** (**Enable Scheduled URLs**); scheduled events take priority over the rotation. URL Rotation is not available in Dashboard mode.
 
 ## Compatibility
 
@@ -119,16 +119,17 @@
 **Q: System notifications still appear**
 - **A:** Device Owner mode blocks all notifications. If they still appear:
   1. Verify Device Owner is active: `adb shell dpm list-owners`
-  2. Reboot tablet
-  3. Restart kiosk mode
+  2. Check that **Settings > Security > Lock Mode > Allow Notifications (NFC)** is off (the default): when it is on, the notification panel is reachable
+  3. Reboot tablet
+  4. Restart kiosk mode
 
 **Q: An NFC tag (for example a Home Assistant tag) does nothing in Lock Mode**
 - **A:** Android does not open the tag's app directly: it first starts a screen of the system NFC service, which Lock Mode refuses. Turn on **Settings > Security > Allow NFC Tags In Lock Mode** (`--ez allow_nfc_tags true`). It needs Device Owner, it applies the next time Lock Mode starts, and the app the tag opens (Home Assistant Companion, for example) must also be a managed app. It is off by default because the whitelist is per package: with it on, every screen of the NFC service, such as a list of apps or a Wi-Fi connection request, can appear over the kiosk when a tag is scanned, so use it only if you control the tags and who can reach the device.
 
 **Q: Samsung update popup appears**
-- **A:** Device Owner mode should block Samsung popups. If they still appear, try:
-  1. Suspend Samsung system apps in FreeKiosk settings (coming in v1.1)
-  2. Verify Device Owner: `adb shell dpm list-owners`
+- **A:** Device Owner mode should block Samsung popups: when Lock Mode starts with Device Owner, FreeKiosk suspends the Samsung update apps and postpones system updates (there is no setting for it). If they still appear, try:
+  1. Verify Device Owner: `adb shell dpm list-owners`
+  2. Make sure Lock Mode is on, then restart kiosk mode
 
 **Q: WebView doesn't load my URL**
 - **Causes:**
@@ -151,7 +152,7 @@
 - **A:** A hard restart (holding power + volume buttons for 10s) may reset the app to initial state. Make sure "Launch on Boot" is enabled in Settings → Security tab. Starting from v1.3.0, the app checks the stored setting before launching, ensuring consistent behavior.
 
 **Q: Power button doesn't work in kiosk mode**
-- **A:** By default, Lock Mode blocks all system features including the power menu. Starting from v1.3.0, you can enable "Allow Power Button" in Settings → Security tab → Lock Mode section. This allows shutting down the device without exiting kiosk mode.
+- **A:** By default, a long press on the power button shows the power menu (Restart/Shutdown) in Lock Mode, and a short press turns the screen on or off. The setting is **Block Power Menu** in Settings → Security tab → Lock Mode section (shown when Lock Mode is on and FreeKiosk is Device Owner): turn it on and a long press does nothing. Blocking the power menu may mute audio on some Samsung/OneUI devices, which is why it is off by default.
 
 **Q: Are my settings preserved after updating FreeKiosk?**
 - **A:** **Yes!** All your settings (URL, PIN, display mode, etc.) are stored locally on your device and are preserved when updating FreeKiosk. You don't need to reconfigure anything after an update.
@@ -162,7 +163,7 @@
 - **A:** Dashboard Mode replaces the single-URL WebView with a grid of configurable URL tiles. Each tile has a name and a URL — tap it to open the page. A navigation bar lets you go back, forward, refresh, or return to the grid.
 
 **Q: How do I enable Dashboard Mode?**
-- **A:** Go to Settings → Dashboard tab → toggle "Dashboard Mode" on. Then add your tiles with a name and URL for each.
+- **A:** Go to Settings → General tab → **URL to Display** → turn on "Use Dashboard Mode". Then add your tiles, with a name and URL for each, in the Dashboard tab.
 
 **Q: Can I use Dashboard Mode with Inactivity Return?**
 - **A:** Yes! Enable "Inactivity Return" in Settings → General. After the configured timeout without touch, the app automatically returns to the dashboard grid.
@@ -176,13 +177,13 @@
 ## Features
 
 **Q: Can I customize the PIN length?**
-- **A:** Not yet, but planned. Current: 4-6 digits.
+- **A:** A numeric PIN is 4-6 digits. For a longer one, turn on **Settings > General > Password > Advanced Password Mode**: the password can then use letters, numbers and special characters, minimum 4 characters.
 
 **Q: Can I hide the "Exit Kiosk Mode" button?**
 - **A:** Not yet, but planned for v1.1 (configurable in settings).
 
-**Q: Can I schedule kiosk mode on/off?**
-- **A:** Not yet, planned for v1.2.
+**Q: Can I schedule the screen on/off?**
+- **A:** Yes. **Settings > Display > Screen Sleep Schedule** (**Enable Screen Schedule**) turns the screen off and on at the times of your schedule rules, optionally letting a touch wake it during a sleep period. To show different URLs at set times, use **Settings > General > URL Planner**.
 
 **Q: Does FreeKiosk collect data?**
 - **A:** **No!** FreeKiosk is 100% offline. No analytics, no tracking, no data collection. Your privacy is respected.
@@ -224,13 +225,15 @@
 
 ## Roadmap
 
-**Q: What's coming in v1.1?**
-| Feature | Description |
+**Q: What happened to the v1.1 plans?**
+- **A:** They have shipped:
+
+| Feature | Where |
 |---|---|
-| **Multi-language** | FR, DE, ES support |
-| **URL Rotation** | Multiple URL cycling |
-| **Motion Detection** | Activity-based triggers |
-| **Auto-brightness** | Scheduled brightness |
+| **Multi-language** | 9 app languages in 2.1.0 (EN, FR, DE, ES, IT, NL, PT-BR, PL, ZH-Hans), Japanese since 2.1.1-beta.1 |
+| **URL Rotation** | Settings > General > URL Rotation |
+| **Motion Detection** | Wakes the screen from the screensaver on movement, also reported over [MQTT](MQTT.md#motion-detection) |
+| **Auto-brightness** | Settings > Display > Auto-Brightness, follows the light sensor (also an MQTT switch) |
 
 **Q: What about v2.0?**
 | Feature | Description |
@@ -240,7 +243,7 @@
 | **Multi-device** | Fleet management |
 | **Analytics** | Usage insights |
 
-> See full [Roadmap](../README.md#roadmap).
+> See full [Roadmap and Changelog](roadmap-and-changelog.md).
 
 ## Support
 
