@@ -221,7 +221,7 @@ it is stable and feature-complete, and **no date is set**.
 | Metric | Current | Target | Status |
 |---|---|---|---|
 | **API Endpoints** | 40+ | 50+ | On Track |
-| **MQTT Entities** | 42 | 50+ | On Track |
+| **MQTT Entities** | 50 (49 in 2.1.0) | 50+ | On Track |
 | **Platform Support** | Android 8+ | Android 7+ | Research |
 | **Languages** | 7 (EN, FR, DE, ES, IT, NL, PT-BR) | EN, FR, DE, ES | Complete |
 | **Device Models** | 20+ | 50+ | On Track |

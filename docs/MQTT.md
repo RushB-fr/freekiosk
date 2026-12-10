@@ -161,10 +161,18 @@ A JSON object published periodically (default: every 30 seconds) containing all 
     "version": "1.2.12",
     "kioskMode": true,
     "isDeviceOwner": true,
-    "motionAlwaysOn": false
+    "motionAlwaysOn": false,
+    "manufacturer": "samsung",
+    "model": "SM-X200",
+    "androidVersion": "14",
+    "processor": "ums9230",
+    "uptime": 86400
   },
   "sensors": {
     "light": 150.5
+  },
+  "autoBrightness": {
+    "enabled": false
   },
   "memory": {
     "usedPercent": 41
@@ -221,34 +229,47 @@ All entities are grouped under one HA device:
 
 | Field | Value |
 |---|---|
-| **Name** | FreeKiosk {deviceName} *(or FreeKiosk {deviceId} if no name set)* |
-| **Model** | FreeKiosk |
-| **Manufacturer** | FreeKiosk |
+| **Name** | The **Device Name** setting *(or `FreeKiosk {deviceId}` if no name set)* |
+| **Model** | `{Android model} (FreeKiosk)` |
+| **Manufacturer** | Android manufacturer *(first letter capitalised)* |
 | **SW Version** | *(app version)* |
+| **HW Version** | `Android {release} (API {level})` |
 | **Configuration URL** | `http://{localIp}:8080` |
 
 
 
 ### Entities
 
-#### Sensors (11)
+The object ID is the `{objectId}` part of the discovery topic. Each entity is published with
+`unique_id` and `object_id` set to `freekiosk_{deviceId}_{objectId}`, which gives entity IDs
+such as `sensor.freekiosk_{deviceId}_battery_level`. Sensors, binary sensors, numbers and
+switches read their value from the [state](#state) topic `.../state` through the value
+template shown; numbers, switches, buttons and texts send commands to their own `.../set/...`
+topic.
+
+#### Sensors (17)
 
 
 
-| Entity | Value Template | Device Class | Unit |
-|---|---|---|---|
-| **Battery Level** | `battery.level` | battery | % |
-| **Brightness** | `screen.brightness` | — | % |
-| **WiFi SSID** | `wifi.ssid` | — | — |
-| **WiFi Signal** | `wifi.signalLevel` | — | % |
-| **Light Sensor** | `sensors.light` | illuminance | lx |
-| **IP Address** | `device.ip` | — | — |
-| **App Version** | `device.version` | — | — |
-| **Memory Used** | `memory.usedPercent` | — | % |
-| **Storage Free** | `storage.availableMB` | — | MB |
-| **Display Mode** | `displayMode` (`webview`, `external_app` or `media_player`) | — | — |
-| **Current URL** | `webview.currentUrl` | — | — |
-| **Volume** | `audio.volume` | — | % |
+| Entity | Object ID | Value Template | Device Class | Unit |
+|---|---|---|---|---|
+| **Battery Level** | `battery_level` | `battery.level` | battery | % |
+| **Brightness** | `brightness` | `screen.brightness` | - | % |
+| **WiFi SSID** | `wifi_ssid` | `wifi.ssid` | - | - |
+| **WiFi Signal** | `wifi_signal` | `wifi.signalLevel` | - | % |
+| **Light Sensor** | `light_sensor` | `sensors.light` | illuminance | lx |
+| **IP Address** | `ip_address` | `device.ip` | - | - |
+| **App Version** | `app_version` | `device.version` | - | - |
+| **Memory Used** | `memory_used` | `memory.usedPercent` | - | % |
+| **Storage Free** | `storage_free` | `storage.availableMB` | - | MB |
+| **Current URL** | `current_url` | `webview.currentUrl` | - | - |
+| **Display Mode** *(next release, not in 2.1.0)* | `display_mode` | `displayMode` (`webview`, `external_app` or `media_player`) | - | - |
+| **Volume** | `volume` | `audio.volume` | - | % |
+| **Manufacturer** | `device_manufacturer` | `device.manufacturer` | - | - |
+| **Model** | `device_model` | `device.model` | - | - |
+| **Android Version** | `android_version` | `device.androidVersion` | - | - |
+| **Processor** | `processor` | `device.processor` | - | - |
+| **Uptime** | `uptime` | `device.uptime` | duration | s |
 
 
 
@@ -256,62 +277,62 @@ All entities are grouped under one HA device:
 
 
 
-| Entity | Value Template | Device Class |
-|---|---|---|
-| **Screen** | `screen.on` | power |
-| **Screensaver** | `screen.screensaverActive` | — |
-| **Battery Charging** | `battery.charging` | battery_charging |
-| **Kiosk Mode** | `device.kioskMode` | — |
-| **Device Owner** | `device.isDeviceOwner` | — |
-| **Motion** | `webview.motionDetected` | motion |
+| Entity | Object ID | Value Template | Device Class |
+|---|---|---|---|
+| **Screen** | `screen_on` | `screen.on` | power |
+| **Screensaver** | `screensaver_active` | `screen.screensaverActive` | - |
+| **Battery Charging** | `battery_charging` | `battery.charging` | battery_charging |
+| **Kiosk Mode** | `kiosk_mode` | `device.kioskMode` | - |
+| **Device Owner** | `device_owner` | `device.isDeviceOwner` | - |
+| **Motion** | `motion_detected` | `webview.motionDetected` | motion |
 
 
 
 #### Number Controls (2)
 
+Plus the screenshot and camera interval numbers when image publishing is on, see [Images](#-images-screenshot--camera).
 
-
-| Entity | Command Topic | Min | Max | Unit |
-|---|---|---|---|---|
-| **Brightness Control** | `.../set/brightness` | 0 | 100 | % |
-| **Volume Control** | `.../set/volume` | 0 | 100 | % |
+| Entity | Object ID | Command Topic | Value Template | Min | Max | Unit |
+|---|---|---|---|---|---|---|
+| **Brightness Control** | `brightness_control` | `.../set/brightness` | `screen.brightness` | 0 | 100 | % |
+| **Volume Control** | `volume_control` | `.../set/volume` | `audio.volume` | 0 | 100 | % |
 
 
 
 #### Switches (4)
 
+Plus the screenshot and camera auto-publish switches when image publishing is on, see [Images](#-images-screenshot--camera).
 
-
-| Entity | Command Topic | Payload |
-|---|---|---|
-| **Screen Power** | `.../set/screen` | ON / OFF |
-| **Screensaver** | `.../set/screensaver` | ON / OFF |
-| **Always-on Motion Detection** | `.../set/motion_always_on` | ON / OFF |
-| **Auto Brightness** | `.../set/auto_brightness` | ON / OFF |
+| Entity | Object ID | Command Topic | Value Template | Payload |
+|---|---|---|---|---|
+| **Screen Power** | `screen_power` | `.../set/screen` | `screen.on` | ON / OFF |
+| **Screensaver** | `screensaver` | `.../set/screensaver` | `screen.screensaverActive` | ON / OFF |
+| **Always-on Motion Detection** | `motion_always_on` | `.../set/motion_always_on` | `device.motionAlwaysOn` | ON / OFF |
+| **Auto Brightness** | `auto_brightness` | `.../set/auto_brightness` | `autoBrightness.enabled` | ON / OFF |
 
 
 
 #### Buttons (15)
 
+Plus one capture button per image stream when image publishing is on, see [Images](#-images-screenshot--camera).
 
-
-| Entity | Command Topic | Icon |
-|---|---|---|
-| **Reload** | `.../set/reload` | mdi:reload |
-| **Wake** | `.../set/wake` | mdi:alarm |
-| **Reboot** | `.../set/reboot` | mdi:restart |
-| **Clear Cache** | `.../set/clear_cache` | mdi:delete-sweep |
-| **Lock** | `.../set/lock` | mdi:lock |
-| **Open Settings** | `.../set/open_settings` | mdi:cog |
-| **Remote Up** | `.../set/remote_up` | mdi:arrow-up-bold |
-| **Remote Down** | `.../set/remote_down` | mdi:arrow-down-bold |
-| **Remote Left** | `.../set/remote_left` | mdi:arrow-left-bold |
-| **Remote Right** | `.../set/remote_right` | mdi:arrow-right-bold |
-| **Remote Select** | `.../set/remote_select` | mdi:radiobox-marked |
-| **Remote Back** | `.../set/remote_back` | mdi:arrow-left-circle |
-| **Remote Home** | `.../set/remote_home` | mdi:home |
-| **Remote Menu** | `.../set/remote_menu` | mdi:menu |
-| **Remote Play/Pause** | `.../set/remote_playpause` | mdi:play-pause |
+| Entity | Object ID | Command Topic | Icon |
+|---|---|---|---|
+| **Reload** | `reload` | `.../set/reload` | mdi:reload |
+| **Wake** | `wake` | `.../set/wake` | mdi:alarm |
+| **Reboot** | `reboot` | `.../set/reboot` | mdi:restart |
+| **Clear Cache** | `clear_cache` | `.../set/clear_cache` | mdi:delete-sweep |
+| **Lock** | `lock` | `.../set/lock` | mdi:lock |
+| **Open Settings** | `open_settings` | `.../set/open_settings` | mdi:cog |
+| **Remote Up** | `remote_up` | `.../set/remote_up` | mdi:arrow-up-bold |
+| **Remote Down** | `remote_down` | `.../set/remote_down` | mdi:arrow-down-bold |
+| **Remote Left** | `remote_left` | `.../set/remote_left` | mdi:arrow-left-bold |
+| **Remote Right** | `remote_right` | `.../set/remote_right` | mdi:arrow-right-bold |
+| **Remote Select** | `remote_select` | `.../set/remote_select` | mdi:radiobox-marked |
+| **Remote Back** | `remote_back` | `.../set/remote_back` | mdi:arrow-left-circle |
+| **Remote Home** | `remote_home` | `.../set/remote_home` | mdi:home |
+| **Remote Menu** | `remote_menu` | `.../set/remote_menu` | mdi:menu |
+| **Remote Play/Pause** | `remote_playpause` | `.../set/remote_playpause` | mdi:play-pause |
 
 
 
@@ -319,14 +340,14 @@ All entities are grouped under one HA device:
 
 
 
-| Entity | Command Topic | Description |
-|---|---|---|
-| **Navigate URL** | `.../set/url` | Navigate WebView to a URL |
-| **Text to Speech** | `.../set/tts` | Speak text aloud on the tablet |
-| **Toast Message** | `.../set/toast` | Show a toast notification on screen |
-| **Keyboard Key** | `.../set/keyboard_key` | Press a single key (e.g. `enter`, `a`, `f5`) |
-| **Keyboard Combo** | `.../set/keyboard_combo` | Press a key combination (e.g. `ctrl+c`, `alt+f4`) |
-| **Keyboard Text** | `.../set/keyboard_text` | Type a text string into focused field |
+| Entity | Object ID | Command Topic | Description |
+|---|---|---|---|
+| **Navigate URL** | `navigate_url` | `.../set/url` | Navigate WebView to a URL (shows `webview.currentUrl`) |
+| **Text to Speech** | `tts` | `.../set/tts` | Speak text aloud on the tablet |
+| **Toast Message** | `toast` | `.../set/toast` | Show a toast notification on screen |
+| **Keyboard Key** | `keyboard_key` | `.../set/keyboard_key` | Press a single key (e.g. `enter`, `a`, `f5`) |
+| **Keyboard Combo** | `keyboard_combo` | `.../set/keyboard_combo` | Press a key combination (e.g. `ctrl+c`, `alt+f4`) |
+| **Keyboard Text** | `keyboard_text` | `.../set/keyboard_text` | Type a text string into focused field |
 
 
 
@@ -385,8 +406,12 @@ They share the same topic, so both show the same picture.
 > These are still images, not a video stream. A capture takes ~1-2 s for the camera
 > (sensor warm-up), so intervals below 5 s are rejected and repeated requests within 2 s are ignored.
 
-**Total: 42 entities** auto-discovered in Home Assistant, plus up to 11 image entities when
-screenshot and camera publishing are enabled.
+**Total: 50 entities** auto-discovered in Home Assistant (17 sensors, 6 binary sensors,
+2 numbers, 4 switches, 15 buttons, 6 texts; 49 in 2.1.0, which has no Display Mode sensor),
+plus up to 13 image entities when screenshot and camera publishing are enabled: 5 for the
+screenshot (image, camera, capture button, auto-publish switch, interval number), 3 per camera
+present (image, camera, capture button) and the shared camera auto-publish switch and interval
+number.
 
 
 ## Command Reference
@@ -478,7 +503,7 @@ The MQTT client automatically reconnects when the connection is lost (WiFi drop,
 | Step | Action |
 |---|---|
 | **1** | Publishes `"online"` to the availability topic |
-| **2** | Re-publishes all 42 HA Discovery configs |
+| **2** | Re-publishes all HA Discovery configs (50, plus the enabled image entities) |
 | **3** | Re-subscribes to command topics |
 | **4** | Resumes periodic status publishing |
 
