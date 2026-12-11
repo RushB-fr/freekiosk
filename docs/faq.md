@@ -196,7 +196,7 @@
 **Q: FreeKiosk vs Fully Kiosk Browser?**
 | Feature | FreeKiosk | Fully Kiosk |
 |---------|-----------|-------------|
-| **Price** | Free | €7.90/device |
+| **Price** | Free | 8.90 € (or 10.99 US$) + tax per device, one-time ([Fully PLUS licence](https://www.fully-kiosk.com/docs/en/legal/fully-plus-license)) |
 | **Open-source** | Yes (MIT) | No |
 | **Device Owner** | Yes | Yes |
 | **Basic kiosk** | Yes | Yes |

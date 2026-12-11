@@ -7,7 +7,7 @@
 _Complete guides for deployment, automation, and integration_
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.2.17-blue.svg" alt="Version 1.2.17">
+  <a href="https://github.com/rushb-fr/freekiosk/releases/latest"><img src="https://img.shields.io/github/v/release/rushb-fr/freekiosk?label=Version&color=blue" alt="Latest stable version"></a>
   <a href="https://github.com/rushb-fr/freekiosk/releases"><img src="https://img.shields.io/github/downloads/rushb-fr/freekiosk/total.svg" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT">
   <img src="https://img.shields.io/badge/Android-8.0%2B-green.svg" alt="Android 8.0+">
