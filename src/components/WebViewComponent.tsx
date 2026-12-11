@@ -1591,7 +1591,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         ref={webViewRef}
         nativeConfig={{ component: NativeWebViewWithRef as any }}
         source={{ uri: error ? 'about:blank' : url }}
-        style={styles.webview}
+        style={[styles.webview, darkLoading && styles.webviewDark]}
         
         // User Agent - Modern Chrome on Android to avoid WAF blocks (e.g. SiteGround)
         // Custom UA takes precedence if set, otherwise use a recent Chrome stable UA
@@ -2160,6 +2160,11 @@ const styles = StyleSheet.create({
   },
   webview: { 
     flex: 1 
+  },
+  // Dark theme only: the WebView's own background, shown for a few frames while the page
+  // redraws, e.g. after the screen wakes with a new rotation. White by default.
+  webviewDark: {
+    backgroundColor: '#000',
   },
   loadingContainer: {
     position: 'absolute',

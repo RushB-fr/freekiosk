@@ -1,0 +1,8 @@
+<resources>
+
+    <!-- Background of MainActivity's window, and of the starting window Android shows while
+         MainActivity is started or brought back to the front. Black, like the boot screens
+         (activity_boot_lock.xml), instead of the light DayNight default. -->
+    <color name="launch_background">#000000</color>
+
+</resources>
