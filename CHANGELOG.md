@@ -24,6 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ***
 
+## [2.1.1] - 2026-12-11
+
+### Changed
+- 🏷️ **2.1.1-beta.1 is promoted to a stable release, with no code change.** The only differences from `v2.1.1-beta.1` are the version name (`2.1.1`) and the version code (59, so devices on the beta and on 2.1.0, code 58, see it as an update). The changes merged since the beta (media volume policies, the Back key in the page, the display mode in the status, setup QR code format 2, the Reload on Error fix) are not in this release.
+
+***
+
 ## [2.1.0] - 2026-12-04
 
 ### Changed

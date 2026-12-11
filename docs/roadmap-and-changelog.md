@@ -29,6 +29,7 @@
 
 | Version | Date | Channel | Highlights |
 |---|---|---|---|
+| **v2.1.1** | 2026-12-11 | Stable | Setup QR code, guided first launch, Japanese and fixes (promotion of 2.1.1-beta.1, no code change) |
 | **v2.1.0** | 2026-12-04 | Stable | Android TV, Digital Signage, corner taps, face wake and fixes (promotion of 2.1.0-beta.4, no code change) |
 | **v2.1.1-beta.1** | 2026-12-03 | Beta | Set up a tablet by scanning a QR code made on freekiosk.app/setup-qr, with the scanner now bundled (it also works without Google services, Cloud enrollment included); the first-launch wizard asks for "Display over other apps" so start at boot works; Japanese; a guided first launch; trusted certificates by SHA-256 fingerprint; NFC tags in Lock Mode (opt-in); the texts Android shows are translated; an OpenAPI description of the REST API; Play Store support banner and rating prompt; settings in the provisioning QR code; five MQTT commands fixed; the lock screen stays in front of the kiosk; many fixes |
 | **v2.1.0-beta.4** | 2026-11-26 | Beta | Corner taps and a remote command to reach the PIN screen; the page no longer sleeps when audio and video pause while hidden; "Only wake for a face" finds faces; `auto_wake_on_screen_off` over ADB; a second host with a self-signed certificate is proposed; REST and MQTT commands survive an ADB config restart; going back from the PIN page no longer stacks a second Kiosk screen |
