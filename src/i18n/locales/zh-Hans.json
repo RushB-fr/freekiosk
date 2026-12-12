@@ -817,7 +817,14 @@
     "preview": "预览",
     "cancel": "取消",
     "update": "更新",
-    "add": "添加"
+    "add": "添加",
+    "navButtonSize": {
+      "title": "导航按钮大小",
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "xlarge": "特大"
+    }
   },
   "components": {
     "sessionReset": {

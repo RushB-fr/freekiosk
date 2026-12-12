@@ -817,7 +817,14 @@
     "preview": "Anteprima",
     "cancel": "Annulla",
     "update": "Aggiorna",
-    "add": "Aggiungi"
+    "add": "Aggiungi",
+    "navButtonSize": {
+      "title": "Dimensione dei pulsanti di navigazione",
+      "small": "Piccola",
+      "medium": "Media",
+      "large": "Grande",
+      "xlarge": "Extra grande"
+    }
   },
   "components": {
     "sessionReset": {

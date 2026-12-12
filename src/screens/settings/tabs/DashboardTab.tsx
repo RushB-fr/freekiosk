@@ -45,6 +45,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ dashboardModeEnabled }) => 
   const [editIconValue, setEditIconValue] = useState('');
   const [editIconColor, setEditIconColor] = useState<string | undefined>(undefined);
   const [iconSize, setIconSize] = useState<DashboardIconSize>(DEFAULT_DASHBOARD_ICON_SIZE);
+  const [navButtonSize, setNavButtonSize] = useState<number>(18);
   const [navAutoHide, setNavAutoHide] = useState(false);
   const [navAutoHideSeconds, setNavAutoHideSeconds] = useState(4);
   const [swipeBetweenTiles, setSwipeBetweenTiles] = useState(false);
@@ -54,6 +55,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ dashboardModeEnabled }) => 
   useEffect(() => {
     loadTiles();
     StorageService.getDashboardIconSize().then(setIconSize);
+    StorageService.getDashboardNavButtonSize().then(setNavButtonSize);
     StorageService.getDashboardNavAutoHide().then(setNavAutoHide);
     StorageService.getDashboardNavAutoHideSeconds().then(setNavAutoHideSeconds);
     StorageService.getDashboardSwipeBetweenTiles().then(setSwipeBetweenTiles);
@@ -89,6 +91,10 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ dashboardModeEnabled }) => 
   const handleIconSizeChange = async (size: DashboardIconSize) => {
     setIconSize(size);
     await StorageService.saveDashboardIconSize(size);
+  };
+  const handleNavButtonSizeChange = async (size: number) => {
+    setNavButtonSize(size);
+    await StorageService.saveDashboardNavButtonSize(size);
   };
 
   const loadTiles = async () => {
@@ -250,6 +256,40 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ dashboardModeEnabled }) => 
             >
               <Text style={[styles.iconModeText, iconSize === size && styles.iconModeTextActive]}>
                 {t(`dashboard.iconSize.${size}`)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('dashboard.navButtonSize.title')}
+        icon="arrow-left"
+      >
+        <View style={styles.iconModeRow}>
+          {[
+            { key: 'small', value: 18 },
+            { key: 'medium', value: 26 },
+            { key: 'large', value: 32 },
+            { key: 'xlarge', value: 48 },
+          ].map(option => (
+            <TouchableOpacity
+              key={option.value}
+              style={[
+                styles.iconModeButton,
+                navButtonSize === option.value &&
+                  styles.iconModeButtonActive,
+              ]}
+              onPress={() => handleNavButtonSizeChange(option.value)}
+            >
+              <Text
+                style={[
+                  styles.iconModeText,
+                  navButtonSize === option.value &&
+                    styles.iconModeTextActive,
+                ]}
+              >
+                {t(`dashboard.navButtonSize.${option.key}`)}
               </Text>
             </TouchableOpacity>
           ))}

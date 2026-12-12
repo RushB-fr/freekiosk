@@ -233,6 +233,7 @@ export const KEYS = {
   DASHBOARD_MODE_ENABLED: '@kiosk_dashboard_mode_enabled',
   DASHBOARD_TILES: '@kiosk_dashboard_tiles',
   DASHBOARD_ICON_SIZE: '@kiosk_dashboard_icon_size',
+  DASHBOARD_NAV_BUTTON_SIZE: '@kiosk_dashboard_nav_button_size',
   DASHBOARD_NAV_AUTO_HIDE: '@kiosk_dashboard_nav_auto_hide',
   DASHBOARD_NAV_AUTO_HIDE_SECONDS: '@kiosk_dashboard_nav_auto_hide_seconds',
   DASHBOARD_SWIPE_BETWEEN_TILES: '@kiosk_dashboard_swipe_between_tiles',
@@ -581,6 +582,7 @@ export const StorageService = {
   async clearAll(): Promise<void> {
     try {
       await AsyncStorage.multiRemove([
+        KEYS.DASHBOARD_NAV_BUTTON_SIZE,
         KEYS.URL,
         KEYS.PIN,
         KEYS.AUTO_RELOAD,
@@ -3813,6 +3815,34 @@ export const StorageService = {
       return DEFAULT_DASHBOARD_ICON_SIZE;
     }
   },
+  saveDashboardNavButtonSize: async (size: number): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.DASHBOARD_NAV_BUTTON_SIZE, String(size));
+    } catch (error) {
+      console.error('Error saving dashboard navigation button size:', error);
+    }
+  },
+
+  getDashboardNavButtonSize: async (): Promise<number> => {
+    try {
+      const value = await AsyncStorage.getItem(
+        KEYS.DASHBOARD_NAV_BUTTON_SIZE
+      );
+
+      const size = value === null ? 18 : Number(value);
+
+      return Number.isFinite(size) && size >= 10 && size <= 80
+        ? size
+        : 18;
+    } catch (error) {
+      console.error(
+        'Error getting dashboard navigation button size:',
+        error
+      );
+
+      return 18;
+    }
+  },
 
   saveDashboardNavAutoHide: async (enabled: boolean): Promise<void> => {
     try {
@@ -4125,6 +4155,10 @@ export const StorageService = {
         dashboardMode: bool(KEYS.DASHBOARD_MODE_ENABLED),
         dashboardTiles: json(KEYS.DASHBOARD_TILES, []),
         dashboardIconSize: parseDashboardIconSize(str(KEYS.DASHBOARD_ICON_SIZE)),
+        dashboardNavButtonSize: num(
+          KEYS.DASHBOARD_NAV_BUTTON_SIZE,
+          18
+        ),
         dashboardNavAutoHide: {
           enabled: bool(KEYS.DASHBOARD_NAV_AUTO_HIDE),
           seconds: num(KEYS.DASHBOARD_NAV_AUTO_HIDE_SECONDS, 4),
@@ -4401,6 +4435,19 @@ export const StorageService = {
       set(KEYS.DASHBOARD_TILES, g.dashboardTiles);
       if (g.dashboardIconSize !== undefined) {
         set(KEYS.DASHBOARD_ICON_SIZE, parseDashboardIconSize(g.dashboardIconSize));
+      }
+      if (g.dashboardNavButtonSize !== undefined) {
+        const size = g.dashboardNavButtonSize;
+
+        set(
+          KEYS.DASHBOARD_NAV_BUTTON_SIZE,
+          typeof size === 'number' &&
+            Number.isFinite(size) &&
+            size >= 10 &&
+            size <= 80
+            ? size
+            : 18
+        );
       }
       const dn = g.dashboardNavAutoHide as Record<string, unknown> | undefined;
       if (dn) {

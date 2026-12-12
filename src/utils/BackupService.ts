@@ -11,6 +11,7 @@ import { hasSecurePin, getSecureApiKey, saveSecureApiKey, getSecureMqttPassword,
 
 // All storage keys to backup
 const BACKUP_KEYS = [
+  '@kiosk_dashboard_nav_button_size',
   '@kiosk_url',
   '@kiosk_auto_reload',
   '@kiosk_hide_error_url',

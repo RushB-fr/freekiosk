@@ -817,7 +817,14 @@
     "preview": "プレビュー",
     "cancel": "キャンセル",
     "update": "更新",
-    "add": "追加"
+    "add": "追加",
+    "navButtonSize": {
+      "title": "ナビゲーションボタンのサイズ",
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "xlarge": "特大"
+    }
   },
   "components": {
     "sessionReset": {

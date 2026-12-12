@@ -817,7 +817,14 @@
     "preview": "Vorschau",
     "cancel": "Abbrechen",
     "update": "Aktualisieren",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "navButtonSize": {
+      "title": "Größe der Navigationsschaltflächen",
+      "small": "Klein",
+      "medium": "Mittel",
+      "large": "Groß",
+      "xlarge": "Extra groß"
+    }
   },
   "components": {
     "sessionReset": {
