@@ -27,4 +27,14 @@
 
     <string name="channel_wake_name">Screen wake</string>
     <string name="notification_wake">Waking screen</string>
+
+    <string-array name="dynamic_calendar_components" translatable="false">
+        <item>com.android.calendar/com.android.calendar.AllInOneActivity</item>
+        <item>com.google.android.calendar/com.android.calendar.AllInOneActivity</item>
+        <item>org.lineageos.etar/com.android.calendar.AllInOneActivity</item>
+    </string-array>
+    <string-array name="dynamic_clock_components" translatable="false">
+        <item>com.android.deskclock/com.android.deskclock.DeskClock</item>
+        <item>com.google.android.deskclock/com.android.deskclock.DeskClock</item>
+    </string-array>
 </resources>
