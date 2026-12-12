@@ -12,6 +12,13 @@ dependency is added or removed, update it in the same pull request.
 | [PDF.js](https://github.com/mozilla/pdf.js) | 3.11.174 | `android/app/src/main/assets/pdfjs/pdf.min.js`, `pdf.worker.min.js` | Apache-2.0 | Copyright 2023 Mozilla Foundation |
 | [Material Design Icons](https://pictogrammers.com/library/mdi/) font (as packaged by react-native-vector-icons 10.3.0, which builds it from MDI 6.5.95) | 6.5.95 | `MaterialCommunityIcons.ttf`, copied into the APK at build time (`android/app/build.gradle`) | Apache-2.0 (Pictogrammers Free License: the icons and the fonts are Apache-2.0) | Pictogrammers; the font file itself carries no copyright line |
 | [BlazeFace short range](https://developers.google.com/edge/mediapipe/solutions/vision/face_detector) face detection model, from MediaPipe | as published by MediaPipe | `android/app/src/main/assets/blaze_face_short_range.tflite` | Apache-2.0 | The MediaPipe authors (Google) |
+| [Launcher3 clock icon logic](https://github.com/LineageOS/android_frameworks_libs_systemui/blob/lineage-24.0/iconloaderlib/src/com/android/launcher3/icons/ClockDrawableWrapper.kt) | lineage-24.0 | `android/app/src/main/java/com/freekiosk/ClockIconDrawable.kt` | Apache-2.0 | Copyright (C) 2019 The Android Open Source Project |
+| [Launcher3 calendar icon logic](https://github.com/LineageOS/android_frameworks_libs_systemui/blob/lineage-24.0/iconloaderlib/src/com/android/launcher3/icons/IconProvider.java) | lineage-24.0 | `android/app/src/main/java/com/freekiosk/CalendarIconDrawable.kt` | Apache-2.0 | Copyright (C) 2019 The Android Open Source Project |
+
+The Launcher3 icon logic is modified for FreeKiosk: metadata loading, clock-hand levels, and
+calendar day selection are adapted to a native React Native image view, without Launcher3's
+bitmap cache, theming, or icon-shape dependencies. Compatible clock and calendar apps supply
+the artwork; other apps retain their PNG icons.
 
 **PDF.js is not modified.** The two files are byte for byte the ones in the `pdfjs-dist@3.11.174` package
 (`build/pdf.min.js` and `build/pdf.worker.min.js`), checked by SHA-256 on 2026-11-17:
@@ -131,7 +138,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### Apache License 2.0 (PDF.js, Material Design Icons, AndroidX, HiveMQ MQTT Client, LiteRT, the BlazeFace model)
+### Apache License 2.0 (PDF.js, Material Design Icons, Launcher3 icon logic, AndroidX, HiveMQ MQTT Client, LiteRT, the BlazeFace model)
 
 ```
 
