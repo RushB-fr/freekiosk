@@ -195,8 +195,8 @@
       "timeoutHint": "Tiempo en segundos antes de volver a la página de inicio (5-3600)",
       "resetOnLoad": "Reiniciar el temporizador al cargar una página",
       "resetOnLoadHint": "Reiniciar el temporizador de inactividad cuando se carga una nueva página en el WebView",
-      "clearCache": "Borrar la caché al volver",
-      "clearCacheHint": "Borrar la caché del WebView al volver a la página de inicio (recarga completa)",
+      "clearCache": "Restablecer la sesión al volver",
+      "clearCacheHint": "Al volver a la página de inicio, borra las cookies, la caché y los datos de los sitios, para que la siguiente persona empiece sin sesión iniciada. Si se usó la propia página de inicio, también se restablece.",
       "scrollTop": "Desplazar arriba en la página de inicio",
       "scrollTopHint": "Desplazar suavemente al principio de la página si ya estás en la página de inicio",
       "info": "El temporizador se reinicia con cada toque.\nSi ya estás en la página de inicio y el desplazamiento arriba está activado, la página se desplaza hacia arriba.\nDesactivado durante la rotación de URL, el planificador de URL y el protector de pantalla."

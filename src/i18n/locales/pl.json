@@ -195,8 +195,8 @@
       "timeoutHint": "Czas w sekundach przed powrotem do strony startowej (5-3600)",
       "resetOnLoad": "Resetuj licznik po wczytaniu strony",
       "resetOnLoadHint": "Uruchom ponownie licznik braku aktywności, gdy w WebView wczyta się nowa strona",
-      "clearCache": "Wyczyść pamięć podręczną przy powrocie",
-      "clearCacheHint": "Wyczyść pamięć podręczną WebView przy powrocie do strony startowej (pełne przeładowanie)",
+      "clearCache": "Resetuj sesję przy powrocie",
+      "clearCacheHint": "Przy powrocie do strony startowej usuwa pliki cookie, pamięć podręczną i dane witryn, aby następna osoba zaczynała wylogowana. Jeśli używano samej strony startowej, ona też zostaje zresetowana.",
       "scrollTop": "Przewiń do góry na stronie startowej",
       "scrollTopHint": "Płynnie przewiń do góry strony, gdy strona startowa jest już wyświetlana",
       "info": "Licznik resetuje się przy każdym dotknięciu.\nJeśli strona startowa jest już wyświetlana i włączono przewijanie do góry, strona zostanie przewinięta w górę.\nWyłączone podczas rotacji URL, harmonogramu URL i wygaszacza ekranu."

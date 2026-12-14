@@ -195,8 +195,8 @@
       "timeoutHint": "Tempo em segundos antes de voltar à página inicial (5-3600)",
       "resetOnLoad": "Reiniciar o timer ao carregar página",
       "resetOnLoadHint": "Reiniciar o timer de inatividade quando uma nova página carregar no WebView",
-      "clearCache": "Limpar cache ao voltar",
-      "clearCacheHint": "Limpar o cache do WebView ao voltar à página inicial (recarregamento completo)",
+      "clearCache": "Redefinir a sessão ao voltar",
+      "clearCacheHint": "Ao voltar à página inicial, apaga cookies, cache e dados dos sites, para que a próxima pessoa comece desconectada. Se a própria página inicial foi usada, ela também é redefinida.",
       "scrollTop": "Rolar para o topo na página inicial",
       "scrollTopHint": "Rolar suavemente de volta ao topo da página quando já estiver na página inicial",
       "info": "O timer reinicia a cada toque na tela.\nSe já estiver na página inicial e a rolagem para o topo estiver ativada, a página vai rolar para cima.\nDesativado durante a rotação de URLs, o agendador de URLs e o protetor de tela."

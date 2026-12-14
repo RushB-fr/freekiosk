@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- 🧹 **"Clear Cache on Return" now resets the session, and is renamed "Reset the session on return" (#475).** Since v1.2.6 the setting was saved but the inactivity return never read it, so cookies, cache and web storage survived the return to the start page. With it on, the return now clears them the way the Session Reset button does, then loads the start page; on the start page itself it does so only after someone tapped the page. Asked for in #482.
 - 🔁 **Reload on Error no longer gets stuck on "Loading..." after a fast load failure.** A retry changed the WebView `source` to `about:blank` and back, and react-native-webview skips a source equal to the current URL, which after a fast failure is the failed URL (Chromium's error page). The retry now mounts a fresh WebView, which always loads its first source (#462).
 
 ***

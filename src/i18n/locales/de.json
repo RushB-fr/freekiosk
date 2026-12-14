@@ -195,8 +195,8 @@
       "timeoutHint": "Zeit in Sekunden bis zur Rückkehr zur Startseite (5-3600)",
       "resetOnLoad": "Timer beim Laden einer Seite zurücksetzen",
       "resetOnLoadHint": "Den Inaktivitäts-Timer neu starten, wenn in der WebView eine neue Seite geladen wird",
-      "clearCache": "Cache bei Rückkehr leeren",
-      "clearCacheHint": "Den WebView-Cache leeren, wenn zur Startseite zurückgekehrt wird (vollständiges Neuladen)",
+      "clearCache": "Sitzung bei Rückkehr zurücksetzen",
+      "clearCacheHint": "Beim Zurückkehren zur Startseite Cookies, Cache und Websitedaten löschen, damit die nächste Person abgemeldet beginnt. Wurde die Startseite selbst benutzt, wird auch sie zurückgesetzt.",
       "scrollTop": "Auf der Startseite nach oben scrollen",
       "scrollTopHint": "Sanft an den Seitenanfang scrollen, wenn man bereits auf der Startseite ist",
       "info": "Der Timer wird bei jeder Berührung zurückgesetzt.\nIst man bereits auf der Startseite und das Scrollen nach oben ist aktiviert, scrollt die Seite nach oben.\nDeaktiviert während URL-Rotation, URL-Planer und Bildschirmschoner."

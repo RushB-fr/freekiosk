@@ -525,7 +525,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   // #156: end the current visitor's session. The native call wipes the WebView cache,
   // cookies and web storage and resolves once the cookies are really gone; only then does
   // the remount load the start URL, so the new page cannot read the old session.
-  const handleResetSession = useCallback(async (): Promise<void> => {
+  // Also used by the inactivity return when "Clear Cache on Return" is on (#475).
+  const wipeWebViewSession = useCallback(async (): Promise<void> => {
     try {
       await HttpServerModule?.clearWebViewSession?.();
     } catch (error) {
@@ -534,9 +535,13 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     // The HTTP cache is wiped on a background thread that the native call does not wait
     // for. A page requested during that window fails with ERR_CONTENT_LENGTH_MISMATCH.
     await new Promise<void>(resolve => setTimeout(resolve, 3000));
+  }, []);
+
+  const handleResetSession = useCallback(async (): Promise<void> => {
+    await wipeWebViewSession();
     setUrl(baseUrl);
     setWebViewKey(prev => prev + 1);
-  }, [baseUrl]);
+  }, [baseUrl, wipeWebViewSession]);
 
   // Cloud sync: start heartbeat loop on mount, reload settings on config push
   useEffect(() => {
@@ -2696,6 +2701,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   // Simple approach: use a single ref for the "last user interaction" timestamp
   // A single useEffect manages the timer based on all relevant state
   const lastUserInteractionRef = useRef<number>(Date.now());
+  // #475: a tap on the page since the session was last wiped. On the start page, "Clear
+  // Cache on Return" wipes only after someone has used it (a login form can sit on the
+  // start address), rather than reloading an untouched page every time the delay runs out.
+  // Taps only: scrolls and navigations are also reported by the page itself.
+  const tappedSinceSessionWipeRef = useRef<boolean>(false);
 
   const clearInactivityReturnTimer = useCallback(() => {
     if (inactivityReturnTimerRef.current) {
@@ -2776,12 +2786,27 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       console.log(`[InactivityReturn] tick — elapsed=${Math.round(elapsed/1000)}s / ${inactivityReturnDelay}s, currentWebViewUrl="${currentWebViewUrlRef.current}"`);
       if (elapsed >= delayMs) {
         // Time's up — check if we need to return
+        // #475: "Clear Cache on Return" wipes cookies, cache and web storage like the
+        // Session Reset button, and only then shows the start page, so the next visitor
+        // cannot reach the previous one's session.
+        const wipeThen = (show: () => void) => {
+          if (!inactivityReturnClearCache) {
+            show();
+            return;
+          }
+          console.log('[InactivityReturn] Clearing the session before returning');
+          tappedSinceSessionWipeRef.current = false;
+          wipeWebViewSession().then(show);
+        };
+
         if (dashboardModeEnabled && !dashboardShowGrid) {
           // Dashboard mode: return to grid and reset webview for next tile open
           console.log(`[InactivityReturn] 🔄 RETURNING to dashboard grid NOW`);
-          setDashboardShowGrid(true);
-          setWebViewKey(prev => prev + 1);
-          setKeptTileIds([]);
+          wipeThen(() => {
+            setDashboardShowGrid(true);
+            setWebViewKey(prev => prev + 1);
+            setKeptTileIds([]);
+          });
         } else if (baseUrl) {
           const currentUrl = currentWebViewUrlRef.current || url;
           const normalizedCurrent = currentUrl.replace(/\/+$/, '').toLowerCase();
@@ -2790,7 +2815,13 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
           console.log(`[InactivityReturn] TIME'S UP — currentUrl="${normalizedCurrent}" vs baseUrl="${normalizedBase}" — same=${normalizedCurrent === normalizedBase}`);
 
           if (normalizedCurrent === normalizedBase) {
-            if (inactivityReturnScrollTop && webViewRef.current) {
+            if (inactivityReturnClearCache && tappedSinceSessionWipeRef.current) {
+              console.log('[InactivityReturn] Start page was used, clearing the session');
+              wipeThen(() => {
+                setUrl(baseUrl);
+                setWebViewKey(prev => prev + 1);
+              });
+            } else if (inactivityReturnScrollTop && webViewRef.current) {
               console.log('[InactivityReturn] Already on start page — scrolling to top');
               webViewRef.current.scrollToTop();
             } else {
@@ -2800,8 +2831,10 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
             console.log(`[InactivityReturn] 🔄 RETURNING to start page NOW`);
             // Always force a full WebView reload — because setUrl alone won't work
             // when the WebView navigated internally (url state hasn't changed)
-            setUrl(baseUrl);
-            setWebViewKey(prev => prev + 1);
+            wipeThen(() => {
+              setUrl(baseUrl);
+              setWebViewKey(prev => prev + 1);
+            });
           }
         }
         // Reset timestamp and schedule next check
@@ -2817,7 +2850,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     inactivityReturnTimerRef.current = setTimeout(tick, delayMs);
 
     return () => clearInactivityReturnTimer();
-  }, [inactivityReturnEnabled, inactivityReturnDelay, inactivityReturnClearCache, inactivityReturnScrollTop, displayMode, baseUrl, url, isFocused, urlRotationEnabled, urlRotationList.length, activeScheduledEvent, dashboardModeEnabled, dashboardShowGrid]);
+  }, [inactivityReturnEnabled, inactivityReturnDelay, inactivityReturnClearCache, inactivityReturnScrollTop, displayMode, baseUrl, url, isFocused, urlRotationEnabled, urlRotationList.length, activeScheduledEvent, dashboardModeEnabled, dashboardShowGrid, wipeWebViewSession]);
 
   // Ref for 5-tap debounce (prevent multiple events per tap)
   const lastTapTimeRef = useRef<number>(0);
@@ -2901,6 +2934,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       }
     } else {
       markUserInteraction();
+      if (event?.isTap) tappedSinceSessionWipeRef.current = true;
     }
 
     // N-tap detection for WebView/MediaPlayer mode - Only count dedicated 'tap' events from clicks
