@@ -195,8 +195,8 @@
       "timeoutHint": "Temps en secondes avant le retour à la page de démarrage (5-3600)",
       "resetOnLoad": "Réinitialiser le minuteur au chargement de page",
       "resetOnLoadHint": "Redémarrer le minuteur d'inactivité quand une nouvelle page se charge dans la WebView",
-      "clearCache": "Vider le cache au retour",
-      "clearCacheHint": "Vider le cache de la WebView en revenant à la page de démarrage (rechargement complet)",
+      "clearCache": "Réinitialiser la session au retour",
+      "clearCacheHint": "En revenant à la page de démarrage, efface les cookies, le cache et les données des sites : la personne suivante arrive déconnectée. Si la page de démarrage elle-même a été utilisée, elle est aussi réinitialisée.",
       "scrollTop": "Remonter en haut sur la page de démarrage",
       "scrollTopHint": "Remonter en douceur en haut de la page si déjà sur la page de démarrage",
       "info": "Le minuteur se réinitialise à chaque interaction tactile.\nSi déjà sur la page de démarrage et que le retour en haut est activé, la page remontera.\nDésactivé pendant la rotation d'URL, le planificateur d'URL et l'économiseur d'écran."

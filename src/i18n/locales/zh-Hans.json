@@ -195,8 +195,8 @@
       "timeoutHint": "返回起始页前的等待时间，单位为秒（5-3600）",
       "resetOnLoad": "页面加载时重置计时器",
       "resetOnLoadHint": "WebView 中加载新页面时重新开始闲置计时",
-      "clearCache": "返回时清除缓存",
-      "clearCacheHint": "返回起始页时清除 WebView 缓存（完全重新加载）",
+      "clearCache": "返回时重置会话",
+      "clearCacheHint": "返回起始页时清除 Cookie、缓存和网站数据，让下一位使用者以未登录状态开始。如果起始页本身被使用过，也会被重置。",
       "scrollTop": "在起始页滚动到顶部",
       "scrollTopHint": "已在起始页时，平滑滚动回页面顶部",
       "info": "每次触摸都会重置计时器。\n如果已在起始页且启用了滚动到顶部，页面将向上滚动。\n在 URL 轮换、URL 计划和屏幕保护程序期间禁用。"

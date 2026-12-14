@@ -195,8 +195,8 @@
       "timeoutHint": "Time in seconds before returning to start page (5-3600)",
       "resetOnLoad": "Reset Timer on Page Load",
       "resetOnLoadHint": "Restart the inactivity timer when a new page loads within the WebView",
-      "clearCache": "Clear Cache on Return",
-      "clearCacheHint": "Clear the WebView cache when returning to the start page (full reload)",
+      "clearCache": "Reset the session on return",
+      "clearCacheHint": "When returning to the start page, clear cookies, cache and site data, so the next person starts signed out. If the start page itself was used, it is reset too.",
       "scrollTop": "Scroll to Top on Start Page",
       "scrollTopHint": "Smoothly scroll back to the top of the page when already on the start page",
       "info": "The timer resets on every touch interaction.\nIf already on the start page and scroll-to-top is enabled, the page will scroll up.\nDisabled during URL Rotation, URL Planner, and Screensaver."

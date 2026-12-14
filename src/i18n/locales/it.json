@@ -195,8 +195,8 @@
       "timeoutHint": "Tempo in secondi prima del ritorno alla pagina iniziale (5-3600)",
       "resetOnLoad": "Reimposta il timer al caricamento della pagina",
       "resetOnLoadHint": "Riavvia il timer di inattività quando una nuova pagina si carica nella WebView",
-      "clearCache": "Svuota la cache al ritorno",
-      "clearCacheHint": "Svuota la cache della WebView al ritorno alla pagina iniziale (ricaricamento completo)",
+      "clearCache": "Reimposta la sessione al ritorno",
+      "clearCacheHint": "Al ritorno alla pagina iniziale, cancella cookie, cache e dati dei siti, così la persona successiva parte disconnessa. Se è stata usata la pagina iniziale stessa, viene reimpostata anche quella.",
       "scrollTop": "Scorri in alto nella pagina iniziale",
       "scrollTopHint": "Torna dolcemente in cima alla pagina quando sei già nella pagina iniziale",
       "info": "Il timer si azzera a ogni tocco.\nSe sei già nella pagina iniziale e lo scorrimento in alto è attivo, la pagina scorrerà verso l'alto.\nDisattivato durante la rotazione URL, il pianificatore URL e il Salvaschermo."

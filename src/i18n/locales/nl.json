@@ -195,8 +195,8 @@
       "timeoutHint": "Tijd in seconden voordat wordt teruggekeerd naar de startpagina (5-3600)",
       "resetOnLoad": "Timer resetten bij laden van pagina",
       "resetOnLoadHint": "Start de inactiviteitstimer opnieuw wanneer er een nieuwe pagina in de WebView laadt",
-      "clearCache": "Cache wissen bij terugkeren",
-      "clearCacheHint": "Wis de WebView-cache bij het terugkeren naar de startpagina (volledig opnieuw laden)",
+      "clearCache": "Sessie resetten bij terugkeren",
+      "clearCacheHint": "Bij het terugkeren naar de startpagina worden cookies, cache en sitegegevens gewist, zodat de volgende persoon uitgelogd begint. Is de startpagina zelf gebruikt, dan wordt ook die gereset.",
       "scrollTop": "Naar boven scrollen op de startpagina",
       "scrollTopHint": "Soepel terug naar boven scrollen als je al op de startpagina bent",
       "info": "De timer wordt bij elke aanraking gereset.\nAls je al op de startpagina bent en naar boven scrollen is ingeschakeld, scrolt de pagina omhoog.\nUitgeschakeld tijdens URL-rotatie, de URL-planner en de schermbeveiliging."
