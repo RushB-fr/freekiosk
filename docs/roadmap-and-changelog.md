@@ -29,6 +29,7 @@
 
 | Version | Date | Channel | Highlights |
 |---|---|---|---|
+| **v2.2.0-beta.1** | 2026-12-15 | Beta | FreeKiosk Cloud in one tap at the first launch and one scanner for setup and cloud QR codes; more settings in the setup QR code; media volume policies; Back key through the page history; bigger dashboard navigation buttons; Reload on Error and Reset the session on return fixed |
 | **v2.1.1** | 2026-12-11 | Stable | Setup QR code, guided first launch, Japanese and fixes (promotion of 2.1.1-beta.1, no code change) |
 | **v2.1.0** | 2026-12-04 | Stable | Android TV, Digital Signage, corner taps, face wake and fixes (promotion of 2.1.0-beta.4, no code change) |
 | **v2.1.1-beta.1** | 2026-12-03 | Beta | Set up a tablet by scanning a QR code made on freekiosk.app/setup-qr, with the scanner now bundled (it also works without Google services, Cloud enrollment included); the first-launch wizard asks for "Display over other apps" so start at boot works; Japanese; a guided first launch; trusted certificates by SHA-256 fingerprint; NFC tags in Lock Mode (opt-in); the texts Android shows are translated; an OpenAPI description of the REST API; Play Store support banner and rating prompt; settings in the provisioning QR code; five MQTT commands fixed; the lock screen stays in front of the kiosk; many fixes |
