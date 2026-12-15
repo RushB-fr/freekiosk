@@ -45,6 +45,7 @@ import { classifyScannedCode } from '../utils/scannedCode';
 import type { CloudEnrollmentCode } from '../utils/scannedCode';
 import { grantSettingsAccess } from '../utils/authState';
 import { CLOUD_ENABLED } from '../config/features';
+import { cloudSignupLink } from '../utils/cloudLinks';
 import {
   TAP_RADIUS_DP,
   WIZARD_PIN_MAX,
@@ -63,7 +64,6 @@ type LockChoice = 'lock' | 'later';
 type Props = { navigation: NativeStackNavigationProp<RootStackParamList, 'Setup'> };
 
 const GUIDE_URL = 'https://freekiosk.app/docs/installation/';
-const CLOUD_URL = 'https://cloud.freekiosk.app';
 
 /** Key of the label of each orientation in the display settings (display.orientation.*). */
 const ORIENTATION_LABEL: Record<NonNullable<SetupQrConfig['orientation']>, string> = {
@@ -450,7 +450,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
           <SettingsButton title={t('setup.welcome.cloudConnect')} icon="cloud-sync" onPress={() => openCloudSettings()} style={styles.gap} />
           <Text style={styles.cardHint}>{t('setup.welcome.cloudPin')}</Text>
           {!Platform.isTV && (
-            <TouchableOpacity onPress={() => openLink(CLOUD_URL)} style={styles.linkButton}>
+            <TouchableOpacity onPress={() => openLink(cloudSignupLink('first_launch'))} style={styles.linkButton}>
               <Text style={styles.link}>{t('components.webView.cloudDiscover')}</Text>
             </TouchableOpacity>
           )}
