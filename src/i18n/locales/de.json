@@ -666,7 +666,9 @@
       "unknownError": "Unbekannter Fehler",
       "leaveConfirmTitle": "Cloud-Verwaltung verlassen",
       "leaveConfirmMessage": "Dadurch wird das Gerät von der Cloud getrennt und alle FreeKiosk-Einstellungen werden gelöscht.\n\nFortfahren?",
-      "unenroll": "Abmelden"
+      "unenroll": "Abmelden",
+      "whereIsCode": "Das Registrierungs-Token wird in Ihrem FreeKiosk-Cloud-Dashboard angezeigt, wenn Sie ein Gerät hinzufügen. Noch kein Konto? Erstellen Sie eines auf cloud.freekiosk.app.",
+      "openCloud": "FreeKiosk Cloud öffnen"
     },
     "updates": {
       "title": "Updates",
@@ -1624,7 +1626,18 @@
       "startTv": "Diesen Fernseher einrichten",
       "cloudConnect": "Mit FreeKiosk Cloud verbinden",
       "advanced": "Ich kenne FreeKiosk: alle Einstellungen öffnen",
-      "scanQr": "Einrichtungs-QR-Code scannen"
+      "cloudPin": "Jetzt keine PIN wählen: Solange Sie keine eigene festlegen, lautet die PIN der Einstellungen 1234."
+    },
+    "scan": {
+      "title": "QR-Code scannen",
+      "text": "Hier funktionieren zwei Arten von Codes.",
+      "setupTitle": "Ein Einrichtungscode von freekiosk.app",
+      "setupText": "Erstellt auf freekiosk.app/setup-qr/: die anzuzeigende Seite, die PIN und einige Einstellungen in einem Scan.",
+      "cloudTitle": "Ein FreeKiosk-Cloud-Code",
+      "cloudText": "Wird in Ihrem FreeKiosk-Cloud-Dashboard angezeigt, wenn Sie ein Gerät hinzufügen: Dieses Gerät wird Teil Ihrer Flotte.",
+      "open": "Kamera öffnen",
+      "hint": "Richten Sie die Kamera auf einen Einrichtungscode oder einen FreeKiosk-Cloud-Code",
+      "unknown": "Dies ist weder ein FreeKiosk-Einrichtungscode noch ein FreeKiosk-Cloud-Code."
     },
     "url": {
       "title": "Welche Seite soll angezeigt werden?",
@@ -1684,11 +1697,11 @@
       "openSettings": "Zuerst die Einstellungen öffnen",
       "bootTitle": "Der Start beim Hochfahren braucht noch eine Berechtigung",
       "bootText": "Ohne „Über anderen Apps einblenden“ verhindert Android, dass FreeKiosk nach einem Neustart startet. Erlaube es und komm dann hierher zurück.",
-      "bootAllow": "Erlauben"
+      "bootAllow": "Erlauben",
+      "cloudTitle": "Mehrere Geräte? Verwalten Sie alle über FreeKiosk Cloud"
     },
     "qr": {
       "title": "Einrichtungs-QR-Code",
-      "hint": "Richte die Kamera auf den Einrichtungs-QR-Code von freekiosk.app/setup-qr/",
       "apply": "Diese Einrichtung verwenden",
       "on": "an",
       "off": "aus",

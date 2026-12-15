@@ -666,7 +666,9 @@
       "unknownError": "Errore sconosciuto",
       "leaveConfirmTitle": "Esci dalla gestione cloud",
       "leaveConfirmMessage": "Il dispositivo verrà scollegato dal cloud e tutte le impostazioni di FreeKiosk verranno cancellate.\n\nContinuare?",
-      "unenroll": "Annulla registrazione"
+      "unenroll": "Annulla registrazione",
+      "whereIsCode": "Il token di registrazione compare nella dashboard di FreeKiosk Cloud quando aggiungi un dispositivo. Non hai ancora un account? Creane uno su cloud.freekiosk.app.",
+      "openCloud": "Apri FreeKiosk Cloud"
     },
     "updates": {
       "title": "Aggiornamenti",
@@ -1625,7 +1627,18 @@
       "startTv": "Configura questa TV",
       "cloudConnect": "Collegati a FreeKiosk Cloud",
       "advanced": "Conosco FreeKiosk: apri tutte le impostazioni",
-      "scanQr": "Scansiona un codice QR di configurazione"
+      "cloudPin": "Nessun PIN da scegliere ora: finché non ne imposti uno, il PIN delle impostazioni è 1234."
+    },
+    "scan": {
+      "title": "Scansiona un codice QR",
+      "text": "Qui funzionano due tipi di codice.",
+      "setupTitle": "Un codice di configurazione da freekiosk.app",
+      "setupText": "Creato su freekiosk.app/setup-qr/: la pagina da mostrare, il PIN e alcune impostazioni, in una sola scansione.",
+      "cloudTitle": "Un codice FreeKiosk Cloud",
+      "cloudText": "Mostrato nella dashboard di FreeKiosk Cloud quando aggiungi un dispositivo: questo dispositivo entra nella tua flotta.",
+      "open": "Apri la fotocamera",
+      "hint": "Inquadra un codice di configurazione o un codice FreeKiosk Cloud",
+      "unknown": "Non è né un codice di configurazione FreeKiosk né un codice FreeKiosk Cloud."
     },
     "url": {
       "title": "Quale pagina mostrare?",
@@ -1685,11 +1698,11 @@
       "openSettings": "Apri prima le impostazioni",
       "bootTitle": "L’avvio all’accensione richiede un altro permesso",
       "bootText": "Senza «Visualizza sopra altre app», Android impedisce a FreeKiosk di avviarsi dopo un riavvio. Consentilo, poi torna qui.",
-      "bootAllow": "Consenti"
+      "bootAllow": "Consenti",
+      "cloudTitle": "Più dispositivi? Gestiscili tutti da FreeKiosk Cloud"
     },
     "qr": {
       "title": "Codice QR di configurazione",
-      "hint": "Inquadra il codice QR di configurazione creato su freekiosk.app/setup-qr/",
       "apply": "Usa questa configurazione",
       "on": "attivo",
       "off": "disattivo",

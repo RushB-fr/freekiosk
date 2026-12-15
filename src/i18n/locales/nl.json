@@ -666,7 +666,9 @@
       "unknownError": "Onbekende fout",
       "leaveConfirmTitle": "Cloudbeheer verlaten",
       "leaveConfirmMessage": "Hiermee wordt het apparaat losgekoppeld van de cloud en worden alle FreeKiosk-instellingen gewist.\n\nDoorgaan?",
-      "unenroll": "Afmelden"
+      "unenroll": "Afmelden",
+      "whereIsCode": "Het registratietoken staat in je FreeKiosk Cloud-dashboard wanneer je een apparaat toevoegt. Nog geen account? Maak er een aan op cloud.freekiosk.app.",
+      "openCloud": "FreeKiosk Cloud openen"
     },
     "updates": {
       "title": "Updates",
@@ -1624,7 +1626,18 @@
       "startTv": "Deze tv instellen",
       "cloudConnect": "Verbinden met FreeKiosk Cloud",
       "advanced": "Ik ken FreeKiosk: alle instellingen openen",
-      "scanQr": "Scan een QR-code voor de configuratie"
+      "cloudPin": "Nu geen pincode kiezen: zolang je er zelf geen instelt, is de pincode van de instellingen 1234."
+    },
+    "scan": {
+      "title": "QR-code scannen",
+      "text": "Hier werken twee soorten codes.",
+      "setupTitle": "Een instelcode van freekiosk.app",
+      "setupText": "Gemaakt op freekiosk.app/setup-qr/: de pagina om te tonen, de pincode en enkele instellingen, in één scan.",
+      "cloudTitle": "Een FreeKiosk Cloud-code",
+      "cloudText": "Staat in je FreeKiosk Cloud-dashboard wanneer je een apparaat toevoegt: dit apparaat komt bij je vloot.",
+      "open": "Camera openen",
+      "hint": "Richt de camera op een instelcode of een FreeKiosk Cloud-code",
+      "unknown": "Dit is geen FreeKiosk-instelcode en geen FreeKiosk Cloud-code."
     },
     "url": {
       "title": "Welke pagina moet het tonen?",
@@ -1684,11 +1697,11 @@
       "openSettings": "Eerst de instellingen openen",
       "bootTitle": "Starten bij opstarten heeft nog één toestemming nodig",
       "bootText": "Zonder “Weergeven over andere apps” voorkomt Android dat FreeKiosk na een herstart start. Sta het toe en kom dan terug.",
-      "bootAllow": "Toestaan"
+      "bootAllow": "Toestaan",
+      "cloudTitle": "Meerdere apparaten? Beheer ze allemaal vanuit FreeKiosk Cloud"
     },
     "qr": {
       "title": "QR-code voor de configuratie",
-      "hint": "Richt de camera op de configuratie-QR-code van freekiosk.app/setup-qr/",
       "apply": "Deze configuratie gebruiken",
       "on": "aan",
       "off": "uit",

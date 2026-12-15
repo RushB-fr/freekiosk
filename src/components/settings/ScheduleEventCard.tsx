@@ -64,7 +64,7 @@ const ScheduleEventCard: React.FC<ScheduleEventCardProps> = ({
         <View style={styles.header}>
           <View style={styles.titleRow}>
             <Icon 
-              name={event.type === 'recurring' ? 'calendar-repeat' : 'calendar-today'} 
+              name={event.type === 'recurring' ? 'calendar-sync' : 'calendar-today'} 
               size={18} 
               color={event.enabled ? Colors.primary : Colors.textDisabled} 
               style={styles.typeIcon}

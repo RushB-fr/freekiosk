@@ -17,7 +17,8 @@ export type RootStackParamList = {
   Setup: undefined;
   // initialTab: the Settings tab to open once the PIN is entered (e.g. 'advanced' for Cloud)
   Pin: { initialTab?: string } | undefined;
-  Settings: { initialTab?: string } | undefined;
+  // cloudToken/cloudUrl: a FreeKiosk Cloud code scanned at the first launch, to enroll straight away
+  Settings: { initialTab?: string; cloudToken?: string; cloudUrl?: string } | undefined;
   BlockingOverlays: undefined;
 };
 

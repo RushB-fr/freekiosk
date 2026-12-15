@@ -666,7 +666,9 @@
       "unknownError": "未知错误",
       "leaveConfirmTitle": "退出云端管理",
       "leaveConfirmMessage": "此操作将断开设备与云端的连接，并清除所有 FreeKiosk 设置。\n\n是否继续？",
-      "unenroll": "取消注册"
+      "unenroll": "取消注册",
+      "whereIsCode": "添加设备时，注册令牌会显示在您的 FreeKiosk Cloud 控制台中。还没有账户？请在 cloud.freekiosk.app 创建。",
+      "openCloud": "打开 FreeKiosk Cloud"
     },
     "updates": {
       "title": "更新",
@@ -1624,7 +1626,18 @@
       "startTv": "设置这台电视",
       "cloudConnect": "连接到 FreeKiosk Cloud",
       "advanced": "我了解 FreeKiosk：打开全部设置",
-      "scanQr": "扫描设置二维码"
+      "cloudPin": "现在无需设置 PIN：在您设置自己的 PIN 之前，设置界面的 PIN 为 1234。"
+    },
+    "scan": {
+      "title": "扫描二维码",
+      "text": "这里可以使用两种二维码。",
+      "setupTitle": "来自 freekiosk.app 的配置码",
+      "setupText": "在 freekiosk.app/setup-qr/ 生成：要显示的页面、PIN 和一些设置，扫一次即可。",
+      "cloudTitle": "FreeKiosk Cloud 二维码",
+      "cloudText": "添加设备时显示在您的 FreeKiosk Cloud 控制台中：本设备将加入您的设备群组。",
+      "open": "打开相机",
+      "hint": "将相机对准配置码或 FreeKiosk Cloud 二维码",
+      "unknown": "这既不是 FreeKiosk 配置码，也不是 FreeKiosk Cloud 二维码。"
     },
     "url": {
       "title": "要显示哪个页面？",
@@ -1684,11 +1697,11 @@
       "openSettings": "先打开设置",
       "bootTitle": "开机自动启动还需要一项权限",
       "bootText": "没有“显示在其他应用上层”权限，Android 会阻止 FreeKiosk 在重启后自动启动。请允许该权限，然后返回此处。",
-      "bootAllow": "允许"
+      "bootAllow": "允许",
+      "cloudTitle": "有多台设备？在 FreeKiosk Cloud 中统一管理"
     },
     "qr": {
       "title": "设置二维码",
-      "hint": "将相机对准在 freekiosk.app/setup-qr/ 生成的设置二维码",
       "apply": "使用此设置",
       "on": "开",
       "off": "关",

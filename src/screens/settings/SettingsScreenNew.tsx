@@ -69,7 +69,7 @@ type SettingsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList
 
 interface SettingsScreenProps {
   navigation: SettingsScreenNavigationProp;
-  route?: { params?: { initialTab?: string } };
+  route?: { params?: { initialTab?: string; cloudToken?: string; cloudUrl?: string } };
 }
 
 // Import Icon types
@@ -2544,6 +2544,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onRemoveDeviceOwner={handleRemoveDeviceOwner}
             kioskEnabled={kioskEnabled}
             onRestoreComplete={loadSettings}
+            cloudPrefill={route?.params?.cloudToken ? { token: route.params.cloudToken, url: route.params.cloudUrl } : undefined}
           />
         );
       
@@ -2626,8 +2627,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
         </View>
       </View>
 
-      {/* Cloud banner: hidden once the tablet is enrolled or the banner is closed */}
-      <CloudPromoBanner onConnect={() => setActiveTab('advanced')} refreshKey={activeTab} />
+      {/* Cloud banner: hidden once the tablet is enrolled or the banner is closed, and on the Advanced tab, where the Cloud section already is */}
+      {activeTab !== 'advanced' && <CloudPromoBanner onConnect={() => setActiveTab('advanced')} refreshKey={activeTab} />}
 
       {/* Support banner: Play Store build only, shown once after a few openings */}
       {showSupportBanner && (

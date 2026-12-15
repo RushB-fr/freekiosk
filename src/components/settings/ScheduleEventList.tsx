@@ -114,7 +114,7 @@ const ScheduleEventList: React.FC<ScheduleEventListProps> = ({
           onPress={onAddRecurring}
           disabled={!canAddMore || disabled}
         >
-          <Icon name="calendar-repeat" size={18} color={(!canAddMore || disabled) ? Colors.textDisabled : Colors.primary} style={styles.addButtonIcon} />
+          <Icon name="calendar-sync" size={18} color={(!canAddMore || disabled) ? Colors.textDisabled : Colors.primary} style={styles.addButtonIcon} />
           <Text style={[
             styles.addButtonText,
             (!canAddMore || disabled) && styles.addButtonTextDisabled,

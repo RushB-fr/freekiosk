@@ -666,7 +666,9 @@
       "unknownError": "Erreur inconnue",
       "leaveConfirmTitle": "Quitter la gestion cloud",
       "leaveConfirmMessage": "Ceci déconnectera l'appareil du cloud et effacera tous les réglages de FreeKiosk.\n\nContinuer ?",
-      "unenroll": "Désenrôler"
+      "unenroll": "Désenrôler",
+      "whereIsCode": "Le jeton d'enrôlement s'affiche dans votre tableau de bord FreeKiosk Cloud quand vous ajoutez un appareil. Pas encore de compte ? Créez-en un sur cloud.freekiosk.app.",
+      "openCloud": "Ouvrir FreeKiosk Cloud"
     },
     "updates": {
       "title": "Mises à jour",
@@ -1624,7 +1626,18 @@
       "startTv": "Configurer cette TV",
       "cloudConnect": "Se connecter à FreeKiosk Cloud",
       "advanced": "Je connais FreeKiosk : ouvrir tous les réglages",
-      "scanQr": "Scanner un QR code de configuration"
+      "cloudPin": "Pas de code PIN à choisir maintenant : tant que vous n'en définissez pas, le code PIN des réglages est 1234."
+    },
+    "scan": {
+      "title": "Scanner un QR code",
+      "text": "Deux sortes de code fonctionnent ici.",
+      "setupTitle": "Un code de configuration de freekiosk.app",
+      "setupText": "Créé sur freekiosk.app/setup-qr/ : la page à afficher, le code PIN et quelques réglages, en un seul scan.",
+      "cloudTitle": "Un code FreeKiosk Cloud",
+      "cloudText": "Affiché dans votre tableau de bord FreeKiosk Cloud quand vous ajoutez un appareil : cet appareil rejoint votre flotte.",
+      "open": "Ouvrir la caméra",
+      "hint": "Visez un code de configuration ou un code FreeKiosk Cloud",
+      "unknown": "Ce n'est ni un code de configuration FreeKiosk, ni un code FreeKiosk Cloud."
     },
     "url": {
       "title": "Quelle page afficher ?",
@@ -1684,11 +1697,11 @@
       "openSettings": "Ouvrir d'abord les réglages",
       "bootTitle": "Le démarrage au lancement de l’appareil demande une autorisation de plus",
       "bootText": "Sans « Affichage par-dessus les autres applications », Android empêche FreeKiosk de démarrer après un redémarrage. Autorisez-le, puis revenez ici.",
-      "bootAllow": "Autoriser"
+      "bootAllow": "Autoriser",
+      "cloudTitle": "Plusieurs appareils ? Gérez-les tous depuis FreeKiosk Cloud"
     },
     "qr": {
       "title": "QR code de configuration",
-      "hint": "Dirigez la caméra vers le QR code de configuration créé sur freekiosk.app/setup-qr/",
       "apply": "Utiliser cette configuration",
       "on": "activé",
       "off": "désactivé",

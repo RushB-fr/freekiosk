@@ -666,7 +666,9 @@
       "unknownError": "不明なエラー",
       "leaveConfirmTitle": "クラウド管理を終了",
       "leaveConfirmMessage": "端末をクラウドから切断し、FreeKiosk のすべての設定を消去します。\n\n続行しますか？",
-      "unenroll": "登録を解除"
+      "unenroll": "登録を解除",
+      "whereIsCode": "登録トークンは、端末を追加すると FreeKiosk Cloud のダッシュボードに表示されます。アカウントをお持ちでない場合は、cloud.freekiosk.app で作成してください。",
+      "openCloud": "FreeKiosk Cloud を開く"
     },
     "updates": {
       "title": "アップデート",
@@ -1624,7 +1626,18 @@
       "startTv": "このテレビを設定",
       "cloudConnect": "FreeKiosk Cloud に接続",
       "advanced": "FreeKiosk に慣れている方：すべての設定を開く",
-      "scanQr": "設定用QRコードをスキャン"
+      "cloudPin": "今は PIN を決める必要はありません。独自の PIN を設定するまで、設定画面の PIN は 1234 です。"
+    },
+    "scan": {
+      "title": "QR コードをスキャン",
+      "text": "ここでは 2 種類のコードが使えます。",
+      "setupTitle": "freekiosk.app のセットアップコード",
+      "setupText": "freekiosk.app/setup-qr/ で作成します。表示するページ、PIN、いくつかの設定を 1 回のスキャンで読み込みます。",
+      "cloudTitle": "FreeKiosk Cloud のコード",
+      "cloudText": "端末を追加すると FreeKiosk Cloud のダッシュボードに表示されます。この端末があなたの端末群に加わります。",
+      "open": "カメラを開く",
+      "hint": "セットアップコードまたは FreeKiosk Cloud のコードにカメラを向けてください",
+      "unknown": "FreeKiosk のセットアップコードでも FreeKiosk Cloud のコードでもありません。"
     },
     "url": {
       "title": "どのページを表示しますか？",
@@ -1684,11 +1697,11 @@
       "openSettings": "先に設定を開く",
       "bootTitle": "起動時の自動開始にはもう 1 つ権限が必要です",
       "bootText": "「他のアプリの上に重ねて表示」を許可しないと、Android は再起動後の FreeKiosk の起動を止めます。許可してから、ここに戻ってください。",
-      "bootAllow": "許可"
+      "bootAllow": "許可",
+      "cloudTitle": "端末が複数ありますか？ FreeKiosk Cloud でまとめて管理できます"
     },
     "qr": {
       "title": "設定用QRコード",
-      "hint": "freekiosk.app/setup-qr/ で作成した設定用QRコードにカメラを向けてください",
       "apply": "この設定を使う",
       "on": "オン",
       "off": "オフ",

@@ -7,6 +7,9 @@
  * the settings and lets the user practise the gesture. Nothing is saved before "Start the kiosk",
  * so leaving half way leaves the tablet as it was.
  *
+ * FreeKiosk Cloud is the second choice of the welcome screen and opens its settings at once, without
+ * a PIN step. Scanning is a corner icon: one scanner reads a setup code or a cloud code (scannedCode.ts).
+ *
  * Works with a touch screen and with the remote of an Android TV (every control is focusable,
  * and the last screen explains the Back key instead of the tap gesture).
  */
@@ -36,8 +39,11 @@ import { saveSecureApiKey, saveSecurePin } from '../utils/secureStorage';
 import QrScannerModal from '../components/QrScannerModal';
 import OverlayPermissionModule from '../utils/OverlayPermissionModule';
 import { OVERLAY_GRANT_COMMAND } from '../components/settings/TvBootPermissionNotice';
-import { carriesSecrets, parseSetupQr } from '../utils/setupQr';
+import { carriesSecrets } from '../utils/setupQr';
 import type { SetupQrConfig, SetupQrSettingValue } from '../utils/setupQr';
+import { classifyScannedCode } from '../utils/scannedCode';
+import type { CloudEnrollmentCode } from '../utils/scannedCode';
+import { grantSettingsAccess } from '../utils/authState';
 import { CLOUD_ENABLED } from '../config/features';
 import {
   TAP_RADIUS_DP,
@@ -52,7 +58,7 @@ import type { TapState } from '../utils/setupWizard';
 
 const { KioskModule } = NativeModules;
 
-type Step = 'welcome' | 'qr' | 'url' | 'pin' | 'alive' | 'lock' | 'ready';
+type Step = 'welcome' | 'scan' | 'qr' | 'url' | 'pin' | 'alive' | 'lock' | 'ready';
 type LockChoice = 'lock' | 'later';
 type Props = { navigation: NativeStackNavigationProp<RootStackParamList, 'Setup'> };
 
@@ -110,7 +116,6 @@ const FLOW: Step[] = ['url', 'pin', 'alive', 'lock', 'ready'];
 const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>('welcome');
-  const [cloudIntent, setCloudIntent] = useState(false);
 
   // A configuration read from a setup QR code (see setupQr.ts). While it is set, the wizard skips
   // the steps the code already answers; nothing is saved before "Start the kiosk", as usual.
@@ -184,6 +189,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       case 'welcome':
         return true;
       case 'url':
+      case 'scan':
         setStep('welcome');
         return true;
       case 'pin':
@@ -195,7 +201,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
           setChosenPin(null);
           setFirstPin(null);
           setPin('');
-          setStep(cloudIntent ? 'welcome' : qrConfig ? 'qr' : 'url');
+          setStep(qrConfig ? 'qr' : 'url');
         }
         return true;
       case 'alive':
@@ -227,7 +233,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       default:
         return true;
     }
-  }, [step, chosenPin, firstPin, cloudIntent, qrConfig]);
+  }, [step, chosenPin, firstPin, qrConfig]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', goBack);
@@ -277,35 +283,27 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
     setPinError(undefined);
-    if (cloudIntent) {
-      // Cloud path: the PIN is all the wizard needs, the settings (Advanced > Cloud) do the rest.
-      setBusy(true);
-      try {
-        const saved = await saveSecurePin(pin);
-        if (!saved) {
-          setFirstPin(null);
-          setPin('');
-          setPinError(t('setup.pin.errorSave'));
-          return;
-        }
-        await StorageService.savePin('');
-        await markSetupDone();
-        // Through the PIN screen, like any later visit to the settings: the kiosk screen drops the
-        // settings access when it appears, so a direct jump to the settings would be refused.
-        navigation.reset({ index: 1, routes: [{ name: 'Kiosk' }, { name: 'Pin', params: { initialTab: 'advanced' } }] });
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
     setChosenPin(pin);
     setStep(qrConfig ? 'ready' : 'alive');
   };
 
-  /** A code was scanned: check it, then show what it would apply (nothing is applied yet). */
+  /**
+   * A code was scanned. A FreeKiosk Cloud code goes straight to the enrollment; a setup code is
+   * checked, then its summary is shown (nothing is applied yet).
+   */
   const onQrScanned = (raw: string): void => {
     setScanning(false);
-    const result = parseSetupQr(raw);
+    const scanned = classifyScannedCode(raw);
+    if (scanned.kind === 'unknown') {
+      setQrError(t('setup.scan.unknown'));
+      return;
+    }
+    if (scanned.kind === 'cloud') {
+      setQrError(undefined);
+      openCloudSettings(scanned.code);
+      return;
+    }
+    const result = scanned.result;
     if (!result.ok) {
       setQrError(
         t(`setup.qr.error.${result.error}`, { field: result.field ?? '' }),
@@ -384,14 +382,8 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       if (destination === 'kiosk') {
         navigation.reset({ index: 0, routes: [{ name: 'Kiosk' }] });
       } else {
-        // Through the PIN screen (see above): the PIN just chosen is the one to enter.
-        navigation.reset({
-          index: 1,
-          routes: [
-            { name: 'Kiosk' },
-            { name: 'Pin', params: destination === 'cloud' ? { initialTab: 'advanced' } : undefined },
-          ],
-        });
+        // The PIN was chosen a moment ago: no need to type it again.
+        openSettingsDirectly(destination === 'cloud' ? { initialTab: 'advanced' } : undefined);
       }
     } catch (error) {
       console.warn('[SetupWizard] Saving failed:', error);
@@ -401,19 +393,30 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  const openAdvancedSettings = async (): Promise<void> => {
-    // Someone who knows FreeKiosk: the usual way in (PIN screen, then all the settings).
-    await markSetupDone();
-    navigation.reset({ index: 1, routes: [{ name: 'Kiosk' }, { name: 'Pin' }] });
+  /**
+   * Opens the settings without the PIN screen. Only from here: on a fresh install there is no PIN
+   * yet (the PIN screen would ask for the default, 1234), or the wizard has just saved the one the
+   * user chose. The settings are the only screen in the stack: the kiosk screen revokes the access
+   * when it mounts, and every way out of the settings resets to the kiosk anyway.
+   */
+  const openSettingsDirectly = (params?: RootStackParamList['Settings']): void => {
+    grantSettingsAccess();
+    navigation.reset({ index: 0, routes: [{ name: 'Settings', params }] });
   };
 
-  const startCloudPath = (): void => {
-    setCloudIntent(true);
-    setStep('pin');
-    setPin('');
-    setFirstPin(null);
-    setChosenPin(null);
-    setPinError(undefined);
+  const openAdvancedSettings = async (): Promise<void> => {
+    // Someone who knows FreeKiosk: all the settings, with the default PIN until they set their own.
+    await markSetupDone();
+    openSettingsDirectly();
+  };
+
+  /**
+   * The cloud path: straight to Advanced > Cloud, with no PIN to choose (the cloud replaces the
+   * local settings at enrollment anyway). Not marked as set up: until the tablet is enrolled, a
+   * restart shows the welcome screen again. A scanned cloud code is passed on to enroll at once.
+   */
+  const openCloudSettings = (code?: CloudEnrollmentCode): void => {
+    openSettingsDirectly({ initialTab: 'advanced', cloudToken: code?.token, cloudUrl: code?.url });
   };
 
   const openLink = (target: string): void => {
@@ -437,27 +440,15 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
         style={styles.gap}
         hasTVPreferredFocus={Platform.isTV}
       />
-      {!Platform.isTV && (
-        <SettingsButton
-          title={t('setup.welcome.scanQr')}
-          icon="qrcode-scan"
-          variant="outline"
-          onPress={() => {
-            setQrError(undefined);
-            setScanning(true);
-          }}
-          style={styles.gapSmall}
-        />
-      )}
-      {qrError !== undefined && <Text style={styles.errorText}>{qrError}</Text>}
       {CLOUD_ENABLED && (
-        <View style={styles.card}>
+        <View style={[styles.card, styles.cloudCard]}>
           <View style={styles.cardHeader}>
-            <Icon name="cloud-cog" size={22} color={Colors.primary} style={styles.cardIcon} />
+            <Icon name="cloud-outline" size={22} color={Colors.primary} style={styles.cardIcon} />
             <Text style={styles.cardTitle}>{t('components.webView.cloudTitle')}</Text>
           </View>
           <Text style={styles.cardText}>{t('components.webView.cloudText')}</Text>
-          <SettingsButton title={t('setup.welcome.cloudConnect')} variant="outline" onPress={startCloudPath} style={styles.gapSmall} />
+          <SettingsButton title={t('setup.welcome.cloudConnect')} icon="cloud-sync" onPress={() => openCloudSettings()} style={styles.gap} />
+          <Text style={styles.cardHint}>{t('setup.welcome.cloudPin')}</Text>
           {!Platform.isTV && (
             <TouchableOpacity onPress={() => openLink(CLOUD_URL)} style={styles.linkButton}>
               <Text style={styles.link}>{t('components.webView.cloudDiscover')}</Text>
@@ -468,6 +459,42 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       <TouchableOpacity onPress={openAdvancedSettings} style={styles.linkButton}>
         <Text style={styles.link}>{t('setup.welcome.advanced')}</Text>
       </TouchableOpacity>
+    </>
+  );
+
+  /** What can be scanned here, before the camera opens: a setup code or a FreeKiosk Cloud code. */
+  const renderScan = (): React.ReactNode => (
+    <>
+      <Icon name="qrcode-scan" size={48} color={Colors.primary} style={styles.readyIcon} />
+      <Text style={styles.title}>{t('setup.scan.title')}</Text>
+      <Text style={styles.text}>{t('setup.scan.text')}</Text>
+      <View style={styles.option}>
+        <Icon name="web" size={26} color={Colors.primary} style={styles.optionIcon} />
+        <View style={styles.optionBody}>
+          <Text style={styles.optionTitle}>{t('setup.scan.setupTitle')}</Text>
+          <Text style={styles.optionText}>{t('setup.scan.setupText')}</Text>
+        </View>
+      </View>
+      {CLOUD_ENABLED && (
+        <View style={styles.option}>
+          <Icon name="cloud-outline" size={26} color={Colors.primary} style={styles.optionIcon} />
+          <View style={styles.optionBody}>
+            <Text style={styles.optionTitle}>{t('setup.scan.cloudTitle')}</Text>
+            <Text style={styles.optionText}>{t('setup.scan.cloudText')}</Text>
+          </View>
+        </View>
+      )}
+      <SettingsButton
+        title={t('setup.scan.open')}
+        icon="camera"
+        size="large"
+        onPress={() => {
+          setQrError(undefined);
+          setScanning(true);
+        }}
+        style={styles.gap}
+      />
+      {qrError !== undefined && <Text style={styles.errorText}>{qrError}</Text>}
     </>
   );
 
@@ -688,18 +715,19 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
         {saveError && <Text style={styles.errorText}>{saveError}</Text>}
 
         <SettingsButton title={t('setup.ready.start')} icon="play" size="large" onPress={() => finish('kiosk')} loading={busy} style={styles.gap} hasTVPreferredFocus={Platform.isTV} />
-        <SettingsButton title={t('setup.ready.openSettings')} variant="outline" onPress={() => finish('settings')} disabled={busy} style={styles.gapSmall} />
 
         {CLOUD_ENABLED && (
-          <View style={styles.card}>
+          <View style={[styles.card, styles.cloudCard]}>
             <View style={styles.cardHeader}>
-              <Icon name="cloud-cog" size={22} color={Colors.primary} style={styles.cardIcon} />
-              <Text style={styles.cardTitle}>{t('components.webView.cloudTitle')}</Text>
+              <Icon name="cloud-outline" size={22} color={Colors.primary} style={styles.cardIcon} />
+              <Text style={styles.cardTitle}>{t('setup.ready.cloudTitle')}</Text>
             </View>
             <Text style={styles.cardText}>{t('components.webView.cloudText')}</Text>
-            <SettingsButton title={t('setup.welcome.cloudConnect')} variant="outline" onPress={() => finish('cloud')} disabled={busy} style={styles.gapSmall} />
+            <SettingsButton title={t('setup.welcome.cloudConnect')} icon="cloud-sync" onPress={() => finish('cloud')} disabled={busy} style={styles.gap} />
           </View>
         )}
+
+        <SettingsButton title={t('setup.ready.openSettings')} variant="outline" onPress={() => finish('settings')} disabled={busy} style={styles.gap} />
       </>
     );
   };
@@ -762,6 +790,8 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     switch (step) {
       case 'welcome':
         return renderWelcome();
+      case 'scan':
+        return renderScan();
       case 'qr':
         return renderQr();
       case 'url':
@@ -781,7 +811,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.column}>
-          {step !== 'welcome' && !cloudIntent && !qrConfig && stepNumber > 0 && (
+          {step !== 'welcome' && !qrConfig && stepNumber > 0 && (
             <Text style={styles.progress}>{t('setup.progress', { current: stepNumber, total: FLOW.length })}</Text>
           )}
           {/* key: a new step is a new tree, so what asks for the TV focus (autoFocus, hasTVPreferredFocus) gets it again */}
@@ -790,7 +820,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
             visible={scanning}
             onClose={() => setScanning(false)}
             onScanned={onQrScanned}
-            hint={t('setup.qr.hint')}
+            hint={t('setup.scan.hint')}
           />
           {step !== 'welcome' && (
             <TouchableOpacity onPress={goBack} style={styles.linkButton} disabled={busy}>
@@ -799,6 +829,21 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
           )}
         </View>
       </ScrollView>
+      {/* Scanning is a shortcut for those who prepared a code: a corner icon, not a main choice. No camera on a TV. */}
+      {step === 'welcome' && !Platform.isTV && (
+        <TouchableOpacity
+          onPress={() => {
+            setQrError(undefined);
+            setStep('scan');
+          }}
+          style={styles.scanCorner}
+          accessibilityRole="button"
+          accessibilityLabel={t('setup.scan.title')}
+          testID="setup-scan-corner"
+        >
+          <Icon name="qrcode-scan" size={26} color={Colors.primary} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -855,6 +900,8 @@ const styles = StyleSheet.create({
   linkButtonLeft: { alignSelf: 'flex-start', paddingVertical: Spacing.sm },
   link: { fontSize: 15, fontWeight: '600', color: Colors.primary },
   card: { marginTop: Spacing.xl, padding: Spacing.lg, borderRadius: Spacing.cardRadius, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  cloudCard: { borderWidth: 2, borderColor: Colors.primary, backgroundColor: Colors.primaryLight },
+  scanCorner: { position: 'absolute', top: Spacing.lg, right: Spacing.lg, padding: Spacing.sm, borderRadius: 24, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.xs },
   qrNote: { marginTop: Spacing.lg, marginBottom: 0 },
   cardIcon: { marginRight: Spacing.sm },
