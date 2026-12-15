@@ -666,7 +666,9 @@
       "unknownError": "Erro desconhecido",
       "leaveConfirmTitle": "Sair do gerenciamento pela nuvem",
       "leaveConfirmMessage": "Isto vai desconectar o dispositivo da nuvem e apagar todas as configurações do FreeKiosk.\n\nContinuar?",
-      "unenroll": "Cancelar registro"
+      "unenroll": "Cancelar registro",
+      "whereIsCode": "O token de registro aparece no painel do FreeKiosk Cloud quando você adiciona um dispositivo. Ainda não tem conta? Crie uma em cloud.freekiosk.app.",
+      "openCloud": "Abrir o FreeKiosk Cloud"
     },
     "updates": {
       "title": "Atualizações",
@@ -1624,7 +1626,18 @@
       "startTv": "Configurar esta TV",
       "cloudConnect": "Conectar ao FreeKiosk Cloud",
       "advanced": "Conheço o FreeKiosk: abrir todas as configurações",
-      "scanQr": "Escanear um QR code de configuração"
+      "cloudPin": "Nenhum PIN para escolher agora: até você definir o seu, o PIN das configurações é 1234."
+    },
+    "scan": {
+      "title": "Escanear um QR code",
+      "text": "Dois tipos de código funcionam aqui.",
+      "setupTitle": "Um código de configuração do freekiosk.app",
+      "setupText": "Criado em freekiosk.app/setup-qr/: a página a exibir, o PIN e algumas configurações, em uma só leitura.",
+      "cloudTitle": "Um código do FreeKiosk Cloud",
+      "cloudText": "Exibido no painel do FreeKiosk Cloud quando você adiciona um dispositivo: este dispositivo entra na sua frota.",
+      "open": "Abrir a câmera",
+      "hint": "Aponte a câmera para um código de configuração ou um código do FreeKiosk Cloud",
+      "unknown": "Este não é um código de configuração do FreeKiosk nem um código do FreeKiosk Cloud."
     },
     "url": {
       "title": "Qual página deve mostrar?",
@@ -1684,11 +1697,11 @@
       "openSettings": "Abrir as configurações primeiro",
       "bootTitle": "Iniciar na inicialização precisa de mais uma permissão",
       "bootText": "Sem “Sobrepor a outros apps”, o Android impede o FreeKiosk de iniciar após uma reinicialização. Permita e volte aqui.",
-      "bootAllow": "Permitir"
+      "bootAllow": "Permitir",
+      "cloudTitle": "Vários dispositivos? Gerencie todos pelo FreeKiosk Cloud"
     },
     "qr": {
       "title": "QR code de configuração",
-      "hint": "Aponte a câmera para o QR code de configuração criado em freekiosk.app/setup-qr/",
       "apply": "Usar esta configuração",
       "on": "ativado",
       "off": "desativado",

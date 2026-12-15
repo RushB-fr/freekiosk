@@ -73,3 +73,8 @@ export function openStoreListing(): Promise<LinkResult> {
 export function contactSupport(): Promise<LinkResult> {
   return openOrCopy([SUPPORT_MAIL_URL], SUPPORT_ADDRESS);
 }
+
+/** A web page in the browser, or its address copied when Lock Mode refuses the browser. */
+export function openWebPage(url: string): Promise<LinkResult> {
+  return openOrCopy([url], url);
+}

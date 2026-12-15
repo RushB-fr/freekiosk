@@ -69,7 +69,7 @@ type SettingsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList
 
 interface SettingsScreenProps {
   navigation: SettingsScreenNavigationProp;
-  route?: { params?: { initialTab?: string } };
+  route?: { params?: { initialTab?: string; cloudToken?: string; cloudUrl?: string } };
 }
 
 // Import Icon types
@@ -2544,6 +2544,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onRemoveDeviceOwner={handleRemoveDeviceOwner}
             kioskEnabled={kioskEnabled}
             onRestoreComplete={loadSettings}
+            cloudPrefill={route?.params?.cloudToken ? { token: route.params.cloudToken, url: route.params.cloudUrl } : undefined}
           />
         );
       

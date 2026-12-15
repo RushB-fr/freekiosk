@@ -214,6 +214,7 @@ export type IconName =
   | 'content-save'
   | 'cloud-check'
   | 'cloud-cog'
+  | 'cloud-sync'
   | 'lock-reset'
   | 'shield-alert'
   | 'shield-off'

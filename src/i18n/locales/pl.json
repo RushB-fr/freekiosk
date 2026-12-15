@@ -666,7 +666,9 @@
       "unknownError": "Nieznany błąd",
       "leaveConfirmTitle": "Opuść zarządzanie z chmury",
       "leaveConfirmMessage": "Urządzenie zostanie odłączone od chmury, a wszystkie ustawienia FreeKiosk zostaną wyczyszczone.\n\nKontynuować?",
-      "unenroll": "Wyrejestruj"
+      "unenroll": "Wyrejestruj",
+      "whereIsCode": "Token rejestracji wyświetla się w panelu FreeKiosk Cloud po dodaniu urządzenia. Nie masz jeszcze konta? Załóż je na cloud.freekiosk.app.",
+      "openCloud": "Otwórz FreeKiosk Cloud"
     },
     "updates": {
       "title": "Aktualizacje",
@@ -1626,7 +1628,18 @@
       "startTv": "Skonfiguruj ten telewizor",
       "cloudConnect": "Połącz z FreeKiosk Cloud",
       "advanced": "Znam FreeKiosk: otwórz wszystkie ustawienia",
-      "scanQr": "Zeskanuj kod QR konfiguracji"
+      "cloudPin": "Nie trzeba teraz wybierać PIN-u: dopóki nie ustawisz własnego, PIN ustawień to 1234."
+    },
+    "scan": {
+      "title": "Zeskanuj kod QR",
+      "text": "Działają tu dwa rodzaje kodów.",
+      "setupTitle": "Kod konfiguracji z freekiosk.app",
+      "setupText": "Utworzony na freekiosk.app/setup-qr/: strona do wyświetlania, PIN i kilka ustawień w jednym skanie.",
+      "cloudTitle": "Kod FreeKiosk Cloud",
+      "cloudText": "Wyświetlany w panelu FreeKiosk Cloud po dodaniu urządzenia: to urządzenie dołącza do Twojej floty.",
+      "open": "Otwórz aparat",
+      "hint": "Skieruj aparat na kod konfiguracji lub kod FreeKiosk Cloud",
+      "unknown": "To nie jest ani kod konfiguracji FreeKiosk, ani kod FreeKiosk Cloud."
     },
     "url": {
       "title": "Jaką stronę wyświetlić?",
@@ -1686,11 +1699,11 @@
       "openSettings": "Najpierw otwórz ustawienia",
       "bootTitle": "Uruchamianie przy starcie wymaga jeszcze jednego uprawnienia",
       "bootText": "Bez „Wyświetlania nad innymi aplikacjami” Android blokuje uruchomienie FreeKiosk po restarcie. Zezwól na to i wróć tutaj.",
-      "bootAllow": "Zezwól"
+      "bootAllow": "Zezwól",
+      "cloudTitle": "Kilka urządzeń? Zarządzaj wszystkimi z FreeKiosk Cloud"
     },
     "qr": {
       "title": "Kod QR konfiguracji",
-      "hint": "Skieruj aparat na kod QR konfiguracji utworzony na freekiosk.app/setup-qr/",
       "apply": "Użyj tej konfiguracji",
       "on": "włączone",
       "off": "wyłączone",

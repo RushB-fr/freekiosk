@@ -19,7 +19,11 @@ import { CertificateInfo } from '../../../utils/CertificateModule';
 import AccessibilityModule from '../../../utils/AccessibilityModule';
 import { CloudSyncService } from '../../../utils/CloudSyncService';
 import { CLOUD_ENABLED } from '../../../config/features';
-import { IS_PLAY_STORE_BUILD, openStoreListing, contactSupport, LinkResult, PLAY_STORE_WEB_URL, SUPPORT_ADDRESS } from '../../../utils/InAppReview';
+import { IS_PLAY_STORE_BUILD, openStoreListing, contactSupport, openWebPage, LinkResult, PLAY_STORE_WEB_URL, SUPPORT_ADDRESS } from '../../../utils/InAppReview';
+import { parseCloudEnrollmentQr } from '../../../utils/scannedCode';
+import type { CloudEnrollmentCode } from '../../../utils/scannedCode';
+
+const DEFAULT_CLOUD_URL = 'https://cloud.freekiosk.app';
 import QrScannerModal from '../../../components/QrScannerModal';
 import PermissionWizard from '../../../components/PermissionWizard';
 import Icon from '../../../components/Icon';
@@ -61,6 +65,9 @@ interface AdvancedTabProps {
   
   // Backup/Restore
   onRestoreComplete?: () => void;
+
+  // A FreeKiosk Cloud code scanned at the first launch: enroll with it as soon as the tab opens
+  cloudPrefill?: CloudEnrollmentCode;
 }
 
 const AdvancedTab: React.FC<AdvancedTabProps> = ({
@@ -83,6 +90,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   onRemoveDeviceOwner,
   kioskEnabled,
   onRestoreComplete,
+  cloudPrefill,
 }) => {
   const { t } = useTranslation();
 
@@ -99,7 +107,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   // Cloud management state
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [orgName, setOrgName] = useState<string | null>(null);
-  const [cloudUrl, setCloudUrl] = useState('https://cloud.freekiosk.app');
+  const [cloudUrl, setCloudUrl] = useState(DEFAULT_CLOUD_URL);
   const [enrollToken, setEnrollToken] = useState('');
   const [enrolling, setEnrolling] = useState(false);
   const [unenrolling, setUnenrolling] = useState(false);
@@ -140,12 +148,22 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
       } else {
         setIsEnrolled(false);
         setOrgName(null);
+        // A cloud code scanned at the first launch: fill the fields and ask to enroll at once.
+        if (cloudPrefill?.token) {
+          const url = cloudPrefill.url || DEFAULT_CLOUD_URL;
+          setCloudUrl(url);
+          setEnrollToken(cloudPrefill.token);
+          handleEnroll(url, cloudPrefill.token);
+        }
       }
     });
+  // Once, on mount: the prefill comes from the navigation that opened the settings.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleEnroll = () => {
-    if (!cloudUrl.trim() || !enrollToken.trim()) {
+  // url/token given: a code scanned at the first launch, before the fields' state has caught up.
+  const handleEnroll = (url: string = cloudUrl, token: string = enrollToken) => {
+    if (!url.trim() || !token.trim()) {
       Alert.alert(t('advanced.cloud.missingFieldsTitle'), t('advanced.cloud.missingFieldsMessage'));
       return;
     }
@@ -160,7 +178,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
           onPress: async () => {
             setEnrolling(true);
             const PC = NativeModules.PlatformConstants as any;
-            const result = await CloudSyncService.enroll(cloudUrl.trim(), enrollToken.trim(), {
+            const result = await CloudSyncService.enroll(url.trim(), token.trim(), {
               model: PC?.Model ?? '',
               manufacturer: PC?.Manufacturer ?? '',
               android_version: PC?.Release ?? '',
@@ -186,28 +204,13 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
     );
   };
 
-  // Fill the enrollment fields from a scanned QR. The cloud dashboard encodes the bare
-  // token; we also tolerate a structured payload (JSON {url,token} or "url|token") so a
-  // future richer QR can fill the server URL too.
+  // Fill the enrollment fields from a scanned QR (formats in scannedCode.ts). Anything else is
+  // put in the token field as it is, so the person sees what was read.
   const handleScanned = (raw: string) => {
     setShowScanner(false);
-    const data = raw.trim();
-    let url: string | undefined;
-    let token = data;
-    try {
-      const obj = JSON.parse(data);
-      if (obj && (obj.token || obj.url)) {
-        url = typeof obj.url === 'string' ? obj.url : undefined;
-        token = obj.token != null ? String(obj.token) : '';
-      }
-    } catch {
-      if (data.includes('|')) {
-        const [u, t] = data.split('|');
-        url = u;
-        token = t;
-      }
-    }
-    if (url) setCloudUrl(url);
+    const code = parseCloudEnrollmentQr(raw);
+    if (code?.url) setCloudUrl(code.url);
+    const token = code ? code.token : raw.trim();
     if (token) setEnrollToken(token);
   };
 
@@ -293,6 +296,15 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
                 {t('advanced.cloud.zeroTouchInfo')}
               </Text>
             </SettingsInfoBox>
+            <Text style={styles.infoText}>{t('advanced.cloud.whereIsCode')}</Text>
+            {!Platform.isTV && (
+              <SettingsButton
+                title={t('advanced.cloud.openCloud')}
+                icon="open-in-new"
+                variant="outline"
+                onPress={async () => notifyIfCopied(await openWebPage(DEFAULT_CLOUD_URL), DEFAULT_CLOUD_URL)}
+              />
+            )}
             <SettingsInput
               label={t('advanced.cloud.cloudUrl')}
               icon="server"
@@ -321,7 +333,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
               title={enrolling ? t('advanced.cloud.enrolling') : t('advanced.cloud.enrollDevice')}
               icon="upload"
               variant="primary"
-              onPress={handleEnroll}
+              onPress={() => handleEnroll()}
               disabled={enrolling}
               loading={enrolling}
             />

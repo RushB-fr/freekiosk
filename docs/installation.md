@@ -200,9 +200,11 @@ For one tablet or a whole fleet, you can skip the setup questions by scanning a 
 
 1. Make the code on [freekiosk.app/setup-qr](https://freekiosk.app/setup-qr/). It is generated in your browser: nothing you type is sent to a server.
 2. Install FreeKiosk and open it for the first time.
-3. On the welcome screen, tap **Scan a setup QR code** (tablets and phones with a camera; not offered on Android TV).
+3. On the welcome screen, tap the **scan icon** at the top right, then **Open the camera** (tablets and phones with a camera; not offered on Android TV).
 4. Read the summary of what the code sets, then tap **Use this setup**.
 5. If the code has no PIN, choose one on the device.
+
+The same scanner also reads the enrollment QR code of FreeKiosk Cloud (shown in the dashboard when you add a device): the device then opens Settings > Advanced > Cloud with the token filled in and asks to enroll.
 
 The scan is offered at the first launch only: a device that is already set up keeps its settings.
 
