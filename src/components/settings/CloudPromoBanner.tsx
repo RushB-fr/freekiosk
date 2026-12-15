@@ -48,7 +48,7 @@ const CloudPromoBanner: React.FC<CloudPromoBannerProps> = ({ onConnect, refreshK
 
   return (
     <View style={styles.container} testID="cloud-promo-banner">
-      <Icon name="cloud-cog" size={22} color={Colors.primary} />
+      <Icon name="cloud-outline" size={22} color={Colors.primary} />
       <View style={styles.textBlock}>
         <Text style={styles.title}>{t('components.cloudPromo.title')}</Text>
         <Text style={styles.body}>{t('components.cloudPromo.body')}</Text>

@@ -296,7 +296,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
                 {t('advanced.cloud.zeroTouchInfo')}
               </Text>
             </SettingsInfoBox>
-            <Text style={styles.infoText}>{t('advanced.cloud.whereIsCode')}</Text>
+            <Text style={[styles.infoText, styles.cloudHelp]}>{t('advanced.cloud.whereIsCode')}</Text>
             {!Platform.isTV && (
               <SettingsButton
                 title={t('advanced.cloud.openCloud')}
@@ -678,6 +678,10 @@ const styles = StyleSheet.create({
   infoTitle: {
     ...Typography.label,
     color: Colors.infoDark,
+    marginBottom: Spacing.sm,
+  },
+  cloudHelp: {
+    marginTop: Spacing.md,
     marginBottom: Spacing.sm,
   },
   infoText: {

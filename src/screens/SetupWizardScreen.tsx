@@ -443,7 +443,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       {CLOUD_ENABLED && (
         <View style={[styles.card, styles.cloudCard]}>
           <View style={styles.cardHeader}>
-            <Icon name="cloud-cog" size={22} color={Colors.primary} style={styles.cardIcon} />
+            <Icon name="cloud-outline" size={22} color={Colors.primary} style={styles.cardIcon} />
             <Text style={styles.cardTitle}>{t('components.webView.cloudTitle')}</Text>
           </View>
           <Text style={styles.cardText}>{t('components.webView.cloudText')}</Text>
@@ -477,7 +477,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
       </View>
       {CLOUD_ENABLED && (
         <View style={styles.option}>
-          <Icon name="cloud-cog" size={26} color={Colors.primary} style={styles.optionIcon} />
+          <Icon name="cloud-outline" size={26} color={Colors.primary} style={styles.optionIcon} />
           <View style={styles.optionBody}>
             <Text style={styles.optionTitle}>{t('setup.scan.cloudTitle')}</Text>
             <Text style={styles.optionText}>{t('setup.scan.cloudText')}</Text>
@@ -719,7 +719,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
         {CLOUD_ENABLED && (
           <View style={[styles.card, styles.cloudCard]}>
             <View style={styles.cardHeader}>
-              <Icon name="cloud-cog" size={22} color={Colors.primary} style={styles.cardIcon} />
+              <Icon name="cloud-outline" size={22} color={Colors.primary} style={styles.cardIcon} />
               <Text style={styles.cardTitle}>{t('setup.ready.cloudTitle')}</Text>
             </View>
             <Text style={styles.cardText}>{t('components.webView.cloudText')}</Text>

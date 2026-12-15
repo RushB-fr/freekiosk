@@ -1540,7 +1540,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
             {showCloudPromo && (
               <View style={styles.cloudPromoBox} testID="welcome-cloud-promo">
                 <View style={styles.cloudPromoHeader}>
-                  <Icon name="cloud-cog" size={22} color="#fff" style={styles.buttonLeadingIcon} />
+                  <Icon name="cloud-outline" size={22} color="#fff" style={styles.buttonLeadingIcon} />
                   <Text style={styles.cloudPromoTitle}>{t('components.webView.cloudTitle')}</Text>
                 </View>
                 <Text style={styles.cloudPromoText}>{t('components.webView.cloudText')}</Text>

@@ -65,7 +65,7 @@ export type IconName =
   | 'calendar-outline'
   | 'calendar-today'
   | 'calendar-month'
-  | 'calendar-repeat'
+  | 'calendar-sync'
   | 'timer'
   | 'timer-sand'
   | 'history'
@@ -213,7 +213,7 @@ export type IconName =
   | 'phone'
   | 'content-save'
   | 'cloud-check'
-  | 'cloud-cog'
+  | 'cloud-outline'
   | 'cloud-sync'
   | 'lock-reset'
   | 'shield-alert'
@@ -300,7 +300,7 @@ export const IconMap = {
   exit: 'exit-to-app' as IconName,
   
   // Planner
-  recurring: 'calendar-repeat' as IconName,
+  recurring: 'calendar-sync' as IconName,
   oneTime: 'calendar-today' as IconName,
   empty: 'calendar' as IconName,
   
