@@ -145,6 +145,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [hasOverlayPermission, setHasOverlayPermission] = useState<boolean>(false);
   const [hasUsageStatsPermission, setHasUsageStatsPermission] = useState<boolean>(false);
   const [isDeviceOwner, setIsDeviceOwner] = useState<boolean>(false);
+  // Full lock task allowed: Device Owner, or allowlisted by another Device Owner such as an MDM (#468).
+  const [lockTaskPermitted, setLockTaskPermitted] = useState<boolean>(false);
   const [managedApps, setManagedApps] = useState<ManagedApp[]>([]);
   const [externalAppMode, setExternalAppMode] = useState<'single' | 'multi'>('single');
   const [multiAppAppearance, setMultiAppAppearance] = useState<MultiAppAppearance>({ ...DEFAULT_MULTI_APP_APPEARANCE });
@@ -505,6 +507,11 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
       setIsDeviceOwner(isOwner);
     } catch (error) {
       setIsDeviceOwner(false);
+    }
+    try {
+      setLockTaskPermitted(Boolean(await KioskModule.isLockTaskPermitted?.()));
+    } catch {
+      setLockTaskPermitted(false);
     }
   };
 
@@ -2443,6 +2450,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
           <SecurityTab
             displayMode={displayMode}
             isDeviceOwner={isDeviceOwner}
+            lockTaskPermitted={lockTaskPermitted}
             navigation={navigation}
             kioskEnabled={kioskEnabled}
             onKioskEnabledChange={setKioskEnabled}

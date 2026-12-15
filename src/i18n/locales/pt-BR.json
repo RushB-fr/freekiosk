@@ -484,6 +484,7 @@
       "disabledWarning": "Com o Modo Bloqueio desativado, os usuários podem sair do app normalmente",
       "screenPinningInfo": "Fixação de tela ativada: só o gesto de 5 toques + código PIN permite sair",
       "noDeviceOwnerWarning": "Sem Device Owner, os usuários podem sair pelo gesto Voltar + Apps recentes. Defina o FreeKiosk como Device Owner para um bloqueio completo.",
+      "managedLockInfo": "Seu gerenciamento de dispositivos (MDM) permite que o FreeKiosk bloqueie este dispositivo: Início, Apps recentes e Voltar ficam bloqueados mesmo sem o FreeKiosk ser Device Owner.",
       "externalAppNoOwnerError": "Device Owner necessário: o Modo Bloqueio não funciona no modo App externo sem os privilégios de Device Owner.",
       "externalAppOwnerInfo": "Modo Bloqueio ativado: só 5 toques em qualquer lugar da tela + código PIN permitem sair do app externo",
       "blockPowerMenu": "Bloquear menu de energia",

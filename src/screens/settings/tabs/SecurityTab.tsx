@@ -22,6 +22,8 @@ import TvBootPermissionNotice from '../../../components/settings/TvBootPermissio
 interface SecurityTabProps {
   displayMode: 'webview' | 'external_app' | 'media_player';
   isDeviceOwner: boolean;
+  /** Full lock task allowed: Device Owner, or allowlisted by another Device Owner (an MDM). */
+  lockTaskPermitted?: boolean;
   navigation?: any; // Navigation prop for sub-screens
   
   // Lock mode
@@ -126,6 +128,7 @@ interface SecurityTabProps {
 const SecurityTab: React.FC<SecurityTabProps> = ({
   displayMode,
   isDeviceOwner,
+  lockTaskPermitted = false,
   navigation,
   kioskEnabled,
   onKioskEnabledChange,
@@ -233,10 +236,18 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
           </SettingsInfoBox>
         )}
 
-        {kioskEnabled && (displayMode === 'webview' || displayMode === 'media_player') && !isDeviceOwner && (
+        {kioskEnabled && (displayMode === 'webview' || displayMode === 'media_player') && !isDeviceOwner && !lockTaskPermitted && (
           <SettingsInfoBox variant="warning">
             <Text style={styles.infoText}>
               {t('security.lockMode.noDeviceOwnerWarning')}
+            </Text>
+          </SettingsInfoBox>
+        )}
+
+        {kioskEnabled && (displayMode === 'webview' || displayMode === 'media_player') && !isDeviceOwner && lockTaskPermitted && (
+          <SettingsInfoBox variant="info">
+            <Text style={styles.infoText}>
+              {t('security.lockMode.managedLockInfo')}
             </Text>
           </SettingsInfoBox>
         )}

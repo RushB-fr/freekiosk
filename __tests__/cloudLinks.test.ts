@@ -14,11 +14,12 @@ describe('cloudSignupLink', () => {
   });
 
   it.each(PLACES)('tags %s with values the cloud keeps', (place) => {
-    const url = new URL(cloudSignupLink(place));
-    expect(url.origin + url.pathname).toBe(CLOUD_SIGNUP_URL);
-    expect(url.searchParams.get('utm_source')).toBe('app');
-    expect(url.searchParams.get('utm_medium')).toBe(place);
-    for (const value of url.searchParams.values()) {
+    // Split by hand: React Native's URL type has no origin, pathname or searchParams.
+    const [page, query] = cloudSignupLink(place).split('?');
+    expect(page).toBe(CLOUD_SIGNUP_URL);
+    const params = query.split('&').map((pair) => pair.split('='));
+    expect(params).toEqual([['utm_source', 'app'], ['utm_medium', place]]);
+    for (const [, value] of params) {
       expect(value).toMatch(/^[A-Za-z0-9_.-]{1,50}$/);
     }
   });

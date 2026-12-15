@@ -484,6 +484,7 @@
       "disabledWarning": "Con el modo de bloqueo desactivado, los usuarios pueden salir de la app normalmente",
       "screenPinningInfo": "Fijación de pantalla activada: solo el gesto de 5 toques + código PIN permite salir",
       "noDeviceOwnerWarning": "Sin Device Owner, los usuarios pueden salir con el gesto Atrás + Apps recientes. Configura FreeKiosk como Device Owner para un bloqueo completo.",
+      "managedLockInfo": "Tu gestión de dispositivos (MDM) permite a FreeKiosk bloquear este dispositivo: Inicio, Apps recientes y Atrás están bloqueados aunque FreeKiosk no sea Device Owner.",
       "externalAppNoOwnerError": "Se requiere Device Owner: el modo de bloqueo no funcionará en el modo App externa sin los privilegios de Device Owner.",
       "externalAppOwnerInfo": "Modo de bloqueo activado: solo 5 toques en cualquier parte de la pantalla + código PIN permiten salir de la app externa",
       "blockPowerMenu": "Bloquear el menú de encendido",

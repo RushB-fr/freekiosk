@@ -484,6 +484,7 @@
       "disabledWarning": "锁定模式禁用时，用户可以正常退出应用",
       "screenPinningInfo": "屏幕固定已启用：只有点按 5 次手势 + PIN 码才能退出",
       "noDeviceOwnerWarning": "未启用 Device Owner 时，用户可以通过返回 + 最近应用手势退出。将 FreeKiosk 设为 Device Owner 可实现完全锁定。",
+      "managedLockInfo": "您的设备管理（MDM）允许 FreeKiosk 锁定此设备：即使 FreeKiosk 不是 Device Owner，主屏幕、最近应用和返回也已被屏蔽。",
       "externalAppNoOwnerError": "需要 Device Owner：没有 Device Owner 权限时，锁定模式在外部应用模式下无法工作。",
       "externalAppOwnerInfo": "锁定模式已启用：只有在屏幕任意位置点按 5 次 + PIN 码才能退出外部应用",
       "blockPowerMenu": "屏蔽电源菜单",

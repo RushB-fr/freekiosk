@@ -484,6 +484,7 @@
       "disabledWarning": "Przy wyłączonym trybie blokady użytkownicy mogą normalnie wyjść z aplikacji",
       "screenPinningInfo": "Przypinanie ekranu włączone: wyjście możliwe tylko gestem 5 dotknięć + kodem PIN",
       "noDeviceOwnerWarning": "Bez Device Owner użytkownicy mogą wyjść gestem Wstecz + Ostatnie aplikacje. Ustaw FreeKiosk jako Device Owner, aby uzyskać pełną blokadę.",
+      "managedLockInfo": "Twoje zarządzanie urządzeniami (MDM) pozwala FreeKiosk zablokować to urządzenie: Ekran główny, Ostatnie aplikacje i Wstecz są zablokowane, choć FreeKiosk nie jest Device Owner.",
       "externalAppNoOwnerError": "Wymagany Device Owner: tryb blokady nie będzie działał w trybie Aplikacja zewnętrzna bez uprawnień Device Owner.",
       "externalAppOwnerInfo": "Tryb blokady włączony: wyjście z aplikacji zewnętrznej możliwe tylko przez 5 dotknięć w dowolnym miejscu ekranu + kod PIN",
       "blockPowerMenu": "Blokuj menu zasilania",

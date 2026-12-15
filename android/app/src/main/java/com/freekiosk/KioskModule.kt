@@ -979,6 +979,20 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
         }
     }
 
+    /**
+     * Whether Android lets FreeKiosk start a full lock task: true when FreeKiosk is Device Owner,
+     * and also when another Device Owner (an MDM) allowlists it with setLockTaskPackages (#468).
+     */
+    @ReactMethod
+    fun isLockTaskPermitted(promise: Promise) {
+        try {
+            val dpm = reactApplicationContext.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            promise.resolve(dpm.isLockTaskPermitted(reactApplicationContext.packageName))
+        } catch (e: Exception) {
+            promise.reject("ERROR", "Failed to check lock task permission: ${e.message}")
+        }
+    }
+
     @ReactMethod
     fun hasUsageStatsPermission(promise: Promise) {
         try {
