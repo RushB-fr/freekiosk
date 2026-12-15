@@ -484,6 +484,7 @@
       "disabledWarning": "Bei deaktiviertem Sperrmodus können Nutzer die App normal verlassen",
       "screenPinningInfo": "Bildschirmfixierung aktiviert: Nur die 5-tap-Geste + PIN-Code erlauben das Beenden",
       "noDeviceOwnerWarning": "Ohne Device Owner können Nutzer die App über die Geste Zurück + Letzte Apps verlassen. Richte FreeKiosk als Device Owner ein, um das Gerät vollständig zu sperren.",
+      "managedLockInfo": "Deine Geräteverwaltung (MDM) erlaubt FreeKiosk, dieses Gerät zu sperren: Startbildschirm, Letzte Apps und Zurück sind blockiert, obwohl FreeKiosk nicht Device Owner ist.",
       "externalAppNoOwnerError": "Device Owner erforderlich: Der Sperrmodus funktioniert im Modus Externe App nicht ohne Device-Owner-Rechte.",
       "externalAppOwnerInfo": "Sperrmodus aktiviert: Nur 5-tap an beliebiger Stelle auf dem Bildschirm + PIN-Code erlauben das Beenden der externen App",
       "blockPowerMenu": "Ausschaltmenü blockieren",

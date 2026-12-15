@@ -484,6 +484,7 @@
       "disabledWarning": "With Lock Mode disabled, users can exit the app normally",
       "screenPinningInfo": "Screen pinning enabled: Only 5-tap gesture + PIN code allows exit",
       "noDeviceOwnerWarning": "Without Device Owner, users can exit via Back + Recent Apps gesture. Set FreeKiosk as Device Owner for complete lockdown.",
+      "managedLockInfo": "Your device management (MDM) allows FreeKiosk to lock this device: Home, Recent Apps and Back are blocked even though FreeKiosk is not Device Owner.",
       "externalAppNoOwnerError": "Device Owner required: Lock Mode will not work in External App mode without Device Owner privileges.",
       "externalAppOwnerInfo": "Lock Mode enabled: Only 5-tap anywhere on screen + PIN code allows exit from external app",
       "blockPowerMenu": "Block Power Menu",

@@ -484,6 +484,7 @@
       "disabledWarning": "ロックモードが無効の場合、ユーザーは通常どおりアプリを終了できます",
       "screenPinningInfo": "画面固定が有効です。終了できるのは、5 回タップのジェスチャーと PIN を使った場合のみです",
       "noDeviceOwnerWarning": "Device Owner でない場合、ユーザーは「戻る」と「最近使用したアプリ」のジェスチャーで終了できます。完全にロックするには、FreeKiosk を Device Owner に設定してください。",
+      "managedLockInfo": "デバイス管理（MDM）により、FreeKiosk はこの端末をロックできます。FreeKiosk が Device Owner でなくても、ホーム、最近使用したアプリ、戻るはブロックされます。",
       "externalAppNoOwnerError": "Device Owner が必要です：Device Owner 権限がないと、外部アプリモードではロックモードは動作しません。",
       "externalAppOwnerInfo": "ロックモードが有効です。外部アプリを終了できるのは、画面上のどこかを 5 回タップして PIN を入力した場合のみです",
       "blockPowerMenu": "電源メニューをブロック",

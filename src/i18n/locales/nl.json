@@ -484,6 +484,7 @@
       "disabledWarning": "Als de vergrendelmodus is uitgeschakeld, kunnen gebruikers de app gewoon verlaten",
       "screenPinningInfo": "Schermvastzetten ingeschakeld: alleen 5 keer tikken + pincode om af te sluiten",
       "noDeviceOwnerWarning": "Zonder Device Owner kunnen gebruikers afsluiten via het gebaar Terug + Recente apps. Stel FreeKiosk in als Device Owner voor een volledige vergrendeling.",
+      "managedLockInfo": "Je apparaatbeheer (MDM) staat FreeKiosk toe dit apparaat te vergrendelen: Start, Recente apps en Terug zijn geblokkeerd, ook al is FreeKiosk geen Device Owner.",
       "externalAppNoOwnerError": "Device Owner vereist: de vergrendelmodus werkt in de modus Externe app niet zonder Device Owner-rechten.",
       "externalAppOwnerInfo": "Vergrendelmodus ingeschakeld: alleen 5 keer ergens op het scherm tikken + pincode om de externe app te verlaten",
       "blockPowerMenu": "Aan/uit-menu blokkeren",

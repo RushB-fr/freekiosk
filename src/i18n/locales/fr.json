@@ -484,6 +484,7 @@
       "disabledWarning": "Avec le mode verrouillé désactivé, les utilisateurs peuvent quitter l'application normalement",
       "screenPinningInfo": "Épinglage d'écran activé : seul le geste 5-tap + code PIN permet de quitter",
       "noDeviceOwnerWarning": "Sans Device Owner, les utilisateurs peuvent quitter via le geste Retour + Applications récentes. Définissez FreeKiosk comme Device Owner pour un verrouillage complet.",
+      "managedLockInfo": "Votre gestion des appareils (MDM) autorise FreeKiosk à verrouiller cet appareil : Accueil, Applications récentes et Retour sont bloqués, même si FreeKiosk n’est pas Device Owner.",
       "externalAppNoOwnerError": "Device Owner requis : le mode verrouillé ne fonctionnera pas en mode Application externe sans les privilèges Device Owner.",
       "externalAppOwnerInfo": "Mode verrouillé activé : seul le geste 5-tap n'importe où sur l'écran + code PIN permet de quitter l'application externe",
       "blockPowerMenu": "Bloquer le menu d'alimentation",
