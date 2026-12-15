@@ -36,10 +36,9 @@ import type { ProvisioningStatus } from '../utils/CloudSyncService';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { useTranslation } from 'react-i18next';
+import { cloudSignupLink } from '../utils/cloudLinks';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
-
-const CLOUD_URL = 'https://cloud.freekiosk.app';
 
 interface WebViewComponentProps {
   url: string;
@@ -1458,7 +1457,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   };
 
   const handleDiscoverCloud = (): void => {
-    Linking.openURL(CLOUD_URL).catch(err =>
+    Linking.openURL(cloudSignupLink('welcome_screen')).catch(err =>
       console.error('[FreeKiosk] Failed to open Cloud URL:', err)
     );
   };
@@ -1945,14 +1944,12 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   );
 });
 
-
 const FeatureItem: React.FC<{ icon: IconName; text: string }> = ({ icon, text }) => (
   <View style={styles.featureItem}>
     <Icon name={icon} size={22} color="#2b7fff" style={styles.featureIcon} />
     <Text style={styles.featureText}>{text}</Text>
   </View>
 );
-
 
 const styles = StyleSheet.create({
   // WELCOME SCREEN STYLES

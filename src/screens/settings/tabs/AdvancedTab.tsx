@@ -22,8 +22,8 @@ import { CLOUD_ENABLED } from '../../../config/features';
 import { IS_PLAY_STORE_BUILD, openStoreListing, contactSupport, openWebPage, LinkResult, PLAY_STORE_WEB_URL, SUPPORT_ADDRESS } from '../../../utils/InAppReview';
 import { parseCloudEnrollmentQr } from '../../../utils/scannedCode';
 import type { CloudEnrollmentCode } from '../../../utils/scannedCode';
+import { CLOUD_SIGNUP_URL, cloudSignupLink } from '../../../utils/cloudLinks';
 
-const DEFAULT_CLOUD_URL = 'https://cloud.freekiosk.app';
 import QrScannerModal from '../../../components/QrScannerModal';
 import PermissionWizard from '../../../components/PermissionWizard';
 import Icon from '../../../components/Icon';
@@ -32,6 +32,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { Colors, Spacing, Typography } from '../../../theme';
 import { useTranslation } from 'react-i18next';
+
+const DEFAULT_CLOUD_URL = 'https://cloud.freekiosk.app';
 
 const { KioskModule } = NativeModules;
 
@@ -302,7 +304,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
                 title={t('advanced.cloud.openCloud')}
                 icon="open-in-new"
                 variant="outline"
-                onPress={async () => notifyIfCopied(await openWebPage(DEFAULT_CLOUD_URL), DEFAULT_CLOUD_URL)}
+                onPress={async () => notifyIfCopied(await openWebPage(cloudSignupLink('settings')), CLOUD_SIGNUP_URL)}
               />
             )}
             <SettingsInput
