@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Opcje wybudzania",
       "wakeOnTouch": "Wybudzanie dotykiem",
       "wakeOnTouchHint": "Pozwól na tymczasowe wybudzenie ekranu dotykiem w zaplanowanym okresie uśpienia",
+      "wakeDuration": "Pozostań włączony po dotknięciu (minuty)",
+      "wakeDurationHint": "Po dotknięciu w okresie uśpienia ekran pozostaje włączony, dopóki nikt go nie dotknie przez ten czas, a potem znów się usypia",
       "noWakeWarning": "Dotyk nie wybudzi ekranu w okresach uśpienia. Aby ponownie włączyć ekran, użyj zaplanowanej godziny wybudzenia lub REST API.",
       "howItWorksTitle": "Jak działa harmonogram ekranu",
       "howItWorksLine1": "• Ekran WYŁĄCZA się automatycznie o zaplanowanej godzinie uśpienia",

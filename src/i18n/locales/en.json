@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Wake Options",
       "wakeOnTouch": "Wake on Touch",
       "wakeOnTouchHint": "Allow the screen to wake up temporarily when touched during a scheduled sleep period",
+      "wakeDuration": "Stay awake after a touch (minutes)",
+      "wakeDurationHint": "After a touch wakes the screen during a sleep period, it stays on until nobody has touched it for this long, then sleeps again",
       "noWakeWarning": "Touch will not wake the screen during sleep periods. Use the scheduled wake time or REST API to turn screen back on.",
       "howItWorksTitle": "How Screen Schedule Works",
       "howItWorksLine1": "• Screen turns OFF automatically at the scheduled sleep time",

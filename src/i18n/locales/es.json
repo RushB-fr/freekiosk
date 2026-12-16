@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Opciones de reactivación",
       "wakeOnTouch": "Reactivar al tocar",
       "wakeOnTouchHint": "Permitir que la pantalla se reactive temporalmente al tocarla durante un periodo de suspensión programado",
+      "wakeDuration": "Seguir encendida tras un toque (minutos)",
+      "wakeDurationHint": "Tras un toque durante un periodo de suspensión, la pantalla sigue encendida hasta que nadie la haya tocado durante este tiempo y luego vuelve a suspenderse",
       "noWakeWarning": "Tocar no reactivará la pantalla durante los periodos de suspensión. Usa la hora de reactivación programada o la API REST para volver a encender la pantalla.",
       "howItWorksTitle": "Cómo funciona la programación de pantalla",
       "howItWorksLine1": "• La pantalla se APAGA automáticamente a la hora de suspensión programada",

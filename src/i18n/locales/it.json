@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Opzioni di riattivazione",
       "wakeOnTouch": "Riattiva al tocco",
       "wakeOnTouchHint": "Consenti allo schermo di riattivarsi temporaneamente al tocco durante un periodo di sospensione programmato",
+      "wakeDuration": "Resta acceso dopo un tocco (minuti)",
+      "wakeDurationHint": "Dopo un tocco durante un periodo di sospensione, lo schermo resta acceso finché nessuno lo tocca per questo tempo, poi torna in sospensione",
       "noWakeWarning": "Il tocco non riattiverà lo schermo durante i periodi di sospensione. Usa l'orario di riattivazione programmato o la REST API per riaccendere lo schermo.",
       "howItWorksTitle": "Come funziona la programmazione dello schermo",
       "howItWorksLine1": "• Lo schermo si SPEGNE automaticamente all'orario di sospensione programmato",

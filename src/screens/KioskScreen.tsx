@@ -34,7 +34,8 @@ import {
 } from '../types/dashboard';
 import DashboardGrid from '../components/DashboardGrid';
 import type { MediaItem, MediaFitMode } from '../types/mediaPlayer';
-import { ScreenScheduleRule, getNextWakeTime, getActiveSleepRule, getNextSleepTime } from '../types/screenScheduler';
+import { getLastScheduleInteraction, markScheduleInteraction } from '../utils/scheduleInteraction';
+import { ScreenScheduleRule, getNextWakeTime, getActiveSleepRule, getNextSleepTime, DEFAULT_WAKE_DURATION_MINUTES, isTouchWakeActive, parseWakeDurationMinutes } from '../types/screenScheduler';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import Icon from '../components/Icon';
@@ -224,6 +225,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [screenSchedulerWakeOnTouch, setScreenSchedulerWakeOnTouch] = useState<boolean>(true);
   const [isScheduledSleep, setIsScheduledSleep] = useState<boolean>(false); // true when screen is OFF due to scheduler
   const screenSchedulerTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Wake on touch keeps the screen up while it is in use: the scheduler does not (re-)enter
+  // sleep until nobody has touched it for this many minutes.
+  const screenSchedulerWakeDurationRef = useRef<number>(DEFAULT_WAKE_DURATION_MINUTES);
+  const checkScreenScheduleRef = useRef<() => void>(() => {});
+  const touchWakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   // Keep Screen On setting
   const [keepScreenOn, setKeepScreenOn] = useState<boolean>(true);
@@ -1761,6 +1767,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       setTimeout(() => {
         console.log('[ScreenScheduler] 📢 Native SLEEP alarm received');
         if (!isScheduledSleepRef.current) {
+          // In use when the sleep time came: the touch-wake timer puts it to sleep later
+          if (screenSchedulerWakeOnTouchRef.current && isTouchWakeActive(getLastScheduleInteraction(), screenSchedulerWakeDurationRef.current, Date.now())) {
+            console.log('[ScreenScheduler] Sleep deferred — the screen is in use');
+            return;
+          }
           const activeRule = getActiveSleepRule(screenSchedulerRules, new Date());
           if (activeRule) {
             enterScheduledSleep(activeRule);
@@ -1810,6 +1821,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const shouldSleep = activeRule !== null;
 
       if (shouldSleep && !isScheduledSleepRef.current) {
+        // Someone is using the screen (a touch woke it, or the window began mid-use): stay
+        // awake until it has been untouched for the wake duration
+        if (screenSchedulerWakeOnTouchRef.current && isTouchWakeActive(getLastScheduleInteraction(), screenSchedulerWakeDurationRef.current, Date.now())) {
+          return;
+        }
         // Enter sleep — this is the primary entry path
         enterScheduledSleep(activeRule!);
       } else if (!shouldSleep && isScheduledSleepRef.current) {
@@ -1818,6 +1834,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         exitScheduledSleep();
       }
     };
+
+    checkScreenScheduleRef.current = checkScreenSchedule;
 
     // Check immediately
     checkScreenSchedule();
@@ -1832,8 +1850,24 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         clearInterval(screenSchedulerTimerRef.current);
         screenSchedulerTimerRef.current = null;
       }
+      if (touchWakeTimerRef.current) {
+        clearTimeout(touchWakeTimerRef.current);
+        touchWakeTimerRef.current = null;
+      }
+      checkScreenScheduleRef.current = () => {};
     };
   }, [screenSchedulerEnabled, screenSchedulerRules, enterScheduledSleep, exitScheduledSleep]);
+
+  // Every interaction restarts the wake duration; when it runs out untouched, check the
+  // schedule at once rather than at the next 30 s tick.
+  const noteScheduleInteraction = useCallback(() => {
+    markScheduleInteraction();
+    if (touchWakeTimerRef.current) clearTimeout(touchWakeTimerRef.current);
+    touchWakeTimerRef.current = setTimeout(() => {
+      touchWakeTimerRef.current = null;
+      checkScreenScheduleRef.current();
+    }, screenSchedulerWakeDurationRef.current * 60_000 + 1000);
+  }, []);
 
 
   useEffect(() => {
@@ -2263,6 +2297,9 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       setScreenSchedulerEnabled(savedScreenSchedulerEnabled);
       setScreenSchedulerRules(savedScreenSchedulerRules);
       setScreenSchedulerWakeOnTouch(savedScreenSchedulerWakeOnTouch);
+      screenSchedulerWakeDurationRef.current = parseWakeDurationMinutes(
+        num(K.SCREEN_SCHEDULER_WAKE_DURATION, DEFAULT_WAKE_DURATION_MINUTES),
+      );
       
       // Load Keep Screen On setting
       const savedKeepScreenOn = bool(K.KEEP_SCREEN_ON, true);
@@ -2902,10 +2939,12 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       }
     }
 
-    // If in scheduled sleep and wake on touch IS enabled, wake the screen temporarily
-    // The scheduler interval will re-enter sleep at the next 30s check if still in window
+    // Keeps the screen up inside a sleep window until it has been untouched for the wake duration
+    noteScheduleInteraction();
+
+    // If in scheduled sleep and wake on touch IS enabled, wake the screen
     if (isScheduledSleepRef.current && screenSchedulerWakeOnTouchRef.current) {
-      console.log('[KioskScreen] Waking from scheduled sleep via touch (temporary)');
+      console.log('[KioskScreen] Waking from scheduled sleep via touch');
       await exitScheduledSleep();
     }
     
@@ -3005,7 +3044,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         tapCountRef.current = 0;
       }, returnTapTimeout - (now - lastTapTimeRef.current));
     }
-  }, [displayMode, navigation, resetTimer, clearTimer, markUserInteraction, returnTapCount, returnTapTimeout, defaultBrightness, TAP_PROXIMITY_RADIUS, exitScheduledSleep]);
+  }, [displayMode, navigation, resetTimer, clearTimer, markUserInteraction, returnTapCount, returnTapTimeout, defaultBrightness, TAP_PROXIMITY_RADIUS, exitScheduledSleep, noteScheduleInteraction]);
 
 
   const onScreensaverTap = useCallback(async () => {
@@ -3015,10 +3054,12 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       return;
     }
     
-    // If waking from scheduled sleep via touch, actually exit sleep to restore brightness
-    // The scheduler interval will re-enter sleep at the next 30s check if still in window
+    noteScheduleInteraction();
+
+    // If waking from scheduled sleep via touch, actually exit sleep to restore brightness.
+    // It sleeps again once untouched for the wake duration (noteScheduleInteraction).
     if (isScheduledSleepRef.current && screenSchedulerWakeOnTouchRef.current) {
-      console.log('[KioskScreen] Waking from scheduled sleep via screensaver tap (temporary)');
+      console.log('[KioskScreen] Waking from scheduled sleep via screensaver tap');
       await exitScheduledSleep();
     }
     
@@ -3042,7 +3083,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         console.error('[KioskScreen] Error restoring brightness on tap:', error);
       }
     }
-  }, [resetTimer, defaultBrightness, autoBrightnessEnabled, exitScheduledSleep]);
+  }, [resetTimer, defaultBrightness, autoBrightnessEnabled, exitScheduledSleep, noteScheduleInteraction]);
 
   // #266: the dim overlay over the external app was tapped. It has already removed itself;
   // run the same dismissal as a tap on FreeKiosk's own screensaver. Read through a ref:

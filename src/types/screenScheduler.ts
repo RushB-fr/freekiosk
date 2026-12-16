@@ -16,7 +16,33 @@ export interface ScreenSchedulerConfig {
   enabled: boolean;
   rules: ScreenScheduleRule[];
   wakeOnTouch: boolean;          // Allow waking screen by touching during sleep window
+  wakeDurationMinutes: number;   // After a touch, stay awake until untouched this long
 }
+
+/** Minutes the screen stays awake after the last touch inside a sleep window. */
+export const DEFAULT_WAKE_DURATION_MINUTES = 10;
+export const MAX_WAKE_DURATION_MINUTES = 999;
+
+/** A stored or typed wake duration as whole minutes (1..999); anything else is the default. */
+export const parseWakeDurationMinutes = (value: unknown): number => {
+  const n = typeof value === 'string' ? Number(value.trim()) : value;
+  if (typeof n !== 'number' || !Number.isFinite(n)) return DEFAULT_WAKE_DURATION_MINUTES;
+  const minutes = Math.round(n);
+  if (minutes < 1) return DEFAULT_WAKE_DURATION_MINUTES;
+  return Math.min(minutes, MAX_WAKE_DURATION_MINUTES);
+};
+
+/**
+ * True while someone is still using a screen that a touch woke inside a sleep window:
+ * its last interaction is younger than the wake duration. The scheduler must not
+ * (re-)enter sleep then, or it cuts the screen out mid-use.
+ */
+export const isTouchWakeActive = (
+  lastInteractionMs: number,
+  wakeDurationMinutes: number,
+  nowMs: number,
+): boolean =>
+  lastInteractionMs > 0 && nowMs >= lastInteractionMs && nowMs - lastInteractionMs < wakeDurationMinutes * 60_000;
 
 // Day names for UI
 export const DAY_NAMES_SHORT = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];

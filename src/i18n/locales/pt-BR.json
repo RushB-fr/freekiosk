@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Opções de despertar",
       "wakeOnTouch": "Despertar ao tocar",
       "wakeOnTouchHint": "Permitir que a tela desperte temporariamente ao ser tocada durante um período de repouso agendado",
+      "wakeDuration": "Ficar acesa após um toque (minutos)",
+      "wakeDurationHint": "Após um toque durante um período de repouso, a tela fica acesa até ninguém tocá-la por esse tempo e depois volta a repousar",
       "noWakeWarning": "O toque não vai despertar a tela durante os períodos de repouso. Use o horário de despertar agendado ou a API REST para ligar a tela de novo.",
       "howItWorksTitle": "Como funciona a agenda da tela",
       "howItWorksLine1": "• A tela DESLIGA automaticamente no horário de repouso agendado",

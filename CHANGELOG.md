@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- ⏰ **Wake on Touch keeps the screen on while it is in use during a scheduled sleep.** A touch woke the screen, but the schedule check that runs every 30 seconds put it straight back to sleep, so at night the screen went dark again within half a minute even while someone was using it. The screen now stays on until nobody has touched it for **Settings > Display > Screen Sleep Schedule > Stay awake after a touch** (10 minutes by default, 1 to 999), then sleeps again; every touch starts the count again. A sleep time reached while someone is using the screen waits the same way. Opening the PIN or Settings page counts as use too, so coming back from Settings at night no longer finds the screen dark at once. The setting is also `screen_scheduler_wake_duration` in the ADB configuration, `screenScheduler.wakeDurationMinutes` in the cloud configuration, and part of backups. With Wake on Touch off, nothing changes. Covered by a test that runs the kiosk screen through a night: before the change it was back asleep 30 seconds after the touch. Checked on a Galaxy Tab A11+ (Android 16, not Device Owner) inside a 23:00 to 06:00 rule: a tap at 01:05:41 woke it and it slept again at 01:15:42. **Not checked**: Device Owner (the screen is really off there, so there is no touch to wake it), the cloud configuration.
+
 ***
 
 ## [2.2.0-beta.1] - 2026-12-15

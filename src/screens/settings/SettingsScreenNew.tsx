@@ -55,7 +55,8 @@ import { registerSettingsOpen } from '../../utils/reviewPrompt';
 import { requestInAppReview, contactSupport, SUPPORT_ADDRESS } from '../../utils/InAppReview';
 import ScreenScheduleRuleEditor from '../../components/settings/ScreenScheduleRuleEditor';
 import { ScheduledEvent } from '../../types/planner';
-import { ScreenScheduleRule } from '../../types/screenScheduler';
+import { ScreenScheduleRule, DEFAULT_WAKE_DURATION_MINUTES, parseWakeDurationMinutes } from '../../types/screenScheduler';
+import { useScheduleInteractionWhileMounted } from '../../utils/scheduleInteraction';
 import { ManagedApp } from '../../types/managedApps';
 import { DEFAULT_MULTI_APP_APPEARANCE, MultiAppAppearance, isHexColor } from '../../types/multiAppAppearance';
 import { MediaItem, MediaFitMode, generateMediaItemId, detectMediaType } from '../../types/mediaPlayer';
@@ -85,6 +86,8 @@ const TABS: { id: string; label: string; icon: IconName }[] = [
 ];
 
 const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route }) => {
+  // Keeps a scheduled-sleep screen on for the person at it (Wake on Touch)
+  useScheduleInteractionWhileMounted();
   const { t } = useTranslation();
   // Active tab: the welcome screen can open Settings straight on a given tab
   const [activeTab, setActiveTab] = useState(() => {
@@ -215,6 +218,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [screenSchedulerEnabled, setScreenSchedulerEnabled] = useState<boolean>(false);
   const [screenSchedulerRules, setScreenSchedulerRules] = useState<ScreenScheduleRule[]>([]);
   const [screenSchedulerWakeOnTouch, setScreenSchedulerWakeOnTouch] = useState<boolean>(true);
+  const [screenSchedulerWakeDuration, setScreenSchedulerWakeDuration] = useState<string>(String(DEFAULT_WAKE_DURATION_MINUTES));
   const [keepScreenOn, setKeepScreenOn] = useState<boolean>(true);
   const [autoWakeOnScreenOff, setAutoWakeOnScreenOff] = useState<boolean>(false);
   const [showScheduleRuleEditor, setShowScheduleRuleEditor] = useState<boolean>(false);
@@ -699,6 +703,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedScreenSchedulerEnabled = await StorageService.getScreenSchedulerEnabled();
     const savedScreenSchedulerRules = await StorageService.getScreenSchedulerRules();
     const savedScreenSchedulerWakeOnTouch = await StorageService.getScreenSchedulerWakeOnTouch();
+    const savedScreenSchedulerWakeDuration = await StorageService.getScreenSchedulerWakeDuration();
     const savedKeepScreenOn = await StorageService.getKeepScreenOn();
 
     setDisplayMode(savedDisplayMode);
@@ -771,6 +776,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setScreenSchedulerEnabled(savedScreenSchedulerEnabled);
     setScreenSchedulerRules(savedScreenSchedulerRules);
     setScreenSchedulerWakeOnTouch(savedScreenSchedulerWakeOnTouch);
+    setScreenSchedulerWakeDuration(String(savedScreenSchedulerWakeDuration));
     setKeepScreenOn(savedKeepScreenOn);
 
     const savedAutoWakeOnScreenOff = await StorageService.getAutoWakeOnScreenOff();
@@ -1661,6 +1667,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveScreenSchedulerEnabled(screenSchedulerEnabled);
     await StorageService.saveScreenSchedulerRules(screenSchedulerRules);
     await StorageService.saveScreenSchedulerWakeOnTouch(screenSchedulerWakeOnTouch);
+    await StorageService.saveScreenSchedulerWakeDuration(parseWakeDurationMinutes(screenSchedulerWakeDuration));
 
     // Screensaver settings apply to all display modes (external_app now supports screensaver)
     await StorageService.saveScreensaverEnabled(screensaverEnabled);
@@ -2018,6 +2025,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               setScreenSchedulerEnabled(false);
               setScreenSchedulerRules([]);
               setScreenSchedulerWakeOnTouch(true);
+              setScreenSchedulerWakeDuration(String(DEFAULT_WAKE_DURATION_MINUTES));
               setKeepScreenOn(true);
               setAutoWakeOnScreenOff(false);
 
@@ -2424,6 +2432,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onScreenSchedulerRulesChange={setScreenSchedulerRules}
             screenSchedulerWakeOnTouch={screenSchedulerWakeOnTouch}
             onScreenSchedulerWakeOnTouchChange={setScreenSchedulerWakeOnTouch}
+            screenSchedulerWakeDuration={screenSchedulerWakeDuration}
+            onScreenSchedulerWakeDurationChange={setScreenSchedulerWakeDuration}
             keepScreenOn={keepScreenOn}
             onKeepScreenOnChange={(value) => {
               setKeepScreenOn(value);

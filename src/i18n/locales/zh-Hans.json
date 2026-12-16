@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "唤醒选项",
       "wakeOnTouch": "触摸唤醒",
       "wakeOnTouchHint": "在计划休眠期间触摸屏幕时，允许屏幕临时唤醒",
+      "wakeDuration": "触摸后保持亮屏（分钟）",
+      "wakeDurationHint": "在休眠期间触摸唤醒后，屏幕会保持亮起，直到这段时间内无人触摸，然后再次休眠",
       "noWakeWarning": "休眠期间触摸不会唤醒屏幕。请使用计划唤醒时间或 REST API 重新打开屏幕。",
       "howItWorksTitle": "屏幕计划的工作原理",
       "howItWorksLine1": "• 在计划的休眠时间自动关闭屏幕",
