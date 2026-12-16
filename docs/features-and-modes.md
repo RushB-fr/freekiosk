@@ -72,6 +72,10 @@ image path, not the image file. On another device, choose the logo again. If an 
 cannot be loaded, FreeKiosk displays its bundled logo. These options apply to the
 Multi-App home screen only.
 
+Supported AOSP/LineageOS and Google clock and calendar apps show the current time
+or date on their icons automatically. Clock animation requires Android 8 or later.
+Other apps keep their normal icons. No additional setup is needed.
+
 ### Dashboard Mode
 
 **Multi-URL tile grid for quick navigation between multiple dashboards.**
