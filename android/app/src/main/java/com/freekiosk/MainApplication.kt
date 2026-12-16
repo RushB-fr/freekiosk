@@ -40,6 +40,7 @@ class MainApplication : Application(), ReactApplication {
           add(FilePickerPackage())
           add(MediaCachePackage())
           add(WifiControlPackage())
+          add(NetworkWatchPackage())
           add(BluetoothControlPackage())
           add(AudioControlPackage())
           add(FlashlightPackage())

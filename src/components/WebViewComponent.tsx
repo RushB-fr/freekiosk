@@ -37,6 +37,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { useTranslation } from 'react-i18next';
 import { cloudSignupLink } from '../utils/cloudLinks';
+import { onDefaultNetworkChange } from '../utils/NetworkWatch';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -298,14 +299,37 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   // failure the current URL is the failed one (Chromium's error page): the `about:blank` round
   // trip could be skipped and the retry never loaded anything, leaving "Loading..." for good.
   // A new native view has no current URL, so its first source always loads.
-  const scheduleAutoReload = (): void => {
-    setTimeout(() => {
-      setRetryKey(k => k + 1);
-      setError(false);
-      setLoading(true);
-      setPageLoaded(false);
-    }, 5000);
+  const autoReloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retryWithFreshWebView = (): void => {
+    autoReloadTimerRef.current = null;
+    setRetryKey(k => k + 1);
+    setError(false);
+    setLoading(true);
+    setPageLoaded(false);
   };
+  const scheduleAutoReload = (delayMs: number = 5000): void => {
+    if (autoReloadTimerRef.current) clearTimeout(autoReloadTimerRef.current);
+    autoReloadTimerRef.current = setTimeout(retryWithFreshWebView, delayMs);
+  };
+  React.useEffect(() => () => {
+    if (autoReloadTimerRef.current) clearTimeout(autoReloadTimerRef.current);
+  }, []);
+
+  // A page on the error screen is retried as soon as Android reports a new default network
+  // (Wi-Fi back, a VPN coming up) instead of at the next timed retry. Reported on 2.1.0 with an
+  // always-on VPN: after boot the page failed with net::ERR_NETWORK_ACCESS_DENIED and only a new
+  // WebView loaded it. The short delay lets the new route settle; a retry that fails again falls
+  // back to the timed retries.
+  const errorRef = useRef<boolean>(false);
+  errorRef.current = error;
+  React.useEffect(() => {
+    if (!autoReload) return undefined;
+    return onDefaultNetworkChange(() => {
+      if (errorRef.current) scheduleAutoReload(1000);
+    });
+    // scheduleAutoReload only touches refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoReload]);
 
   // #366: the main page was blocked by the URL filter and nothing is shown. Say so on the error
   // screen instead of leaving a blank view, and retry like any other failure.
