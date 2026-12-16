@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Ontwaakopties",
       "wakeOnTouch": "Ontwaken bij aanraking",
       "wakeOnTouchHint": "Toestaan dat het scherm tijdelijk ontwaakt bij aanraking tijdens een ingestelde slaapperiode",
+      "wakeDuration": "Wakker blijven na aanraking (minuten)",
+      "wakeDurationHint": "Na een aanraking tijdens een slaapperiode blijft het scherm aan tot het zo lang niet is aangeraakt, en gaat dan weer slapen",
       "noWakeWarning": "Aanraking laat het scherm niet ontwaken tijdens slaapperiodes. Gebruik de ingestelde ontwaaktijd of de REST API om het scherm weer in te schakelen.",
       "howItWorksTitle": "Hoe het schermschema werkt",
       "howItWorksLine1": "• Het scherm wordt automatisch UIT geschakeld op de ingestelde slaaptijd",

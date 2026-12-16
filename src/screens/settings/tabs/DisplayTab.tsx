@@ -17,7 +17,7 @@ import {
 import ScreenScheduleRuleCard from '../../../components/settings/ScreenScheduleRuleCard';
 import ProximityDetectionModule from '../../../utils/ProximityDetectionModule';
 import { Colors, Spacing, Typography } from '../../../theme';
-import { ScreenScheduleRule } from '../../../types/screenScheduler';
+import { ScreenScheduleRule, DEFAULT_WAKE_DURATION_MINUTES } from '../../../types/screenScheduler';
 import type { MediaItem } from '../../../types/mediaPlayer';
 import { getMediaDisplayName } from '../../../types/mediaPlayer';
 import { MAX_SCREENSAVER_FADE_SECONDS } from '../../../utils/storage';
@@ -142,6 +142,8 @@ interface DisplayTabProps {
   onScreenSchedulerRulesChange: (rules: ScreenScheduleRule[]) => void;
   screenSchedulerWakeOnTouch: boolean;
   onScreenSchedulerWakeOnTouchChange: (value: boolean) => void;
+  screenSchedulerWakeDuration: string;
+  onScreenSchedulerWakeDurationChange: (value: string) => void;
   onAddScheduleRule: () => void;
   onEditScheduleRule: (rule: ScreenScheduleRule) => void;
   
@@ -247,6 +249,8 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   onScreenSchedulerRulesChange,
   screenSchedulerWakeOnTouch,
   onScreenSchedulerWakeOnTouchChange,
+  screenSchedulerWakeDuration,
+  onScreenSchedulerWakeDurationChange,
   keepScreenOn,
   onKeepScreenOnChange,
   autoWakeOnScreenOff,
@@ -838,6 +842,21 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                 value={screenSchedulerWakeOnTouch}
                 onValueChange={onScreenSchedulerWakeOnTouchChange}
               />
+              {screenSchedulerWakeOnTouch && (
+                <SettingsInput
+                  label={t('display.screenSchedule.wakeDuration')}
+                  value={screenSchedulerWakeDuration}
+                  onChangeText={(text) => {
+                    if (/^\d*$/.test(text)) {
+                      onScreenSchedulerWakeDurationChange(text);
+                    }
+                  }}
+                  keyboardType="numeric"
+                  maxLength={3}
+                  placeholder={String(DEFAULT_WAKE_DURATION_MINUTES)}
+                  hint={t('display.screenSchedule.wakeDurationHint')}
+                />
+              )}
               {!screenSchedulerWakeOnTouch && (
                 <SettingsInfoBox variant="warning">
                   <Text style={styles.infoText}>

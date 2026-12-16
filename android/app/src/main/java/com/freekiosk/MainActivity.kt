@@ -174,6 +174,7 @@ class MainActivity : ReactActivity() {
       "screen_scheduler_enabled" to "@kiosk_screen_scheduler_enabled",
       "screen_scheduler_rules" to "@kiosk_screen_scheduler_rules",
       "screen_scheduler_wake_on_touch" to "@kiosk_screen_scheduler_wake_on_touch",
+      "screen_scheduler_wake_duration" to "@kiosk_screen_scheduler_wake_duration",
       "brightness_management_enabled" to "@brightness_management_enabled",
       "auto_brightness_enabled" to "@kiosk_auto_brightness_enabled",
       "default_brightness" to "@default_brightness",

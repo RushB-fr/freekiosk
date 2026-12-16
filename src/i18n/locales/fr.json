@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Options de réveil",
       "wakeOnTouch": "Réveil au toucher",
       "wakeOnTouchHint": "Permettre à l'écran de se réveiller temporairement au toucher pendant une période de veille programmée",
+      "wakeDuration": "Rester allumé après un toucher (minutes)",
+      "wakeDurationHint": "Après un toucher pendant une période de veille, l'écran reste allumé jusqu'à ce que personne ne l'ait touché pendant cette durée, puis se remet en veille",
       "noWakeWarning": "Le toucher ne réveillera pas l'écran pendant les périodes de veille. Utilisez l'heure de réveil programmée ou l'API REST pour rallumer l'écran.",
       "howItWorksTitle": "Comment fonctionne la programmation de l'écran",
       "howItWorksLine1": "• L'écran s'éteint automatiquement à l'heure de veille programmée",

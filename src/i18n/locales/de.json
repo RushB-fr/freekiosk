@@ -380,6 +380,8 @@
       "wakeOptionsTitle": "Aufweck-Optionen",
       "wakeOnTouch": "Aufwecken durch Tippen",
       "wakeOnTouchHint": "Erlaubt, den Bildschirm während einer geplanten Ruhephase durch Tippen vorübergehend aufzuwecken",
+      "wakeDuration": "Nach Berührung wach bleiben (Minuten)",
+      "wakeDurationHint": "Nach einer Berührung während einer Ruhephase bleibt der Bildschirm an, bis ihn so lange niemand berührt hat, und geht dann wieder in Ruhe",
       "noWakeWarning": "Tippen weckt den Bildschirm während der Ruhephasen nicht auf. Nutze die geplante Aufweckzeit oder die REST API, um den Bildschirm wieder einzuschalten.",
       "howItWorksTitle": "So funktioniert der Bildschirm-Zeitplan",
       "howItWorksLine1": "• Der Bildschirm schaltet sich zur geplanten Ruhezeit automatisch AUS",

@@ -8,6 +8,7 @@ import { grantSettingsAccess } from '../utils/authState';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { useTranslation } from 'react-i18next';
+import { useScheduleInteractionWhileMounted } from '../utils/scheduleInteraction';
 
 type PinScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Pin'>;
 
@@ -23,6 +24,8 @@ const PinScreen: React.FC<PinScreenProps> = ({ navigation, route }) => {
   const [migrationDone, setMigrationDone] = useState<boolean>(false);
   const [displayMode, setDisplayMode] = useState<'webview' | 'external_app' | 'media_player'>('webview');
   const [externalAppPackage, setExternalAppPackage] = useState<string | null>(null);
+  // Keeps a scheduled-sleep screen on for the person at it (Wake on Touch)
+  useScheduleInteractionWhileMounted();
 
   useEffect(() => {
     migrateFromOldSystem();

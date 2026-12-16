@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { defaultMediaCacheEnabled, defaultMediaUnattended } from './MediaCache';
 import { BlockingRegion } from '../types/blockingOverlay';
-import { ScreenScheduleRule } from '../types/screenScheduler';
+import { ScreenScheduleRule, DEFAULT_WAKE_DURATION_MINUTES, parseWakeDurationMinutes } from '../types/screenScheduler';
 import {
   DashboardTile,
   DashboardIconSize,
@@ -143,6 +143,7 @@ export const KEYS = {
   SCREEN_SCHEDULER_ENABLED: '@kiosk_screen_scheduler_enabled',
   SCREEN_SCHEDULER_RULES: '@kiosk_screen_scheduler_rules',
   SCREEN_SCHEDULER_WAKE_ON_TOUCH: '@kiosk_screen_scheduler_wake_on_touch',
+  SCREEN_SCHEDULER_WAKE_DURATION: '@kiosk_screen_scheduler_wake_duration',
   // Keep Screen On (FLAG_KEEP_SCREEN_ON)
   KEEP_SCREEN_ON: '@kiosk_keep_screen_on',
   // Auto Wake on Screen Off
@@ -718,6 +719,7 @@ export const StorageService = {
         KEYS.SCREEN_SCHEDULER_ENABLED,
         KEYS.SCREEN_SCHEDULER_RULES,
         KEYS.SCREEN_SCHEDULER_WAKE_ON_TOUCH,
+        KEYS.SCREEN_SCHEDULER_WAKE_DURATION,
         // Keep Screen On
         KEYS.KEEP_SCREEN_ON,
         // Auto Wake on Screen Off
@@ -2631,6 +2633,24 @@ export const StorageService = {
     }
   },
 
+  saveScreenSchedulerWakeDuration: async (minutes: number): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCREEN_SCHEDULER_WAKE_DURATION, JSON.stringify(parseWakeDurationMinutes(minutes)));
+    } catch (error) {
+      console.error('Error saving screen scheduler wake duration:', error);
+    }
+  },
+
+  getScreenSchedulerWakeDuration: async (): Promise<number> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.SCREEN_SCHEDULER_WAKE_DURATION);
+      return value === null ? DEFAULT_WAKE_DURATION_MINUTES : parseWakeDurationMinutes(value);
+    } catch (error) {
+      console.error('Error getting screen scheduler wake duration:', error);
+      return DEFAULT_WAKE_DURATION_MINUTES;
+    }
+  },
+
   // ============ KEEP SCREEN ON (FLAG_KEEP_SCREEN_ON) ============
 
   saveKeepScreenOn: async (value: boolean): Promise<void> => {
@@ -4231,6 +4251,7 @@ export const StorageService = {
           enabled: bool(KEYS.SCREEN_SCHEDULER_ENABLED),
           rules: json(KEYS.SCREEN_SCHEDULER_RULES, []),
           wakeOnTouch: bool(KEYS.SCREEN_SCHEDULER_WAKE_ON_TOUCH, true),
+          wakeDurationMinutes: num(KEYS.SCREEN_SCHEDULER_WAKE_DURATION, DEFAULT_WAKE_DURATION_MINUTES),
         },
         keepScreenOn: bool(KEYS.KEEP_SCREEN_ON, true),
         autoWakeOnScreenOff: bool(KEYS.AUTO_WAKE_ON_SCREEN_OFF),
@@ -4533,6 +4554,9 @@ export const StorageService = {
         set(KEYS.SCREEN_SCHEDULER_ENABLED, sch.enabled);
         set(KEYS.SCREEN_SCHEDULER_RULES, sch.rules);
         set(KEYS.SCREEN_SCHEDULER_WAKE_ON_TOUCH, sch.wakeOnTouch);
+        if (sch.wakeDurationMinutes !== undefined) {
+          set(KEYS.SCREEN_SCHEDULER_WAKE_DURATION, parseWakeDurationMinutes(sch.wakeDurationMinutes));
+        }
       }
       set(KEYS.KEEP_SCREEN_ON, d.keepScreenOn);
       set(KEYS.AUTO_WAKE_ON_SCREEN_OFF, d.autoWakeOnScreenOff);
