@@ -11,8 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+***
+
+## [2.2.1-beta.1] - 2026-12-16
+
+### Added
+
+- 🕒 **Live clock and calendar icons on the Multi-App home screen.** Supported AOSP/LineageOS and Google clock and calendar apps show the current time or date on their icons, as on a phone's launcher; the clock hands move on Android 8 and later. Other apps keep their normal icons, and there is nothing to set up. Contributed by @chewi (#481).
+
 ### Fixed
 
+- 🌐 **A page that failed because the network was not ready loads as soon as it is.** On a tablet whose connection comes up late (an always-on VPN at boot, Wi-Fi coming back), the page showed the error screen until the next timed retry, and on some devices never recovered until a trip through Settings. FreeKiosk now notices the new network and retries the page one second later; if that fails too, the usual timed retries carry on (#491). **Not checked** on a real device with an always-on VPN.
+- 👋 **Wake on proximity no longer wakes the screensaver right after it starts (#489).** When the sensor started listening, its first reading (often "near", or "near" by default on some sensors) was taken as someone approaching, so the screensaver lit up again at once. That first reading is now only the starting point; a real approach afterwards still wakes the screen (#492). Covered by unit tests, **not checked** on a real sensor.
 - ⏰ **Wake on Touch keeps the screen on while it is in use during a scheduled sleep.** A touch woke the screen, but the schedule check that runs every 30 seconds put it straight back to sleep, so at night the screen went dark again within half a minute even while someone was using it. The screen now stays on until nobody has touched it for **Settings > Display > Screen Sleep Schedule > Stay awake after a touch** (10 minutes by default, 1 to 999), then sleeps again; every touch starts the count again. A sleep time reached while someone is using the screen waits the same way. Opening the PIN or Settings page counts as use too, so coming back from Settings at night no longer finds the screen dark at once. The setting is also `screen_scheduler_wake_duration` in the ADB configuration, `screenScheduler.wakeDurationMinutes` in the cloud configuration, and part of backups. With Wake on Touch off, nothing changes. Covered by a test that runs the kiosk screen through a night: before the change it was back asleep 30 seconds after the touch. Checked on a Galaxy Tab A11+ (Android 16, not Device Owner) inside a 23:00 to 06:00 rule: a tap at 01:05:41 woke it and it slept again at 01:15:42. **Not checked**: Device Owner (the screen is really off there, so there is no touch to wake it), the cloud configuration.
 
 ***
