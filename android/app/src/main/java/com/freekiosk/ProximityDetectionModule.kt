@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.SystemClock
 import com.facebook.react.bridge.*
 import com.facebook.react.modules.core.DeviceEventManagerModule
 
@@ -17,7 +18,8 @@ import com.facebook.react.modules.core.DeviceEventManagerModule
  * screen to wake" gesture with virtually no false positives and near-zero battery cost.
  *
  * Emits a `proximityNear` DeviceEventEmitter event on each far -> near transition (edge
- * triggered, so holding a hand in front does not spam events).
+ * triggered, so holding a hand in front does not spam events). The state the sensor reports
+ * on registration is not a transition (ProximityEdgeDetector, #489).
  */
 class ProximityDetectionModule(reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext), SensorEventListener {
@@ -28,8 +30,7 @@ class ProximityDetectionModule(reactContext: ReactApplicationContext) :
         sensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
 
     private var isListening = false
-    // Track last state so we only fire on a far -> near transition (edge trigger).
-    private var wasNear = false
+    private val edge = ProximityEdgeDetector()
 
     override fun getName(): String = "ProximityDetectionModule"
 
@@ -49,7 +50,7 @@ class ProximityDetectionModule(reactContext: ReactApplicationContext) :
             return
         }
         try {
-            wasNear = false
+            edge.start(SystemClock.elapsedRealtime())
             val ok = sensorManager.registerListener(
                 this,
                 proximitySensor,
@@ -70,7 +71,6 @@ class ProximityDetectionModule(reactContext: ReactApplicationContext) :
                 sensorManager.unregisterListener(this)
             }
             isListening = false
-            wasNear = false
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("STOP_ERROR", e.message)
@@ -91,10 +91,9 @@ class ProximityDetectionModule(reactContext: ReactApplicationContext) :
         // graded distance. Treat anything below the max range as "near".
         val near = distance < sensor.maximumRange
 
-        if (near && !wasNear) {
+        if (edge.onReading(near, SystemClock.elapsedRealtime())) {
             emitProximityNear()
         }
-        wasNear = near
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
