@@ -624,8 +624,6 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       // Skip if scheduled sleep is active (handled separately)
       if (isScheduledSleep) return;
       if (!autoBrightnessEnabled) return;
-      // Skip when screensaver shows content (URL/video): keep auto-brightness running
-      if (isScreensaverActive && screensaverType !== 'dim') return;
       // In external_app mode, bringToFront() brings FreeKiosk to the foreground before
       // the screensaver renders, so auto-brightness management applies normally.
 
@@ -3221,8 +3219,6 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   }, [proximityEnabled, isFocused, isPreCheckingMotion, isScreensaverActive, onProximityNear]);
 
   const enableScreensaverEffects = async () => {
-    // Content modes (URL/video) keep the current brightness so the user can see the content
-    if (screensaverType !== 'dim') return;
     // In external_app mode, bringToFront() brings FreeKiosk to the foreground first,
     // so RNBrightness applies normally — no special guard needed.
     if (!brightnessManagementRef.current) return;
