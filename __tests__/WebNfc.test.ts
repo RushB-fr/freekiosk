@@ -145,6 +145,27 @@ test('scan waits for approval, then delivers text, URL, MIME and external record
   expect(external.recordType).toBe('example.org:id');
 });
 
+test('text records keep the UTF-16 payload separate from the language code', async () => {
+  const {win, send} = page();
+  const reader = new win.NDEFReader();
+  reader.onreading = jest.fn();
+  reader.onreadingerror = jest.fn();
+  const scan = reader.scan();
+  send({type: 'started'});
+  await scan;
+  const text = (bytes: number[]) => send({type: 'reading', records: [
+    {tnf: 1, type: 'T', payload: Buffer.from(bytes).toString('base64')},
+  ]});
+  text([]);
+  text([0x82, 0x65]);
+  expect(reader.onreadingerror).toHaveBeenCalledTimes(2);
+  text([0x82, 0x65, 0x6e, 0xfe, 0xff, 0x00, 0x41]);
+  const [record] = reader.onreading.mock.calls[0][0].message.records;
+  expect(record).toMatchObject({lang: 'en', encoding: 'utf-16'});
+  expect(Array.from(new Uint8Array(record.data.buffer, record.data.byteOffset, record.data.byteLength)))
+    .toEqual([0xfe, 0xff, 0x00, 0x41]);
+});
+
 test('abort cancels a prompt, drops stale replies and stops Android after the last reader', async () => {
   const {win, send, post, document} = page();
   const a = new win.NDEFReader();

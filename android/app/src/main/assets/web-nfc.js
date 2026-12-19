@@ -44,10 +44,12 @@
     if (tnf === 0) {
       record.recordType = 'empty';
     } else if (tnf === 1 && type === 'T') {
-      const length = bytes[0] & 63;
-      if (bytes.length < 1 + length) throw new Error('Truncated text record');
+      // NFC Text RTD uses the low six bits for the language length and the high bit for UTF-16.
+      const status = bytes[0];
+      const length = status % 64;
+      if (!bytes.length || bytes.length < 1 + length) throw new Error('Truncated text record');
       record.recordType = 'text';
-      record.encoding = bytes[0] & 128 ? 'utf-16' : 'utf-8';
+      record.encoding = status >= 128 ? 'utf-16' : 'utf-8';
       record.lang = new TextDecoder().decode(bytes.subarray(1, 1 + length));
       bytes = bytes.subarray(1 + length);
     } else if (tnf === 1 && type === 'U') {
