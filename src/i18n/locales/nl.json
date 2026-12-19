@@ -479,6 +479,8 @@
     }
   },
   "security": {
+    "webNfc": "NFC-tags lezen op webpagina’s",
+    "webNfcHint": "De ingestelde HTTPS-site mag vragen om NFC-tags en hun serienummers te lezen. Geef toestemming voor de huidige pagina of altijd voor deze site.",
     "lockMode": {
       "title": "Vergrendelmodus",
       "enable": "Vergrendelmodus inschakelen",

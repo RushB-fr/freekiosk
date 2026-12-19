@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_nfc_prompt">允许 %1$s 读取 NFC 标签及其序列号吗？</string>
+    <string name="web_nfc_once">仅本次允许</string>
+    <string name="web_nfc_always">始终允许</string>
     <string name="accessibility_service_description">FreeKiosk 使用此服务向此设备上运行的应用发送键盘输入和遥控命令。要在外部应用模式下使用 REST API 远程控制功能，需要启用该服务。</string>
     <string name="boot_loading">正在启动自助终端…</string>
 

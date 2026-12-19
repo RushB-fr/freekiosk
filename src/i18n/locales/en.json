@@ -479,6 +479,8 @@
     }
   },
   "security": {
+    "webNfc": "Read NFC tags on web pages",
+    "webNfcHint": "Let the configured HTTPS site ask to read NFC tags and their serial numbers. Choose access for the current page or always allow this site.",
     "lockMode": {
       "title": "Lock Mode",
       "enable": "Enable Lock Mode",

@@ -45,6 +45,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- navigator.vibrate() in web pages (#194): a normal permission, granted at install -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.NFC" />
 
     <!-- Exact alarm for the screen schedule's wake (#307). USE_EXACT_ALARM (Android 13+) is granted
          at install and cannot be revoked; SCHEDULE_EXACT_ALARM covers Android 12, where it is granted
@@ -68,6 +69,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <!-- Android TV / Google TV / Fire TV. A TV has no touchscreen, usually no battery,
          no telephony and sometimes no Wi-Fi (Ethernet) or Bluetooth. Several permissions

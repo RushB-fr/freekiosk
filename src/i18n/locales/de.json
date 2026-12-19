@@ -479,6 +479,8 @@
     }
   },
   "security": {
+    "webNfc": "NFC-Tags auf Webseiten lesen",
+    "webNfcHint": "Die konfigurierte HTTPS-Website kann um Zugriff auf NFC-Tags und deren Seriennummern bitten. Erlaube den Zugriff für die aktuelle Seite oder dauerhaft für diese Website.",
     "lockMode": {
       "title": "Sperrmodus",
       "enable": "Sperrmodus aktivieren",

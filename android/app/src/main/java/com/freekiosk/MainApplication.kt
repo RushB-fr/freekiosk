@@ -8,7 +8,9 @@ import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.freekiosk.api.HttpServerPackage
 import com.freekiosk.mqtt.MqttPackage
+import com.freekiosk.nfc.KioskWebViewPackage
 import com.freekiosk.printing.SilentPrintPackage
+import com.reactnativecommunity.webview.RNCWebViewPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -17,6 +19,8 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
+          // Keep the autolinked WebView module and install our client before the first load.
+          replaceAll { if (it is RNCWebViewPackage) KioskWebViewPackage() else it }
           // Packages that cannot be autolinked yet can be added manually here
           add(KioskPackage())
           add(CertificatePackage())

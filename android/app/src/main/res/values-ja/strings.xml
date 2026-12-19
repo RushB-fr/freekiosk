@@ -1,4 +1,7 @@
 <resources>
+    <string name="web_nfc_prompt">%1$s に NFC タグとシリアル番号の読み取りを許可しますか？</string>
+    <string name="web_nfc_once">今回のみ許可</string>
+    <string name="web_nfc_always">常に許可</string>
     <string name="accessibility_service_description">FreeKiosk は、この端末で実行中のアプリにキーボード入力とリモート制御のコマンドを送るために、このサービスを使用します。外部アプリモードで REST API によるリモート制御を使うには、このサービスが必要です。</string>
     <string name="boot_loading">キオスクを開始しています…</string>
 

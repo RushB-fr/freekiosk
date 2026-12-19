@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_nfc_prompt">Darf %1$s NFC-Tags und deren Seriennummern lesen?</string>
+    <string name="web_nfc_once">Nur diesmal</string>
+    <string name="web_nfc_always">Immer zulassen</string>
     <string name="accessibility_service_description">FreeKiosk verwendet diesen Dienst, um Tastatureingaben und Fernsteuerungsbefehle an Apps zu senden, die auf diesem Gerät laufen. Er ist erforderlich, damit die Fernsteuerung über die REST-API im Modus „Externe App“ funktioniert.</string>
     <string name="boot_loading">Kiosk wird gestartet…</string>
 

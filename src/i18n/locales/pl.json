@@ -479,6 +479,8 @@
     }
   },
   "security": {
+    "webNfc": "Odczyt tagów NFC na stronach internetowych",
+    "webNfcHint": "Skonfigurowana witryna HTTPS może poprosić o odczyt tagów NFC i ich numerów seryjnych. Zezwól na odczyt na bieżącej stronie lub zawsze w tej witrynie.",
     "lockMode": {
       "title": "Tryb blokady",
       "enable": "Włącz tryb blokady",

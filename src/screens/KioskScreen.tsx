@@ -333,6 +333,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [zoomMode, setZoomMode] = useState<string>('standard');
   const [disableUserZoom, setDisableUserZoom] = useState<boolean>(false);
+  const [webNfcEnabled, setWebNfcEnabled] = useState(false);
   const [disableOverscroll, setDisableOverscroll] = useState<boolean>(false);
   const [pullToRefresh, setPullToRefresh] = useState<boolean>(false);
   const [sessionResetButtonEnabled, setSessionResetButtonEnabled] = useState<boolean>(false);
@@ -2102,6 +2103,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       }
       pdfViewerEnabledRef.current = savedPdfViewerEnabled;
       setPdfViewerEnabled(savedPdfViewerEnabled);
+      setWebNfcEnabled(bool(K.WEB_NFC_ENABLED, false));
 
       if (savedUrl) setUrl(savedUrl);
       setAutoReload(savedAutoReload);
@@ -3624,11 +3626,14 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     basicAuthCredential,
     onRenderProcessGone: handleWebViewRenderProcessGone,
     mediaGuard: pauseWebMediaWhenHidden,
+    webNfcEnabled,
+    webNfcPaused: !isFocused || isScreensaverActive || isScheduledSleep,
   }), [autoReload, hideErrorUrl, alwaysLoadFromNetwork, disableOverscroll, pullToRefresh, silentPrintWindowPrint,
     keyboardMode, onJsExecuted, webViewBackButtonEnabled, urlFilterEnabled, urlFilterMode,
     urlFilterList, urlFilterShowFeedback, pdfViewerEnabled, windowPrintEnabled, printPaperSize,
     silentPrintEnabled, escPosWidthDots, escPosCut, escPosFeedLines, printOrigins, zoomLevel, zoomMode,
-    disableUserZoom, customUserAgent, basicAuthCredential, handleWebViewRenderProcessGone, pauseWebMediaWhenHidden]);
+    disableUserZoom, customUserAgent, basicAuthCredential, handleWebViewRenderProcessGone, pauseWebMediaWhenHidden,
+    webNfcEnabled, isFocused, isScreensaverActive, isScheduledSleep]);
 
   // Latest callbacks for the kept tiles' handlers, which are created once per tile.
   const keptTileCallbacksRef = useRef({ onUserInteraction, markUserInteraction });

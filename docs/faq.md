@@ -123,6 +123,15 @@
   3. Reboot tablet
   4. Restart kiosk mode
 
+**Q: My website can scan NFC tags in Chrome. How do I enable this in FreeKiosk?**
+- **A:** Enable NFC in Android, then turn on **Settings > Security > Web NFC > Read NFC tags on web pages** and save. Open the configured HTTPS site and tap its scan button. Check the origin shown in the Web NFC dialog.
+  - **Allow once** covers the current page, including repeat scans. Reloading or opening a new document ends that permission.
+  - **Always allow** lets that HTTPS origin (host and port) start scanning without another prompt, even after a restart. This applies to every path on that origin. Other subdomains and ports need separate approval.
+  - **Cancel** rejects the request without remembering a decision.
+- The Web NFC switch controls access independently of Device Owner and **Allow NFC Tags In Lock Mode**. Turning Web NFC off stops access but keeps saved choices. Persistent approvals are local to this installation, are excluded from configuration exports, and are removed when Android app data is cleared.
+- FreeKiosk adds read-only `NDEFReader.scan()` support on Android WebViews with document-start scripts and origin-scoped messaging. If the API is missing, update Android System WebView and check that the final page has the same scheme, host and port as the configured URL. Only the top page can scan. Enabling Web NFC also blocks mixed HTTP content on that WebView.
+- Subscribe to `reading` and `readingerror` on the reader. A reading contains the tag serial number and NDEF records. Text, URL, MIME and external records are supported. Writing, locking tags and raw card commands are outside this feature. Scanning pauses while the page is hidden. Abort with an `AbortController` to release the reader and let Android handle tags again.
+
 **Q: An NFC tag (for example a Home Assistant tag) does nothing in Lock Mode**
 - **A:** Android does not open the tag's app directly: it first starts a screen of the system NFC service, which Lock Mode refuses. Turn on **Settings > Security > Allow NFC Tags In Lock Mode** (`--ez allow_nfc_tags true`). It needs Device Owner, it applies the next time Lock Mode starts, and the app the tag opens (Home Assistant Companion, for example) must also be a managed app. It is off by default because the whitelist is per package: with it on, every screen of the NFC service, such as a list of apps or a Wi-Fi connection request, can appear over the kiosk when a tag is scanned, so use it only if you control the tags and who can reach the device.
 
