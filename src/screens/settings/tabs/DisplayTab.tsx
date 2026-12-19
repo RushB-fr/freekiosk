@@ -83,6 +83,8 @@ interface DisplayTabProps {
   onDisableUserZoomChange: (value: boolean) => void;
   disableOverscroll: boolean;
   onDisableOverscrollChange: (value: boolean) => void;
+  darkWebViewBackground: boolean;
+  onDarkWebViewBackgroundChange: (value: boolean) => void;
   pullToRefresh: boolean;
   onPullToRefreshChange: (value: boolean) => void;
   
@@ -200,6 +202,8 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   onDisableUserZoomChange,
   disableOverscroll,
   onDisableOverscrollChange,
+  darkWebViewBackground,
+  onDarkWebViewBackgroundChange,
   pullToRefresh,
   onPullToRefreshChange,
   customUserAgent,
@@ -1054,6 +1058,18 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
             hint={t('display.overscroll.pullToRefreshHint')}
             value={pullToRefresh}
             onValueChange={onPullToRefreshChange}
+          />
+        </SettingsSection>
+      )}
+
+      {/* Page background - Only in WebView mode (#472) */}
+      {displayMode === 'webview' && (
+        <SettingsSection title={t('display.webViewBackground.title')} icon="palette">
+          <SettingsSwitch
+            label={t('display.webViewBackground.dark')}
+            hint={t('display.webViewBackground.darkHint')}
+            value={darkWebViewBackground}
+            onValueChange={onDarkWebViewBackgroundChange}
           />
         </SettingsSection>
       )}

@@ -71,6 +71,7 @@ interface WebViewComponentProps {
   zoomMode?: string; // 'standard' (CSS zoom) | 'fit' (viewport reflow, #188)
   disableUserZoom?: boolean; // Prevent pinch-to-zoom and double-tap zoom
   disableOverscroll?: boolean; // Remove the elastic stretch at the edges of the page (#233)
+  darkWebViewBackground?: boolean; // Black instead of white behind the page while it loads or redraws (#472)
   pullToRefresh?: boolean; // Drag down from the top of the page reloads it, as in a browser
   customUserAgent?: string; // Custom User-Agent string (empty = default modern Chrome UA)
   basicAuthCredential?: { username: string; password: string };
@@ -151,6 +152,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   zoomMode = 'standard',
   disableUserZoom = false,
   disableOverscroll = false,
+  darkWebViewBackground = false,
   pullToRefresh = false,
   customUserAgent = '',
   basicAuthCredential,
@@ -1591,7 +1593,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         ref={webViewRef}
         nativeConfig={{ component: NativeWebViewWithRef as any }}
         source={{ uri: error ? 'about:blank' : url }}
-        style={[styles.webview, darkLoading && styles.webviewDark]}
+        style={[styles.webview, darkWebViewBackground && styles.webviewDark]}
         
         // User Agent - Modern Chrome on Android to avoid WAF blocks (e.g. SiteGround)
         // Custom UA takes precedence if set, otherwise use a recent Chrome stable UA
@@ -2161,8 +2163,9 @@ const styles = StyleSheet.create({
   webview: { 
     flex: 1 
   },
-  // Dark theme only: the WebView's own background, shown for a few frames while the page
-  // redraws, e.g. after the screen wakes with a new rotation. White by default.
+  // The WebView's own background, shown for a few frames while the page loads or redraws,
+  // e.g. after the screen wakes with a new rotation. White by default; black only when the
+  // "Black page background" setting is on (#472), for pages with a dark background of their own.
   webviewDark: {
     backgroundColor: '#000',
   },

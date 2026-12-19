@@ -327,6 +327,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [zoomMode, setZoomMode] = useState<string>('standard');
   const [disableUserZoom, setDisableUserZoom] = useState<boolean>(false);
   const [disableOverscroll, setDisableOverscroll] = useState<boolean>(false);
+  const [darkWebViewBackground, setDarkWebViewBackground] = useState<boolean>(false);
   const [pullToRefresh, setPullToRefresh] = useState<boolean>(false);
   const [sessionResetButtonEnabled, setSessionResetButtonEnabled] = useState<boolean>(false);
   const [customUserAgent, setCustomUserAgent] = useState<string>('');
@@ -2327,6 +2328,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedDisableUserZoom = bool(K.DISABLE_USER_ZOOM, false);
       setDisableUserZoom(savedDisableUserZoom);
       setDisableOverscroll(bool(K.DISABLE_OVERSCROLL, false));
+      setDarkWebViewBackground(bool(K.DARK_WEBVIEW_BACKGROUND, false));
       setPullToRefresh(bool(K.PULL_TO_REFRESH, false));
       setSessionResetButtonEnabled(bool(K.SESSION_RESET_BUTTON_ENABLED, false));
 
@@ -3522,6 +3524,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     hideErrorUrl,
     alwaysLoadFromNetwork,
     disableOverscroll,
+    darkWebViewBackground,
     pullToRefresh,
     silentPrintWindowPrint,
     keyboardMode,
@@ -3545,7 +3548,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     basicAuthCredential,
     onRenderProcessGone: handleWebViewRenderProcessGone,
     mediaGuard: pauseWebMediaWhenHidden,
-  }), [autoReload, hideErrorUrl, alwaysLoadFromNetwork, disableOverscroll, pullToRefresh, silentPrintWindowPrint,
+  }), [autoReload, hideErrorUrl, alwaysLoadFromNetwork, disableOverscroll, darkWebViewBackground, pullToRefresh, silentPrintWindowPrint,
     keyboardMode, onJsExecuted, webViewBackButtonEnabled, urlFilterEnabled, urlFilterMode,
     urlFilterList, urlFilterShowFeedback, pdfViewerEnabled, windowPrintEnabled, printPaperSize,
     silentPrintEnabled, escPosWidthDots, escPosCut, escPosFeedLines, printOrigins, zoomLevel, zoomMode,

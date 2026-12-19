@@ -260,6 +260,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [zoomMode, setZoomMode] = useState<string>('standard');
   const [disableUserZoom, setDisableUserZoom] = useState<boolean>(false);
   const [disableOverscroll, setDisableOverscroll] = useState<boolean>(false);
+  const [darkWebViewBackground, setDarkWebViewBackground] = useState<boolean>(false);
   const [pullToRefresh, setPullToRefresh] = useState<boolean>(false);
   const [sessionResetButtonEnabled, setSessionResetButtonEnabled] = useState<boolean>(false);
 
@@ -843,6 +844,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedDisableUserZoom = await StorageService.getDisableUserZoom();
     setDisableUserZoom(savedDisableUserZoom);
     setDisableOverscroll(await StorageService.getDisableOverscroll());
+    setDarkWebViewBackground(await StorageService.getDarkWebViewBackground());
     setPullToRefresh(await StorageService.getPullToRefresh());
     setSessionResetButtonEnabled(await StorageService.getSessionResetButtonEnabled());
 
@@ -1737,6 +1739,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveWebViewZoomMode(zoomMode);
     await StorageService.saveDisableUserZoom(disableUserZoom);
     await StorageService.saveDisableOverscroll(disableOverscroll);
+    await StorageService.saveDarkWebViewBackground(darkWebViewBackground);
     await StorageService.savePullToRefresh(pullToRefresh);
     await StorageService.saveSessionResetButtonEnabled(sessionResetButtonEnabled);
     await StorageService.saveCustomUserAgent(customUserAgent);
@@ -2370,6 +2373,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onDisableUserZoomChange={setDisableUserZoom}
             disableOverscroll={disableOverscroll}
             onDisableOverscrollChange={setDisableOverscroll}
+            darkWebViewBackground={darkWebViewBackground}
+            onDarkWebViewBackgroundChange={setDarkWebViewBackground}
             pullToRefresh={pullToRefresh}
             onPullToRefreshChange={setPullToRefresh}
             customUserAgent={customUserAgent}

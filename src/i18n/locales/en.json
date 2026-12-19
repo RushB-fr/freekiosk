@@ -438,6 +438,11 @@
       "pullToRefresh": "Pull Down to Refresh",
       "pullToRefreshHint": "Drag down from the top of the page to reload it, as in a browser. Does nothing when the page or the list under your finger is scrolled."
     },
+    "webViewBackground": {
+      "title": "Page Background",
+      "dark": "Black Page Background",
+      "darkHint": "Show black instead of white behind the page while it loads or redraws, for example when the screen wakes up rotated. Meant for pages that have a dark background of their own."
+    },
     "userAgent": {
       "title": "User Agent",
       "label": "Custom User Agent",
