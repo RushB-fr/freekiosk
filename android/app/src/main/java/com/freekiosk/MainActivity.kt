@@ -31,7 +31,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import android.Manifest
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : ReactActivity() {
@@ -345,14 +344,15 @@ class MainActivity : ReactActivity() {
     // (Android 12+), the Android 13+ WiFi scan permission for visible SSID results, the camera
     // for motion detection, and notifications (Android 13+: on Samsung, a wake lock of an app
     // with notifications off is cancelled, so Auto Wake could not turn the screen back on, #317).
-    // Device Owner grants them silently; the others come back here and are asked in ONE request:
-    // Android keeps a single pending request per activity, so separate calls swallowed each other
-    // and the last prompt only showed after several launches.
-    val toAsk = requestLocationPermission() + requestBluetoothPermissions() +
-      requestWifiPermissions() + requestCameraPermission() + requestNotificationPermission()
-    if (toAsk.isNotEmpty()) {
-      ActivityCompat.requestPermissions(this, toAsk.toTypedArray(), 1001)
-    }
+    // A Device Owner grants them silently here. Without Device Owner nothing is asked at launch
+    // any more: five prompts before anyone had chosen anything read as a takeover (#499). The
+    // settings ask for each one when the feature that needs it is turned on
+    // (src/utils/runtimePermissions.ts); the helpers' lists of what is still missing are unused.
+    requestLocationPermission()
+    requestBluetoothPermissions()
+    requestWifiPermissions()
+    requestCameraPermission()
+    requestNotificationPermission()
 
     // Adjust content padding when the soft keyboard appears.
     // In immersive/kiosk mode adjustResize is ignored, so we listen for IME insets
