@@ -200,9 +200,14 @@ class BootReceiver : BroadcastReceiver() {
             // ── #98 fix: launch BootLockActivity IMMEDIATELY if Device Owner + kiosk ──
             // This locks the device in < 1 second, before React Native loads.
             // BootLockActivity will then launch MainActivity itself.
-            // If BootLockActivity was already started by LOCKED_BOOT_COMPLETED, it is
-            // singleTask and will simply receive onNewIntent and continue its poll loop.
-            if (fastLock) {
+            // If BootLockActivity was already started by LOCKED_BOOT_COMPLETED, it keeps
+            // running its poll loop on its own.
+            // #501: so it is not started again while it is alive. Starting a singleTask
+            // activity again clears what sits above it in its task, here MainActivity, and on
+            // Android 7 the boot screen stays alive under MainActivity after the hand-off.
+            if (fastLock && BootLockActivity.isAlive) {
+                DebugLog.d("BootReceiver", "Fast boot-lock: BootLockActivity already running, not restarted")
+            } else if (fastLock) {
                 DebugLog.d("BootReceiver", "Fast boot-lock: launching BootLockActivity")
                 try {
                     val lockIntent = Intent(context, BootLockActivity::class.java)

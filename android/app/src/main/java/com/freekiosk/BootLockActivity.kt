@@ -80,6 +80,14 @@ class BootLockActivity : Activity() {
          * stuck in the field would again leave no trace at all.
          */
         private const val DIAGNOSTIC_AFTER_MS = 5_000L
+
+        /**
+         * #501: true while an instance exists, so BootReceiver does not start it a second time
+         * at BOOT_COMPLETED. This activity is singleTask: starting it again while MainActivity
+         * sat above it in the task destroyed MainActivity (seen on Android 7).
+         */
+        @Volatile var isAlive = false
+            private set
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -96,12 +104,20 @@ class BootLockActivity : Activity() {
     // #243: the timeout below keeps polling, so its release must fire once, not every second.
     @Volatile private var timeoutReleaseAttempted = false
 
+    // #501: finish() is called once. Android 7 refuses to finish the root activity of the
+    // locked task even with MainActivity on top of it ("Not finishing task in lock task mode")
+    // and shows the "Screen pinned" toast on every refusal: calling it every second showed
+    // that toast every second, for good. A refused finish() leaves this screen under
+    // MainActivity, out of sight.
+    private var finishRequested = false
+
     // ────────────────────────────────────────────────────────────────────
     // Lifecycle
     // ────────────────────────────────────────────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isAlive = true
 
         // Keep screen on & make full-screen immediately
         window.addFlags(
@@ -144,7 +160,21 @@ class BootLockActivity : Activity() {
         startStallWatchdog()
     }
 
+    /**
+     * #501: after the hand-off this screen can stay alive under MainActivity (see
+     * finishRequested) with its poll loop stopped. Being resumed then means MainActivity is
+     * gone from above it: bring it back rather than leave the loading screen up for good.
+     */
+    override fun onResume() {
+        super.onResume()
+        if (finishRequested) {
+            DebugLog.errorProduction(TAG, "Resumed after the hand-off, relaunching MainActivity")
+            launchMainActivity()
+        }
+    }
+
     override fun onDestroy() {
+        isAlive = false
         handler.removeCallbacks(pollRunnable)
         stopStallWatchdog()
         super.onDestroy()
@@ -292,8 +322,18 @@ class BootLockActivity : Activity() {
             // absorbed, and returning here is what left the device with no supervision at
             // all. onDestroy() removes this callback, so a finish() that works still stops
             // the loop straight away.
+            // #501: once MainActivity has started there is nothing left to supervise (it runs,
+            // so credential storage is unlocked and the keyguard branch below cannot apply):
+            // finish once and stop.
             if (elapsed >= MAX_WAIT_MS) {
-                DebugLog.errorProduction(TAG, "Timeout reached after ${elapsed}ms — finishing BootLockActivity")
+                if (MainActivity.hasStarted) {
+                    DebugLog.errorProduction(TAG, "Timeout reached after ${elapsed}ms, MainActivity running: finishing BootLockActivity")
+                    finishOnce()
+                    return
+                }
+                if (!timeoutReleaseAttempted) {
+                    DebugLog.errorProduction(TAG, "Timeout reached after ${elapsed}ms — finishing BootLockActivity")
+                }
                 // #243: finish() on its own cannot end this screen. We are in lock task, and
                 // lock task absorbs it, which is exactly what the #222 branch below already
                 // documents and works around. This timeout was the last thing standing between
@@ -304,7 +344,7 @@ class BootLockActivity : Activity() {
                 // no kiosk configuration was ever applied, and lock task is guarding a black
                 // screen rather than a kiosk, so there is nothing to weaken. Once MainActivity
                 // has started the previous behaviour is correct and is left untouched.
-                if (!MainActivity.hasStarted && !timeoutReleaseAttempted) {
+                if (!timeoutReleaseAttempted) {
                     timeoutReleaseAttempted = true
                     try {
                         stopLockTask()
@@ -313,16 +353,17 @@ class BootLockActivity : Activity() {
                         DebugLog.errorProduction(TAG, "Could not leave lock task after timeout: ${e.message}")
                     }
                 }
-                finish()
+                finishOnce()
                 handler.postDelayed(this, POLL_INTERVAL_MS)
                 return
             }
 
             // Check if MainActivity is in the foreground (React Native loaded)
+            // #501: the hand-off ends this screen's job, whether or not the system lets it
+            // finish: finish once and stop polling.
             if (isMainActivityReady()) {
                 DebugLog.d(TAG, "MainActivity is ready after ${elapsed}ms — finishing")
-                finish()
-                handler.postDelayed(this, POLL_INTERVAL_MS)
+                finishOnce()
                 return
             }
 
@@ -370,6 +411,13 @@ class BootLockActivity : Activity() {
 
             handler.postDelayed(this, POLL_INTERVAL_MS)
         }
+    }
+
+    /** #501: see finishRequested. */
+    private fun finishOnce() {
+        if (finishRequested) return
+        finishRequested = true
+        finish()
     }
 
     /**
