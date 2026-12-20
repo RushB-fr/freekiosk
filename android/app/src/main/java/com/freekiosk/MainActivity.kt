@@ -28,9 +28,9 @@ import android.os.Build
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import android.Manifest
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : ReactActivity() {
@@ -92,6 +92,11 @@ class MainActivity : ReactActivity() {
     // Static on purpose (#289): the JS focus signal can arrive before the Activity is attached
     // (slow cold boot), so it must not depend on reactApplicationContext.currentActivity.
     @Volatile var kioskScreenActive = false
+
+    // True while the first-launch wizard is shown (set from JS). Nothing is a kiosk yet, so the
+    // status and navigation bars stay visible: hiding them there left people with no Back, no
+    // Home and no way out before they had chosen anything (Play review of 2026-12-18).
+    @Volatile var systemBarsVisible = false
 
     // Android TV has no touch screen, so a remote key has to wake the screensaver. True while the
     // Kiosk screen shows it (set from JS, like kioskScreenActive): the key is then consumed here
@@ -339,22 +344,31 @@ class MainActivity : ReactActivity() {
     // (Android 12+), the Android 13+ WiFi scan permission for visible SSID results, the camera
     // for motion detection, and notifications (Android 13+: on Samsung, a wake lock of an app
     // with notifications off is cancelled, so Auto Wake could not turn the screen back on, #317).
-    // Device Owner grants them silently; the others come back here and are asked in ONE request:
-    // Android keeps a single pending request per activity, so separate calls swallowed each other
-    // and the last prompt only showed after several launches.
-    val toAsk = requestLocationPermission() + requestBluetoothPermissions() +
-      requestWifiPermissions() + requestCameraPermission() + requestNotificationPermission()
-    if (toAsk.isNotEmpty()) {
-      ActivityCompat.requestPermissions(this, toAsk.toTypedArray(), 1001)
-    }
+    // A Device Owner grants them silently here. Without Device Owner nothing is asked at launch
+    // any more: five prompts before anyone had chosen anything read as a takeover (#499). The
+    // settings ask for each one when the feature that needs it is turned on
+    // (src/utils/runtimePermissions.ts); the helpers' lists of what is still missing are unused.
+    requestLocationPermission()
+    requestBluetoothPermissions()
+    requestWifiPermissions()
+    requestCameraPermission()
+    requestNotificationPermission()
 
     // Adjust content padding when the soft keyboard appears.
     // In immersive/kiosk mode adjustResize is ignored, so we listen for IME insets
     // and manually add bottom padding so WebView form fields stay visible.
     val contentView = findViewById<View>(android.R.id.content)
+    // While the first-launch wizard shows the bars, keep its content out from under them: with
+    // target SDK 35+ Android 15 draws the app edge to edge (elsewhere the window already fits the
+    // bars and these insets are 0).
     ViewCompat.setOnApplyWindowInsetsListener(contentView) { view, insets ->
       val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
-      view.setPadding(0, 0, 0, imeInsets.bottom)
+      if (systemBarsVisible) {
+        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, imeInsets.bottom))
+      } else {
+        view.setPadding(0, 0, 0, imeInsets.bottom)
+      }
       insets
     }
 
@@ -1242,7 +1256,17 @@ class MainActivity : ReactActivity() {
     hideSystemUI()
   }
 
+  /** Applies the bars wanted now: shown during the first-launch wizard, hidden otherwise. */
+  internal fun applySystemBars() {
+    hideSystemUI()
+    ViewCompat.requestApplyInsets(findViewById(android.R.id.content))
+  }
+
   private fun hideSystemUI() {
+    if (systemBarsVisible) {
+      showSystemUI()
+      return
+    }
     // Pour Android 11+ (API 30+), utiliser la nouvelle API WindowInsetsController
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       window.insetsController?.apply {
@@ -1253,6 +1277,11 @@ class MainActivity : ReactActivity() {
       }
     } else {
       // Pour Android 10 et inférieur, utiliser l'ancienne API
+      if (fullscreenFlagCleared) {
+        @Suppress("DEPRECATION")
+        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        fullscreenFlagCleared = false
+      }
       @Suppress("DEPRECATION")
       window.decorView.systemUiVisibility = (
         View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -1265,6 +1294,31 @@ class MainActivity : ReactActivity() {
       )
     }
   }
+
+  private fun showSystemUI() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      window.insetsController?.show(WindowInsets.Type.systemBars())
+      // Android 15+ draws the light wizard behind the bars: dark icons, or they vanish on it.
+      if (Build.VERSION.SDK_INT >= 35) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+          isAppearanceLightStatusBars = true
+          isAppearanceLightNavigationBars = true
+        }
+      }
+    } else {
+      // Below Android 11, App.tsx's <StatusBar hidden /> hides the status bar with this window
+      // flag, which the visibility flags alone do not undo. hideSystemUI() puts it back.
+      @Suppress("DEPRECATION")
+      if (window.attributes.flags and WindowManager.LayoutParams.FLAG_FULLSCREEN != 0) {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        fullscreenFlagCleared = true
+      }
+      @Suppress("DEPRECATION")
+      window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+    }
+  }
+
+  private var fullscreenFlagCleared = false
 
   // ===== Android TV: visible focus =====
   // React Native emits no focus event for a plain view on Android, so the JS side cannot draw

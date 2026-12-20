@@ -250,6 +250,27 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
         }
     }
 
+    // Shows the status and navigation bars while the first-launch wizard is on screen, hides
+    // them again when it leaves (see MainActivity.systemBarsVisible).
+    @ReactMethod
+    fun setSystemBarsVisible(visible: Boolean, promise: Promise) {
+        MainActivity.systemBarsVisible = visible
+        val activity = reactApplicationContext.currentActivity as? MainActivity
+        if (activity == null) {
+            // onCreate and onWindowFocusChanged read the flag when the activity comes up.
+            promise.resolve(false)
+            return
+        }
+        activity.runOnUiThread {
+            try {
+                activity.applySystemBars()
+                promise.resolve(true)
+            } catch (e: Exception) {
+                promise.resolve(false)
+            }
+        }
+    }
+
     // #135 — Dismiss the soft keyboard at the window level. React Native's
     // Keyboard.dismiss() only affects RN TextInput components, so a keyboard
     // raised by an <input> inside the WebView stays up when the screensaver
