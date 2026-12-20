@@ -181,13 +181,22 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     return () => sub.remove();
   }, [step, refreshOverlay]);
 
-  // The Back key (and a TV remote's Back) goes one step back; on the first screen it does nothing,
-  // so a visitor cannot leave the wizard half way.
+  // Nothing is a kiosk yet: the status and navigation bars stay visible while the wizard is on
+  // screen, and are hidden again when it leaves (for the kiosk or the settings).
+  useEffect(() => {
+    KioskModule?.setSystemBarsVisible?.(true)?.catch?.(() => {});
+    return () => {
+      KioskModule?.setSystemBarsVisible?.(false)?.catch?.(() => {});
+    };
+  }, []);
+
+  // The Back key (and a TV remote's Back) goes one step back; on the first screen it leaves the app
+  // as any app does, since nothing is configured or locked yet.
   const goBack = useCallback((): boolean => {
     setSaveError(undefined);
     switch (step) {
       case 'welcome':
-        return true;
+        return false;
       case 'url':
       case 'scan':
         setStep('welcome');
