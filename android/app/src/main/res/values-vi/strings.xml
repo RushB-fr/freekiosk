@@ -1,0 +1,31 @@
+<resources>
+    <string name="web_nfc_prompt">Cho phép %1$s đọc thẻ NFC và số sê-ri của thẻ?</string>
+    <string name="web_nfc_once">Cho phép một lần</string>
+    <string name="web_nfc_always">Luôn cho phép</string>
+    <string name="accessibility_service_description">FreeKiosk dùng dịch vụ này để gửi thao tác bàn phím và lệnh điều khiển từ xa tới các ứng dụng đang chạy trên thiết bị. Cần có dịch vụ này để tính năng điều khiển từ xa qua REST API hoạt động ở chế độ ứng dụng ngoài.</string>
+    <string name="boot_loading">Đang khởi động kiosk…</string>
+
+    <!-- Notification channels and ongoing notifications of the services (#420). The title of every
+         notification is the brand name and stays in the code. These follow the language of the device. -->
+    <string name="channel_monitor_name">Giám sát ứng dụng chạy nền</string>
+    <string name="channel_monitor_description">Theo dõi các ứng dụng được quản lý để giữ chúng luôn chạy</string>
+    <plurals name="notification_monitoring">
+        <item quantity="other">Đang giám sát %d ứng dụng chạy nền</item>
+    </plurals>
+
+    <string name="channel_camera_name">Camera từ xa</string>
+    <string name="channel_camera_description">Cho phép REST API và MQTT dùng camera khi một ứng dụng khác đang hiển thị</string>
+    <string name="notification_camera">Camera từ xa sẵn sàng</string>
+
+    <string name="channel_watchdog_name">Giám sát chế độ kiosk</string>
+    <string name="channel_watchdog_description">Giữ FreeKiosk luôn chạy ở chế độ kiosk</string>
+    <string name="notification_watchdog_connected">Đang giữ kết nối</string>
+    <string name="notification_watchdog_active">Chế độ kiosk đang bật</string>
+
+    <string name="channel_overlay_name">Lớp phủ FreeKiosk</string>
+    <string name="channel_overlay_description">Dịch vụ lớp phủ cho chế độ ứng dụng ngoài</string>
+    <string name="notification_overlay">Chế độ ứng dụng ngoài đang bật</string>
+
+    <string name="channel_wake_name">Đánh thức màn hình</string>
+    <string name="notification_wake">Đang đánh thức màn hình</string>
+</resources>
