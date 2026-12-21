@@ -44,6 +44,7 @@ export const KEYS = {
   SCREENSAVER_VIDEO_ITEMS: '@screensaver_video_items',
   SCREENSAVER_VIDEO_LOOP: '@screensaver_video_loop',
   SCREENSAVER_KEEP_EXTERNAL_APP: '@screensaver_keep_external_app',
+  SCREENSAVER_DIM_CONTENT: '@screensaver_dim_content',
   SCREENSAVER_FADE_SECONDS: '@screensaver_fade_seconds',
   DEFAULT_BRIGHTNESS: '@default_brightness',
   DISPLAY_MODE: '@kiosk_display_mode',
@@ -1176,6 +1177,26 @@ export const StorageService = {
       return value === null ? false : JSON.parse(value);
     } catch (error) {
       console.error('Error getting screensaver keep-external-app:', error);
+      return false;
+    }
+  },
+
+  // Web Page / Video styles: opt-in to apply screensaverBrightness instead of keeping
+  // the current brightness. Off by default so existing setups keep today's behaviour.
+  saveScreensaverDimContent: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCREENSAVER_DIM_CONTENT, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving screensaver dim-content:', error);
+    }
+  },
+
+  getScreensaverDimContent: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.SCREENSAVER_DIM_CONTENT);
+      return value === null ? false : JSON.parse(value);
+    } catch (error) {
+      console.error('Error getting screensaver dim-content:', error);
       return false;
     }
   },
@@ -4237,6 +4258,7 @@ export const StorageService = {
           videoItems: json(KEYS.SCREENSAVER_VIDEO_ITEMS, []),
           videoLoop: bool(KEYS.SCREENSAVER_VIDEO_LOOP, true),
           keepExternalApp: bool(KEYS.SCREENSAVER_KEEP_EXTERNAL_APP),
+          dimContent: bool(KEYS.SCREENSAVER_DIM_CONTENT),
           fadeSeconds: num(KEYS.SCREENSAVER_FADE_SECONDS, 0),
         },
         motionDetection: {
@@ -4535,6 +4557,7 @@ export const StorageService = {
         set(KEYS.SCREENSAVER_VIDEO_ITEMS, ss.videoItems);
         set(KEYS.SCREENSAVER_VIDEO_LOOP, ss.videoLoop);
         set(KEYS.SCREENSAVER_KEEP_EXTERNAL_APP, ss.keepExternalApp);
+        set(KEYS.SCREENSAVER_DIM_CONTENT, ss.dimContent);
         set(KEYS.SCREENSAVER_FADE_SECONDS, ss.fadeSeconds);
       }
       const md = d.motionDetection as Record<string, unknown> | undefined;

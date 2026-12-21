@@ -127,6 +127,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [screensaverVideoItems, setScreensaverVideoItems] = useState<MediaItem[]>([]);
   const [screensaverVideoLoop, setScreensaverVideoLoop] = useState<boolean>(true);
   const [screensaverKeepExternalApp, setScreensaverKeepExternalApp] = useState<boolean>(false);
+  const [screensaverDimContent, setScreensaverDimContent] = useState<boolean>(false);
   const [screensaverFadeSeconds, setScreensaverFadeSeconds] = useState<number>(0);
   const [pickingScreensaverMedia, setPickingScreensaverMedia] = useState<boolean>(false);
   const [defaultBrightness, setDefaultBrightness] = useState<number>(0.5);
@@ -584,6 +585,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedScreensaverVideoItems = await StorageService.getScreensaverVideoItems<MediaItem>();
     const savedScreensaverVideoLoop = await StorageService.getScreensaverVideoLoop();
     const savedScreensaverKeepExternalApp = await StorageService.getScreensaverKeepExternalApp();
+    const savedScreensaverDimContent = await StorageService.getScreensaverDimContent();
     const savedScreensaverFadeSeconds = await StorageService.getScreensaverFadeSeconds();
     const hasPinConfigured = await hasSecurePin();
     
@@ -620,6 +622,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setScreensaverVideoItems(savedScreensaverVideoItems);
     setScreensaverVideoLoop(savedScreensaverVideoLoop);
     setScreensaverKeepExternalApp(savedScreensaverKeepExternalApp);
+    setScreensaverDimContent(savedScreensaverDimContent);
     setScreensaverFadeSeconds(savedScreensaverFadeSeconds);
 
     // Detect available cameras (first attempt — may return [] on slow SoCs before
@@ -1684,6 +1687,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveScreensaverVideoItems(screensaverVideoItems);
     await StorageService.saveScreensaverVideoLoop(screensaverVideoLoop);
     await StorageService.saveScreensaverKeepExternalApp(screensaverKeepExternalApp);
+    await StorageService.saveScreensaverDimContent(screensaverDimContent);
     await StorageService.saveScreensaverFadeSeconds(screensaverFadeSeconds);
 
     if (displayMode === 'webview' || displayMode === 'media_player') {
@@ -2409,6 +2413,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onScreensaverVideoLoopChange={setScreensaverVideoLoop}
             screensaverKeepExternalApp={screensaverKeepExternalApp}
             onScreensaverKeepExternalAppChange={setScreensaverKeepExternalApp}
+            screensaverDimContent={screensaverDimContent}
+            onScreensaverDimContentChange={setScreensaverDimContent}
             screensaverFadeSeconds={screensaverFadeSeconds}
             onScreensaverFadeSecondsChange={setScreensaverFadeSeconds}
             onPickScreensaverMedia={handlePickScreensaverMediaFromDevice}

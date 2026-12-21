@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Ricomincia dall'inizio quando la playlist termina",
       "noMediaWarning": "Nessun contenuto selezionato. Il salvaschermo resterà vuoto finché non scegli almeno un elemento.",
       "lowBrightnessWarning": "La luminosità del salvaschermo è inferiore al 10%. Aumentala (vedi il cursore qui sotto) per rendere visibile il contenuto, oppure passa a Solo attenuazione.",
+      "dimContent": "Attenua anche lo schermo",
+      "dimContentHint": "Applica la luminosità del salvaschermo invece di mantenere quella attuale",
       "brightnessTitle": "Luminosità del salvaschermo",
       "brightnessHint": "Luminosità dello schermo quando il salvaschermo è attivo",
       "fadeTitle": "Dissolvenza",

@@ -91,6 +91,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [screensaverVideoItems, setScreensaverVideoItems] = useState<MediaItem[]>([]);
   const [screensaverVideoLoop, setScreensaverVideoLoop] = useState<boolean>(true);
   const [screensaverKeepExternalApp, setScreensaverKeepExternalApp] = useState<boolean>(false);
+  const [screensaverDimContent, setScreensaverDimContent] = useState<boolean>(false);
   const [screensaverFadeSeconds, setScreensaverFadeSeconds] = useState<number>(0);
   // Opacity of the black dim layer while it fades in; reset to 0 on every wake
   const screensaverFadeOpacity = useRef(new Animated.Value(0)).current;
@@ -624,6 +625,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       // Skip if scheduled sleep is active (handled separately)
       if (isScheduledSleep) return;
       if (!autoBrightnessEnabled) return;
+      // Skip when screensaver shows content (URL/video) unless user opted in to dim it
+      if (isScreensaverActive && screensaverType !== 'dim' && !screensaverDimContent) return;
       // In external_app mode, bringToFront() brings FreeKiosk to the foreground before
       // the screensaver renders, so auto-brightness management applies normally.
 
@@ -664,7 +667,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     // applyScreensaverBrightness is recreated every render; screensaverBrightness and
     // screensaverFadeMs cover what it reads
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isScreensaverActive, autoBrightnessEnabled, autoBrightnessMin, autoBrightnessMax, autoBrightnessOffset, autoBrightnessInterval, screensaverBrightness, screensaverFadeMs, isScheduledSleep, screensaverType, displayMode, defaultBrightness]);
+  }, [isScreensaverActive, autoBrightnessEnabled, autoBrightnessMin, autoBrightnessMax, autoBrightnessOffset, autoBrightnessInterval, screensaverBrightness, screensaverFadeMs, isScheduledSleep, screensaverType, screensaverDimContent, displayMode, defaultBrightness]);
 
   // #135 — Dismiss the soft keyboard whenever the screensaver activates.
   // Keyboard.dismiss() (RN) only closes keyboards owned by RN TextInputs; a keyboard
@@ -1440,7 +1443,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       // Woken: stop a fade still in progress (wake paths that write a level stop it themselves)
       cancelBrightnessRamp();
     }
-  }, [isScreensaverActive, screensaverBrightness, screensaverType]);
+  }, [isScreensaverActive, screensaverBrightness, screensaverType, screensaverDimContent]);
 
   // Leaving the screen: no ramp may keep writing the brightness
   useEffect(() => cancelBrightnessRamp, []);
@@ -2072,6 +2075,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedScreensaverVideoItems = jsonParse(K.SCREENSAVER_VIDEO_ITEMS, []) as MediaItem[];
       const savedScreensaverVideoLoop = bool(K.SCREENSAVER_VIDEO_LOOP, true);
       const savedScreensaverKeepExternalApp = bool(K.SCREENSAVER_KEEP_EXTERNAL_APP, false);
+      const savedScreensaverDimContent = bool(K.SCREENSAVER_DIM_CONTENT, false);
       const savedScreensaverFadeSeconds = num(K.SCREENSAVER_FADE_SECONDS, 0);
       const savedStatusBarEnabled = bool(K.STATUS_BAR_ENABLED, false);
       const savedStatusBarOnOverlay = bool(K.STATUS_BAR_ON_OVERLAY, true);
@@ -2132,6 +2136,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       setScreensaverVideoItems(savedScreensaverVideoItems);
       setScreensaverVideoLoop(savedScreensaverVideoLoop);
       setScreensaverKeepExternalApp(savedScreensaverKeepExternalApp);
+      setScreensaverDimContent(savedScreensaverDimContent);
       setScreensaverFadeSeconds(savedScreensaverFadeSeconds);
       setStatusBarEnabled(savedStatusBarEnabled);
       setStatusBarOnOverlay(savedStatusBarOnOverlay);
@@ -3219,6 +3224,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   }, [proximityEnabled, isFocused, isPreCheckingMotion, isScreensaverActive, onProximityNear]);
 
   const enableScreensaverEffects = async () => {
+    // Content modes (URL/video) keep the current brightness unless the user opted in
+    if (screensaverType !== 'dim' && !screensaverDimContent) return;
     // In external_app mode, bringToFront() brings FreeKiosk to the foreground first,
     // so RNBrightness applies normally — no special guard needed.
     if (!brightnessManagementRef.current) return;

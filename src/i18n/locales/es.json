@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Volver a empezar desde el principio cuando termine la lista de reproducción",
       "noMediaWarning": "No hay contenido multimedia seleccionado. El protector de pantalla se verá en blanco hasta que elijas al menos un elemento.",
       "lowBrightnessWarning": "El brillo del protector de pantalla es inferior al 10%. Súbelo (ver el control deslizante de abajo) para que el contenido sea visible, o cambia a Solo atenuar.",
+      "dimContent": "Atenuar también la pantalla",
+      "dimContentHint": "Aplicar el brillo del protector de pantalla en lugar de mantener el brillo actual",
       "brightnessTitle": "Brillo del protector de pantalla",
       "brightnessHint": "Brillo de la pantalla cuando el protector de pantalla está activo",
       "fadeTitle": "Atenuación",

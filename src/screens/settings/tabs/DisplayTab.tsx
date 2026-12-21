@@ -115,6 +115,8 @@ interface DisplayTabProps {
   onScreensaverVideoLoopChange: (value: boolean) => void;
   screensaverKeepExternalApp: boolean;
   onScreensaverKeepExternalAppChange: (value: boolean) => void;
+  screensaverDimContent: boolean;
+  onScreensaverDimContentChange: (value: boolean) => void;
   screensaverFadeSeconds: number;
   onScreensaverFadeSecondsChange: (value: number) => void;
   onPickScreensaverMedia: (type: 'video' | 'image' | 'any') => void;
@@ -228,6 +230,8 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   onScreensaverVideoLoopChange,
   screensaverKeepExternalApp,
   onScreensaverKeepExternalAppChange,
+  screensaverDimContent,
+  onScreensaverDimContentChange,
   screensaverFadeSeconds,
   onScreensaverFadeSecondsChange,
   onPickScreensaverMedia,
@@ -579,7 +583,16 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                   </>
                 )}
 
-                {(screensaverType === 'url' || screensaverType === 'video') && screensaverBrightness < 0.1 && brightnessManagementEnabled && (
+                {(screensaverType === 'url' || screensaverType === 'video') && brightnessManagementEnabled && (
+                  <SettingsSwitch
+                    label={t('display.screensaver.dimContent')}
+                    hint={t('display.screensaver.dimContentHint')}
+                    value={screensaverDimContent}
+                    onValueChange={onScreensaverDimContentChange}
+                  />
+                )}
+
+                {(screensaverType === 'url' || screensaverType === 'video') && screensaverDimContent && screensaverBrightness < 0.1 && brightnessManagementEnabled && (
                   <SettingsInfoBox variant="warning">
                     <Text style={styles.infoText}>
                       {t('display.screensaver.lowBrightnessWarning')}
@@ -588,8 +601,8 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
                 )}
               </View>
 
-              {/* Screensaver Brightness - only when app manages brightness */}
-              {brightnessManagementEnabled && (
+              {/* Screensaver Brightness - for Dim, or URL/Video when dimContent is enabled */}
+              {brightnessManagementEnabled && (screensaverType === 'dim' || screensaverDimContent) && (
                 <View style={styles.subSection}>
                   <Text style={styles.subSectionTitle}>{t('display.screensaver.brightnessTitle')}</Text>
                   <SettingsSlider

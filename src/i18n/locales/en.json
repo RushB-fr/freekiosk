@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Restart from the beginning when the playlist ends",
       "noMediaWarning": "No media selected. The screensaver will appear blank until you pick at least one item.",
       "lowBrightnessWarning": "Screensaver Brightness is below 10%. Raise it (see slider below) so the content is visible, or switch to Dim Only.",
+      "dimContent": "Dim the screen too",
+      "dimContentHint": "Apply Screensaver Brightness instead of keeping the current screen brightness",
       "brightnessTitle": "Screensaver Brightness",
       "brightnessHint": "Screen brightness when screensaver is active",
       "fadeTitle": "Fade Out",

@@ -320,6 +320,8 @@
       "loopPlaylistHint": "播放列表结束后从头开始",
       "noMediaWarning": "未选择媒体。在至少选择一个项目之前，屏幕保护程序将显示为空白。",
       "lowBrightnessWarning": "屏幕保护程序亮度低于 10%。请调高亮度（见下方滑块）以便看清内容，或切换为“仅调暗”。",
+      "dimContent": "同时调暗屏幕",
+      "dimContentHint": "应用屏幕保护程序亮度，而不是保持当前屏幕亮度",
       "brightnessTitle": "屏幕保护程序亮度",
       "brightnessHint": "屏幕保护程序启动时的屏幕亮度",
       "fadeTitle": "渐暗",

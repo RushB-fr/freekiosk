@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Recomeçar do início quando a playlist terminar",
       "noMediaWarning": "Nenhuma mídia selecionada. O protetor de tela vai aparecer em branco até você escolher pelo menos um item.",
       "lowBrightnessWarning": "O brilho do protetor de tela está abaixo de 10%. Aumente-o (veja o controle abaixo) para que o conteúdo fique visível, ou mude para Só escurecer.",
+      "dimContent": "Escurecer a tela também",
+      "dimContentHint": "Aplicar o brilho do protetor de tela em vez de manter o brilho atual",
       "brightnessTitle": "Brilho do protetor de tela",
       "brightnessHint": "Brilho da tela enquanto o protetor de tela estiver ativo",
       "fadeTitle": "Esmaecer",

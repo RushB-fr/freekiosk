@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Am Ende der Playlist von vorn beginnen",
       "noMediaWarning": "Keine Medien ausgewählt. Der Bildschirmschoner bleibt leer, bis du mindestens ein Element auswählst.",
       "lowBrightnessWarning": "Die Helligkeit des Bildschirmschoners liegt unter 10 %. Erhöhe sie (siehe Regler unten), damit der Inhalt sichtbar ist, oder wechsle zu Nur abdunkeln.",
+      "dimContent": "Auch Bildschirm dimmen",
+      "dimContentHint": "Bildschirmschoner-Helligkeit anwenden statt aktuelle Helligkeit beizubehalten",
       "brightnessTitle": "Helligkeit des Bildschirmschoners",
       "brightnessHint": "Bildschirmhelligkeit bei aktivem Bildschirmschoner",
       "fadeTitle": "Ausblenden",
