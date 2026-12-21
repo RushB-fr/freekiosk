@@ -275,6 +275,7 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("androidx.mediarouter:mediarouter:1.8.1")
+    implementation("androidx.webkit:webkit:1.14.0")
 
     // NanoHTTPD for REST API server
     implementation("org.nanohttpd:nanohttpd:2.3.1")

@@ -479,6 +479,8 @@
     }
   },
   "security": {
+    "webNfc": "在网页上读取 NFC 标签",
+    "webNfcHint": "已配置的 HTTPS 网站可以请求读取 NFC 标签及其序列号。您可以仅对当前页面授权，也可以始终允许该网站读取。",
     "lockMode": {
       "title": "锁定模式",
       "enable": "启用锁定模式",

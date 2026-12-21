@@ -77,6 +77,8 @@ interface WebViewComponentProps {
   basicAuthCredential?: { username: string; password: string };
   onRenderProcessGone?: (didCrash: boolean) => void; // #198 — renderer process died, ask parent to remount
   inactive?: boolean; // Kept loaded but hidden (dashboard): no speech, no print
+  webNfcEnabled?: boolean;
+  webNfcPaused?: boolean;
   initialMediaPaused?: boolean; // #177: mounted while media is paused (behind the screensaver)
   mediaGuard?: boolean; // #177: install the media guard in the page (only when "Pause audio/video when hidden" is on)
 }
@@ -158,6 +160,8 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   basicAuthCredential,
   onRenderProcessGone,
   inactive = false,
+  webNfcEnabled = false,
+  webNfcPaused = false,
   initialMediaPaused = false,
   mediaGuard = false,
 }, ref) => {
@@ -1609,10 +1613,17 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
     );
   }
 
+  // Only bind the reader to the configured HTTPS origin, never a redirect or iframe.
+  // A change of origin or opt-in remounts the view before any page script runs.
+  const origin = webNfcEnabled ? originOf(url) : null;
+  const nfcOrigin = origin?.startsWith('https://') && !/[*@]/.test(origin) ? origin : null;
+  const nfcState = inactive || webNfcPaused ? 'paused' : 'active';
+
   return (
     <View style={styles.container}>
       <WebView
-        key={retryKey}
+        key={nfcOrigin ? `${retryKey}:${nfcOrigin}` : retryKey}
+        nativeID={nfcOrigin ? `web-nfc:${nfcState}:${nfcOrigin}` : undefined}
         ref={webViewRef}
         nativeConfig={{ component: NativeWebViewWithRef as any }}
         source={{ uri: error ? 'about:blank' : url }}
@@ -1623,7 +1634,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         userAgent={customUserAgent?.trim() || defaultUserAgent()}
         
         originWhitelist={pdfViewerEnabled ? ['http://*', 'https://*', 'file://*', 'content://*'] : ['http://*', 'https://*']}
-        mixedContentMode="always"
+        mixedContentMode={nfcOrigin ? 'never' : 'always'}
         // Left undefined when off, so the library default ('always') applies as before.
         overScrollMode={disableOverscroll ? 'never' : undefined}
         onHttpError={handleHttpError}

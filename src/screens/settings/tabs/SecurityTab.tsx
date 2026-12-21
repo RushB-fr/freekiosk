@@ -47,6 +47,8 @@ interface SecurityTabProps {
   onAllowUsbDebugDialogChange: (value: boolean) => void;
   allowNfcTags: boolean;
   onAllowNfcTagsChange: (value: boolean) => void;
+  webNfcEnabled: boolean;
+  onWebNfcEnabledChange: (value: boolean) => void;
   
   // Notifications (NFC support)
   allowNotifications: boolean;
@@ -144,6 +146,8 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   onAllowUsbDebugDialogChange,
   allowNfcTags,
   onAllowNfcTagsChange,
+  webNfcEnabled,
+  onWebNfcEnabledChange,
   allowNotifications,
   onAllowNotificationsChange,
   allowSystemInfo,
@@ -371,6 +375,17 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
         )}
       </SettingsSection>
       
+      {displayMode === 'webview' && (
+        <SettingsSection title="Web NFC" icon="nfc">
+          <SettingsSwitch
+            label={t('security.webNfc')}
+            hint={t('security.webNfcHint')}
+            value={webNfcEnabled}
+            onValueChange={onWebNfcEnabledChange}
+          />
+        </SettingsSection>
+      )}
+
       {/* Auto Launch */}
       <SettingsSection title={t('security.autoLaunch.title')} icon="rocket-launch">
         <SettingsSwitch

@@ -1,4 +1,7 @@
 <resources>
+    <string name="web_nfc_prompt">Allow %1$s to read NFC tags and their serial numbers?</string>
+    <string name="web_nfc_once">Allow once</string>
+    <string name="web_nfc_always">Always allow</string>
     <string name="app_name">FreeKiosk</string>
     <string name="accessibility_service_description">FreeKiosk uses this service to send keyboard input and remote control commands to apps running on this device. This is required for the REST API remote control feature to work in external app mode.</string>
     <string name="boot_loading">Starting kiosk…</string>

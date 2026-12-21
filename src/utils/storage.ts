@@ -28,6 +28,7 @@ export const KEYS = {
   ALLOW_HARDWARE_SCREENSHOT: '@kiosk_allow_hardware_screenshot',
   ALLOW_USB_DEBUG_DIALOG: '@kiosk_allow_usb_debug_dialog',
   ALLOW_NFC_TAGS: '@kiosk_allow_nfc_tags',
+  WEB_NFC_ENABLED: '@kiosk_web_nfc_enabled',
   DEFAULT_LAUNCHER: '@kiosk_default_launcher',
   INTERCOM_MODE: '@kiosk_intercom_mode',
   SCREENSAVER_ENABLED: '@screensaver_enabled',
@@ -533,6 +534,15 @@ export const StorageService = {
     }
   },
 
+  // #168: Web NFC is independent of Android's Lock Task tag dispatch (#254).
+  saveWebNfcEnabled: async (value: boolean): Promise<void> => {
+    await AsyncStorage.setItem(KEYS.WEB_NFC_ENABLED, JSON.stringify(value));
+  },
+
+  getWebNfcEnabled: async (): Promise<boolean> => {
+    return (await AsyncStorage.getItem(KEYS.WEB_NFC_ENABLED)) === 'true';
+  },
+
   getAllowUsbDebugDialog: async (): Promise<boolean> => {
     try {
       const value = await AsyncStorage.getItem(KEYS.ALLOW_USB_DEBUG_DIALOG);
@@ -649,6 +659,7 @@ export const StorageService = {
         KEYS.ALLOW_HARDWARE_SCREENSHOT,
         KEYS.ALLOW_USB_DEBUG_DIALOG,
         KEYS.ALLOW_NFC_TAGS,
+        KEYS.WEB_NFC_ENABLED,
         KEYS.SCREEN_LOCK_COMPAT,
         KEYS.BLOCK_FACTORY_RESET,
         KEYS.DEFAULT_LAUNCHER,
@@ -4314,6 +4325,7 @@ export const StorageService = {
         allowHardwareScreenshot: bool(KEYS.ALLOW_HARDWARE_SCREENSHOT),
         allowUsbDebugDialog: bool(KEYS.ALLOW_USB_DEBUG_DIALOG),
         allowNfcTags: bool(KEYS.ALLOW_NFC_TAGS),
+        webNfcEnabled: bool(KEYS.WEB_NFC_ENABLED),
         allowRemoteScreenshot: bool(KEYS.ALLOW_REMOTE_SCREENSHOT),
         defaultLauncher: bool(KEYS.DEFAULT_LAUNCHER),
         screenLockCompat: bool(KEYS.SCREEN_LOCK_COMPAT),
@@ -4639,6 +4651,7 @@ export const StorageService = {
       set(KEYS.ALLOW_HARDWARE_SCREENSHOT, sec.allowHardwareScreenshot);
       set(KEYS.ALLOW_USB_DEBUG_DIALOG, sec.allowUsbDebugDialog);
       set(KEYS.ALLOW_NFC_TAGS, sec.allowNfcTags);
+      set(KEYS.WEB_NFC_ENABLED, sec.webNfcEnabled);
       set(KEYS.ALLOW_REMOTE_SCREENSHOT, sec.allowRemoteScreenshot);
       set(KEYS.DEFAULT_LAUNCHER, sec.defaultLauncher);
       set(KEYS.SCREEN_LOCK_COMPAT, sec.screenLockCompat);

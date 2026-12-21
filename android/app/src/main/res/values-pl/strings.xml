@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_nfc_prompt">Czy zezwolić witrynie %1$s na odczyt tagów NFC i ich numerów seryjnych?</string>
+    <string name="web_nfc_once">Tylko tym razem</string>
+    <string name="web_nfc_always">Zawsze zezwalaj</string>
     <string name="accessibility_service_description">FreeKiosk używa tej usługi do wysyłania danych z klawiatury i poleceń zdalnego sterowania do aplikacji działających na tym urządzeniu. Jest ona potrzebna, aby zdalne sterowanie przez REST API działało w trybie aplikacji zewnętrznej.</string>
     <string name="boot_loading">Uruchamianie kiosku…</string>
 

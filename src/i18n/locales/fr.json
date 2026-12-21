@@ -479,6 +479,8 @@
     }
   },
   "security": {
+    "webNfc": "Lire les tags NFC sur les pages web",
+    "webNfcHint": "Le site HTTPS configuré peut demander à lire les tags NFC et leurs numéros de série. Autorisez la lecture pour la page actuelle ou de façon permanente pour ce site.",
     "lockMode": {
       "title": "Mode verrouillé",
       "enable": "Activer le mode verrouillé",

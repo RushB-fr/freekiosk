@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_nfc_prompt">Consentire a %1$s di leggere i tag NFC e i loro numeri di serie?</string>
+    <string name="web_nfc_once">Solo questa volta</string>
+    <string name="web_nfc_always">Consenti sempre</string>
     <string name="accessibility_service_description">FreeKiosk usa questo servizio per inviare input da tastiera e comandi di controllo remoto alle app in esecuzione su questo dispositivo. È necessario perché il controllo remoto tramite API REST funzioni in modalità app esterna.</string>
     <string name="boot_loading">Avvio del chiosco…</string>
 
