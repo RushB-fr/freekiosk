@@ -1653,6 +1653,18 @@
       "errorInvalid": "这看起来不像网址。请尝试类似 https://example.com 的格式。",
       "errorBlocked": "不允许使用这种类型的网址。"
     },
+    "page": {
+      "title": "您的页面是否使用摄像头、麦克风或位置？",
+      "text": "信息亭运行后，Android 将无法再请求这些权限。请勾选页面需要的项目并立即允许。",
+      "camera": "摄像头",
+      "cameraText": "视频通话、扫描工牌或条形码、拍照",
+      "microphone": "麦克风",
+      "microphoneText": "通话、语音输入",
+      "location": "位置",
+      "locationText": "地图、查找最近的地点",
+      "hint": "不确定？跳过此步骤：之后可在 Android 设置中允许：应用 > FreeKiosk > 权限。",
+      "allow": "允许并继续"
+    },
     "pin": {
       "titleChoose": "选择您的 PIN",
       "textChoose": "{{min}} 到 {{max}} 位数字。用它重新打开设置：请妥善保管。",

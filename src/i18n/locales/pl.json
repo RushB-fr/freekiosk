@@ -1655,6 +1655,18 @@
       "errorInvalid": "To nie wygląda na adres internetowy. Spróbuj na przykład https://example.com",
       "errorBlocked": "Ten rodzaj adresu jest niedozwolony."
     },
+    "page": {
+      "title": "Czy Twoja strona używa aparatu, mikrofonu lub lokalizacji?",
+      "text": "Gdy kiosk już działa, Android nie może o nie zapytać. Zaznacz, czego potrzebuje Twoja strona, i zezwól teraz.",
+      "camera": "Aparat",
+      "cameraText": "Rozmowy wideo, skanowanie identyfikatorów lub kodów kreskowych, zdjęcia",
+      "microphone": "Mikrofon",
+      "microphoneText": "Rozmowy, wprowadzanie głosowe",
+      "location": "Lokalizacja",
+      "locationText": "Mapy, znajdowanie najbliższego miejsca",
+      "hint": "Nie wiesz? Pomiń ten krok: możesz zezwolić później w ustawieniach Androida, Aplikacje > FreeKiosk > Uprawnienia.",
+      "allow": "Zezwól i kontynuuj"
+    },
     "pin": {
       "titleChoose": "Wybierz swój PIN",
       "textChoose": "Od {{min}} do {{max}} cyfr. Otwiera ustawienia ponownie: zachowaj go w bezpiecznym miejscu.",

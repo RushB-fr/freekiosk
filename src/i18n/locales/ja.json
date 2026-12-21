@@ -1653,6 +1653,18 @@
       "errorInvalid": "ウェブのアドレスの形式ではないようです。https://example.com のように入力してください",
       "errorBlocked": "この種類のアドレスは使用できません。"
     },
+    "page": {
+      "title": "ページでカメラ、マイク、位置情報を使いますか？",
+      "text": "キオスクの実行中は Android が許可を求められなくなります。ページに必要なものを選び、今すぐ許可してください。",
+      "camera": "カメラ",
+      "cameraText": "ビデオ通話、社員証やバーコードの読み取り、写真",
+      "microphone": "マイク",
+      "microphoneText": "通話、音声入力",
+      "location": "位置情報",
+      "locationText": "地図、最寄りの場所を探す",
+      "hint": "わからない場合はこの手順をスキップしてください。後で Android の設定（アプリ > FreeKiosk > 権限）から許可できます。",
+      "allow": "許可して続ける"
+    },
     "pin": {
       "titleChoose": "PIN を決める",
       "textChoose": "{{min}}～{{max}} 桁です。設定を再び開くときに使うので、安全な場所に控えておいてください。",

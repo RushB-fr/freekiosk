@@ -23,6 +23,7 @@ import { mqttClient } from '../utils/MqttModule';
 import { getSecureMqttPassword, saveSecureMqttPassword } from '../utils/secureStorage';
 import { ApiService } from '../utils/ApiService';
 import KioskModule from '../utils/KioskModule';
+import { askPermissions } from '../utils/runtimePermissions';
 import { useTranslation } from 'react-i18next';
 
 interface MqttSettingsSectionProps {
@@ -261,8 +262,11 @@ export const MqttSettingsSection: React.FC<MqttSettingsSectionProps> = ({
     // #234: ask for the Doze exemption at the moment the user turns MQTT on, which is the
     // only point where the system dialog is expected. Best-effort, and a no-op when the
     // exemption is already granted.
+    // The location permission first (the Wi-Fi name sensor reads it), then the Doze dialog, one
+    // system screen after the other.
     if (enabled) {
-      KioskModule.requestIgnoreBatteryOptimizations()
+      askPermissions('location')
+        .then(() => KioskModule.requestIgnoreBatteryOptimizations())
         .catch(() => {/* best-effort */})
         .finally(() => setTimeout(checkBatteryExemption, 1000));
     }

@@ -33,7 +33,9 @@ import type { RootStackParamList } from '../navigation/AppNavigator';
 import SettingsButton from '../components/settings/SettingsButton';
 import SettingsInput from '../components/settings/SettingsInput';
 import Icon from '../components/Icon';
+import type { IconName } from '../components/Icon';
 import { Colors, Spacing } from '../theme';
+import { askPermissions } from '../utils/runtimePermissions';
 import { StorageService } from '../utils/storage';
 import { saveSecureApiKey, saveSecurePin } from '../utils/secureStorage';
 import QrScannerModal from '../components/QrScannerModal';
@@ -59,7 +61,13 @@ import type { TapState } from '../utils/setupWizard';
 
 const { KioskModule } = NativeModules;
 
-type Step = 'welcome' | 'scan' | 'qr' | 'url' | 'pin' | 'alive' | 'lock' | 'ready';
+type Step = 'welcome' | 'scan' | 'qr' | 'url' | 'page' | 'pin' | 'alive' | 'lock' | 'ready';
+type PagePermission = 'camera' | 'microphone' | 'location';
+const PAGE_PERMISSIONS: { key: PagePermission; icon: IconName }[] = [
+  { key: 'camera', icon: 'camera' },
+  { key: 'microphone', icon: 'microphone' },
+  { key: 'location', icon: 'earth' },
+];
 type LockChoice = 'lock' | 'later';
 type Props = { navigation: NativeStackNavigationProp<RootStackParamList, 'Setup'> };
 
@@ -110,8 +118,14 @@ const QR_SETTING_LABEL: Record<string, string> = {
   'security.pinMaxAttempts': 'general.password.maxAttempts',
 };
 
-/** The steps of a normal setup, in order: the progress line counts them (the welcome screen is not one). */
-const FLOW: Step[] = ['url', 'pin', 'alive', 'lock', 'ready'];
+/**
+ * The steps of a normal setup, in order: the progress line counts them (the welcome screen is not one).
+ * 'page' asks what the page itself needs (camera, microphone, location) while Android can still show
+ * its prompt: it cannot once the kiosk is pinned. Not on TV, where pages rarely need them.
+ */
+const FLOW: Step[] = Platform.isTV
+  ? ['url', 'pin', 'alive', 'lock', 'ready']
+  : ['url', 'page', 'pin', 'alive', 'lock', 'ready'];
 
 const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
@@ -125,6 +139,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
 
   const [url, setUrl] = useState('');
   const [urlError, setUrlError] = useState<string | undefined>();
+  const [pageNeeds, setPageNeeds] = useState<PagePermission[]>([]);
 
   const [pin, setPin] = useState('');
   const [firstPin, setFirstPin] = useState<string | null>(null);
@@ -181,16 +196,28 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     return () => sub.remove();
   }, [step, refreshOverlay]);
 
-  // The Back key (and a TV remote's Back) goes one step back; on the first screen it does nothing,
-  // so a visitor cannot leave the wizard half way.
+  // Nothing is a kiosk yet: the status and navigation bars stay visible while the wizard is on
+  // screen, and are hidden again when it leaves (for the kiosk or the settings).
+  useEffect(() => {
+    KioskModule?.setSystemBarsVisible?.(true)?.catch?.(() => {});
+    return () => {
+      KioskModule?.setSystemBarsVisible?.(false)?.catch?.(() => {});
+    };
+  }, []);
+
+  // The Back key (and a TV remote's Back) goes one step back; on the first screen it leaves the app
+  // as any app does, since nothing is configured or locked yet.
   const goBack = useCallback((): boolean => {
     setSaveError(undefined);
     switch (step) {
       case 'welcome':
-        return true;
+        return false;
       case 'url':
       case 'scan':
         setStep('welcome');
+        return true;
+      case 'page':
+        setStep('url');
         return true;
       case 'pin':
         if (chosenPin === null && firstPin !== null) {
@@ -201,7 +228,7 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
           setChosenPin(null);
           setFirstPin(null);
           setPin('');
-          setStep(qrConfig ? 'qr' : 'url');
+          setStep(qrConfig ? 'qr' : FLOW[FLOW.indexOf('pin') - 1]);
         }
         return true;
       case 'alive':
@@ -258,11 +285,24 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
     }
     setUrl(check.url);
     setUrlError(undefined);
-    setStep('pin');
+    setStep(FLOW[FLOW.indexOf('url') + 1]);
     setPin('');
     setFirstPin(null);
     setChosenPin(null);
     setPinError(undefined);
+  };
+
+  /** Asks Android for what the page needs (nothing when none is ticked), then goes on whatever the answer. */
+  const submitPage = async (): Promise<void> => {
+    if (pageNeeds.length > 0) {
+      setBusy(true);
+      try {
+        await askPermissions(...pageNeeds);
+      } finally {
+        setBusy(false);
+      }
+    }
+    setStep('pin');
   };
 
   const submitPin = async (): Promise<void> => {
@@ -517,6 +557,41 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
         autoFocus={Platform.isTV}
       />
       <SettingsButton title={t('setup.next')} icon="arrow-right" onPress={submitUrl} style={styles.gap} />
+    </>
+  );
+
+  const renderPage = (): React.ReactNode => (
+    <>
+      <Text style={styles.title}>{t('setup.page.title')}</Text>
+      <Text style={styles.text}>{t('setup.page.text')}</Text>
+      {PAGE_PERMISSIONS.map(({ key, icon }) => {
+        const on = pageNeeds.includes(key);
+        return (
+          <TouchableOpacity
+            key={key}
+            testID={`setup-page-${key}`}
+            style={[styles.option, on && styles.optionOn]}
+            onPress={() => setPageNeeds((v) => (on ? v.filter((k) => k !== key) : [...v, key]))}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
+          >
+            <Icon name={icon} size={26} color={on ? Colors.primary : Colors.textSecondary} style={styles.optionIcon} />
+            <View style={styles.optionBody}>
+              <Text style={styles.optionTitle}>{t(`setup.page.${key}`)}</Text>
+              <Text style={styles.optionText}>{t(`setup.page.${key}Text`)}</Text>
+            </View>
+            <Icon name={on ? 'checkbox-marked' : 'checkbox-blank-outline'} size={24} color={on ? Colors.primary : Colors.textSecondary} />
+          </TouchableOpacity>
+        );
+      })}
+      <SettingsButton
+        title={t(pageNeeds.length > 0 ? 'setup.page.allow' : 'setup.next')}
+        icon="arrow-right"
+        onPress={submitPage}
+        loading={busy}
+        style={styles.gap}
+      />
+      <Text style={styles.cardHint}>{t('setup.page.hint')}</Text>
     </>
   );
 
@@ -796,6 +871,8 @@ const SetupWizardScreen: React.FC<Props> = ({ navigation }) => {
         return renderQr();
       case 'url':
         return renderUrl();
+      case 'page':
+        return renderPage();
       case 'pin':
         return renderPin();
       case 'alive':

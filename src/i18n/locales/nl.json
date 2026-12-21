@@ -1653,6 +1653,18 @@
       "errorInvalid": "Dit lijkt niet op een webadres. Probeer bijvoorbeeld https://example.com",
       "errorBlocked": "Dit soort adres is niet toegestaan."
     },
+    "page": {
+      "title": "Gebruikt je pagina de camera, microfoon of locatie?",
+      "text": "Zodra de kiosk draait, kan Android er niet meer om vragen. Vink aan wat je pagina nodig heeft en sta het nu toe.",
+      "camera": "Camera",
+      "cameraText": "Videobellen, badge- of barcodescan, foto's",
+      "microphone": "Microfoon",
+      "microphoneText": "Gesprekken, spraakinvoer",
+      "location": "Locatie",
+      "locationText": "Kaarten, de dichtstbijzijnde plek vinden",
+      "hint": "Niet zeker? Sla deze stap over: je kunt ze later toestaan in de Android-instellingen, Apps > FreeKiosk > Rechten.",
+      "allow": "Toestaan en doorgaan"
+    },
     "pin": {
       "titleChoose": "Kies je pincode",
       "textChoose": "{{min}} tot {{max}} cijfers. Hiermee open je de instellingen weer: bewaar hem op een veilige plek.",

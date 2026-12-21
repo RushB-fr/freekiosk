@@ -20,6 +20,7 @@ import SettingsInput from './settings/SettingsInput';
 import Icon from './Icon';
 import { StorageService } from '../utils/storage';
 import { httpServer } from '../utils/HttpServerModule';
+import { askPermissions } from '../utils/runtimePermissions';
 import { useTranslation } from 'react-i18next';
 
 interface ApiSettingsSectionProps {
@@ -145,6 +146,9 @@ export const ApiSettingsSection: React.FC<ApiSettingsSectionProps> = ({
     if (enabled) {
       const port = parseInt(apiPort, 10) || 8080;
       await startServer(port, apiKey, allowControl);
+      // The API serves the Wi-Fi name, the location and a camera photo: ask now, while
+      // nothing is pinned. A refusal only makes those answers say so.
+      askPermissions('location', 'camera');
     } else {
       await stopServer();
     }

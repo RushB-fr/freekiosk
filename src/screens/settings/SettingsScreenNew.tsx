@@ -63,6 +63,7 @@ import { MediaItem, MediaFitMode, generateMediaItemId, detectMediaType } from '.
 import FilePickerModule from '../../utils/FilePickerModule';
 import { normalizeLocalFileInput, isLocalDocumentUrl, needsAllFilesAccess } from '../../utils/localFileUrl';
 import { hasUsableHost } from '../../utils/urlInput';
+import { askPermissions } from '../../utils/runtimePermissions';
 
 const { KioskModule, RotationControlModule, AudioControlModule } = NativeModules;
 
@@ -267,6 +268,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [zoomMode, setZoomMode] = useState<string>('standard');
   const [disableUserZoom, setDisableUserZoom] = useState<boolean>(false);
   const [disableOverscroll, setDisableOverscroll] = useState<boolean>(false);
+  const [darkWebViewBackground, setDarkWebViewBackground] = useState<boolean>(false);
   const [pullToRefresh, setPullToRefresh] = useState<boolean>(false);
   const [sessionResetButtonEnabled, setSessionResetButtonEnabled] = useState<boolean>(false);
 
@@ -859,6 +861,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedDisableUserZoom = await StorageService.getDisableUserZoom();
     setDisableUserZoom(savedDisableUserZoom);
     setDisableOverscroll(await StorageService.getDisableOverscroll());
+    setDarkWebViewBackground(await StorageService.getDarkWebViewBackground());
     setPullToRefresh(await StorageService.getPullToRefresh());
     setSessionResetButtonEnabled(await StorageService.getSessionResetButtonEnabled());
 
@@ -1138,6 +1141,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
 
   const handleStatusBarEnabledChange = async (value: boolean) => {
     setStatusBarEnabled(value);
+    if (value && showBluetooth) askPermissions('bluetooth');
     if (displayMode === 'external_app') {
       try {
         const { OverlayServiceModule } = NativeModules;
@@ -1174,6 +1178,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     ) {
       setLockscreenWifiEnabled(true);
       setLockscreenBluetoothEnabled(true);
+      askPermissions('wifiScan', 'bluetooth');
       setLockscreenEmergencyCallEnabled(true);
       setLockscreenAudioEnabled(true);
       setLockscreenFlashlightEnabled(true);
@@ -1754,6 +1759,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveWebViewZoomMode(zoomMode);
     await StorageService.saveDisableUserZoom(disableUserZoom);
     await StorageService.saveDisableOverscroll(disableOverscroll);
+    await StorageService.saveDarkWebViewBackground(darkWebViewBackground);
     await StorageService.savePullToRefresh(pullToRefresh);
     await StorageService.saveSessionResetButtonEnabled(sessionResetButtonEnabled);
     await StorageService.saveCustomUserAgent(customUserAgent);
@@ -2366,7 +2372,10 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             showWifi={showWifi}
             onShowWifiChange={setShowWifi}
             showBluetooth={showBluetooth}
-            onShowBluetoothChange={setShowBluetooth}
+            onShowBluetoothChange={(value: boolean) => {
+              setShowBluetooth(value);
+              if (value && statusBarEnabled) askPermissions('bluetooth');
+            }}
             showVolume={showVolume}
             onShowVolumeChange={setShowVolume}
             showTime={showTime}
@@ -2389,6 +2398,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onDisableUserZoomChange={setDisableUserZoom}
             disableOverscroll={disableOverscroll}
             onDisableOverscrollChange={setDisableOverscroll}
+            darkWebViewBackground={darkWebViewBackground}
+            onDarkWebViewBackgroundChange={setDarkWebViewBackground}
             pullToRefresh={pullToRefresh}
             onPullToRefreshChange={setPullToRefresh}
             customUserAgent={customUserAgent}
@@ -2447,7 +2458,10 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               }
             }}
             autoWakeOnScreenOff={autoWakeOnScreenOff}
-            onAutoWakeOnScreenOffChange={setAutoWakeOnScreenOff}
+            onAutoWakeOnScreenOffChange={(value: boolean) => {
+              setAutoWakeOnScreenOff(value);
+              if (value) askPermissions('notifications');
+            }}
             onAddScheduleRule={() => {
               setEditingScheduleRule(null);
               setShowScheduleRuleEditor(true);
@@ -2526,13 +2540,22 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             lockscreenControlsEnabled={lockscreenControlsEnabled}
             onLockscreenControlsEnabledChange={handleLockscreenControlsEnabledChange}
             lockscreenWifiEnabled={lockscreenWifiEnabled}
-            onLockscreenWifiEnabledChange={setLockscreenWifiEnabled}
+            onLockscreenWifiEnabledChange={(value: boolean) => {
+              setLockscreenWifiEnabled(value);
+              if (value) askPermissions('wifiScan');
+            }}
             lockscreenBluetoothEnabled={lockscreenBluetoothEnabled}
-            onLockscreenBluetoothEnabledChange={setLockscreenBluetoothEnabled}
+            onLockscreenBluetoothEnabledChange={(value: boolean) => {
+              setLockscreenBluetoothEnabled(value);
+              if (value) askPermissions('bluetooth');
+            }}
             lockscreenEmergencyCallEnabled={lockscreenEmergencyCallEnabled}
             onLockscreenEmergencyCallEnabledChange={handleLockscreenEmergencyCallEnabledChange}
             lockscreenAudioEnabled={lockscreenAudioEnabled}
-            onLockscreenAudioEnabledChange={setLockscreenAudioEnabled}
+            onLockscreenAudioEnabledChange={(value: boolean) => {
+              setLockscreenAudioEnabled(value);
+              if (value) askPermissions('bluetooth');
+            }}
             lockscreenFlashlightEnabled={lockscreenFlashlightEnabled}
             onLockscreenFlashlightEnabledChange={setLockscreenFlashlightEnabled}
             lockscreenBrightnessEnabled={lockscreenBrightnessEnabled}

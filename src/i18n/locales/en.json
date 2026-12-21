@@ -440,6 +440,11 @@
       "pullToRefresh": "Pull Down to Refresh",
       "pullToRefreshHint": "Drag down from the top of the page to reload it, as in a browser. Does nothing when the page or the list under your finger is scrolled."
     },
+    "webViewBackground": {
+      "title": "Page Background",
+      "dark": "Black Page Background",
+      "darkHint": "Show black instead of white behind the page while it loads or redraws, for example when the screen wakes up rotated. Meant for pages that have a dark background of their own."
+    },
     "userAgent": {
       "title": "User Agent",
       "label": "Custom User Agent",
@@ -1652,6 +1657,18 @@
       "errorEmpty": "Enter the address of the page.",
       "errorInvalid": "This does not look like a web address. Try something like https://example.com",
       "errorBlocked": "This kind of address is not allowed."
+    },
+    "page": {
+      "title": "Does your page use the camera, microphone or location?",
+      "text": "Once the kiosk is running, Android can no longer ask for them. Tick what your page needs and allow it now.",
+      "camera": "Camera",
+      "cameraText": "Video calls, badge or barcode scanning, photos",
+      "microphone": "Microphone",
+      "microphoneText": "Calls, voice input",
+      "location": "Location",
+      "locationText": "Maps, finding the nearest place",
+      "hint": "Not sure? Skip this step: you can allow them later in the Android settings, Apps > FreeKiosk > Permissions.",
+      "allow": "Allow and continue"
     },
     "pin": {
       "titleChoose": "Choose your PIN",

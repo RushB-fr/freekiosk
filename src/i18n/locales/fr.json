@@ -1653,6 +1653,18 @@
       "errorInvalid": "Ceci ne ressemble pas à une adresse web. Essayez par exemple https://example.com",
       "errorBlocked": "Ce type d'adresse n'est pas autorisé."
     },
+    "page": {
+      "title": "Votre page utilise-t-elle la caméra, le micro ou la localisation ?",
+      "text": "Une fois le kiosque lancé, Android ne peut plus les demander. Cochez ce dont votre page a besoin et autorisez-le maintenant.",
+      "camera": "Caméra",
+      "cameraText": "Visio, scan de badge ou de code-barres, photos",
+      "microphone": "Micro",
+      "microphoneText": "Appels, saisie vocale",
+      "location": "Localisation",
+      "locationText": "Cartes, trouver le lieu le plus proche",
+      "hint": "Vous ne savez pas ? Passez cette étape : vous pourrez les autoriser plus tard dans les paramètres Android, Applications > FreeKiosk > Autorisations.",
+      "allow": "Autoriser et continuer"
+    },
     "pin": {
       "titleChoose": "Choisissez votre PIN",
       "textChoose": "{{min}} à {{max}} chiffres. Il rouvre les réglages : gardez-le en lieu sûr.",
