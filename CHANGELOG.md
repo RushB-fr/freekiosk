@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ***
 
+## [2.2.0] - 2026-12-21
+
+### Changed
+- 🏷️ **2.2.0-beta.1 is promoted to a stable release, with no code change.** The only differences from `v2.2.0-beta.1` are the version name (`2.2.0`) and the version code (61, so devices on 2.1.1, code 59, and on the beta, code 60, see it as an update). 2.2.1-beta.1 (code 62) stays the newer beta: its changes (live clock and calendar icons, Wake on Touch, the page retried when the network comes back, the proximity fix) and everything merged since are not in this release.
+
+***
+
 ## [2.2.0-beta.1] - 2026-12-15
 
 ### Added
