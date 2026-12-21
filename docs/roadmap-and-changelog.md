@@ -29,6 +29,7 @@
 
 | Version | Date | Channel | Highlights |
 |---|---|---|---|
+| **v2.2.0** | 2026-12-21 | Stable | FreeKiosk Cloud in one tap, one QR scanner, media volume policies and fixes (promotion of 2.2.0-beta.1, no code change) |
 | **v2.2.1-beta.1** | 2026-12-16 | Beta | Live clock and calendar icons on the Multi-App home screen; Wake on Touch keeps the screen on while in use during a scheduled sleep; a failed page loads as soon as the network comes back; Wake on proximity no longer wakes the screensaver right after it starts |
 | **v2.2.0-beta.1** | 2026-12-15 | Beta | FreeKiosk Cloud in one tap at the first launch and one scanner for setup and cloud QR codes; more settings in the setup QR code; media volume policies; Back key through the page history; bigger dashboard navigation buttons; Reload on Error and Reset the session on return fixed |
 | **v2.1.1** | 2026-12-11 | Stable | Setup QR code, guided first launch, Japanese and fixes (promotion of 2.1.1-beta.1, no code change) |
