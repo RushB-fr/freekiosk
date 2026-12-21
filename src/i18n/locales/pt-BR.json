@@ -440,6 +440,11 @@
       "pullToRefresh": "Puxar para atualizar",
       "pullToRefreshHint": "Arrastar para baixo a partir do topo da página a recarrega, como em um navegador. Não faz nada se a página ou a lista sob o dedo estiver rolada."
     },
+    "webViewBackground": {
+      "title": "Fundo da página",
+      "dark": "Fundo da página preto",
+      "darkHint": "Mostra preto em vez de branco atrás da página enquanto ela carrega ou é redesenhada, por exemplo quando a tela acorda girada. Feito para páginas que já têm um fundo escuro."
+    },
     "userAgent": {
       "title": "User Agent",
       "label": "User Agent personalizado",

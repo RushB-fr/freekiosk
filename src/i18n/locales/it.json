@@ -440,6 +440,11 @@
       "pullToRefresh": "Trascina per aggiornare",
       "pullToRefreshHint": "Trascinare verso il basso dalla parte superiore della pagina la ricarica, come in un browser. Non ha effetto se la pagina o l'elenco sotto il dito è scorso."
     },
+    "webViewBackground": {
+      "title": "Sfondo della pagina",
+      "dark": "Sfondo della pagina nero",
+      "darkHint": "Mostra il nero invece del bianco dietro la pagina mentre si carica o si ridisegna, ad esempio quando lo schermo si riattiva ruotato. Pensato per le pagine che hanno già uno sfondo scuro."
+    },
     "userAgent": {
       "title": "User-Agent",
       "label": "User-Agent personalizzato",

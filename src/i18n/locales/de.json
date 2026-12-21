@@ -440,6 +440,11 @@
       "pullToRefresh": "Zum Aktualisieren nach unten ziehen",
       "pullToRefreshHint": "Vom oberen Seitenrand nach unten ziehen lädt die Seite neu, wie im Browser. Wirkt nicht, wenn die Seite oder die Liste unter dem Finger gescrollt ist."
     },
+    "webViewBackground": {
+      "title": "Seitenhintergrund",
+      "dark": "Schwarzer Seitenhintergrund",
+      "darkHint": "Zeigt Schwarz statt Weiß hinter der Seite, während sie lädt oder neu gezeichnet wird, etwa wenn der Bildschirm gedreht aufwacht. Gedacht für Seiten, die selbst einen dunklen Hintergrund haben."
+    },
     "userAgent": {
       "title": "User-Agent",
       "label": "Benutzerdefinierter User-Agent",

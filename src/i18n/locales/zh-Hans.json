@@ -440,6 +440,11 @@
       "pullToRefresh": "下拉刷新",
       "pullToRefreshHint": "从页面顶部向下拖动即可重新加载页面，与浏览器相同。页面或手指下的列表已滚动时无效。"
     },
+    "webViewBackground": {
+      "title": "页面背景",
+      "dark": "黑色页面背景",
+      "darkHint": "在页面加载或重绘时（例如屏幕旋转后唤醒），在页面后面显示黑色而不是白色。适用于本身就是深色背景的页面。"
+    },
     "userAgent": {
       "title": "User Agent",
       "label": "自定义 User Agent",

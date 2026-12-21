@@ -440,6 +440,11 @@
       "pullToRefresh": "Tirer pour actualiser",
       "pullToRefreshHint": "Tirer vers le bas depuis le haut de la page la recharge, comme dans un navigateur. Sans effet quand la page ou la liste sous le doigt est défilée."
     },
+    "webViewBackground": {
+      "title": "Fond de la page",
+      "dark": "Fond de page noir",
+      "darkHint": "Affiche du noir au lieu du blanc derrière la page pendant qu'elle se charge ou se redessine, par exemple quand l'écran se réveille après une rotation. Pour les pages qui ont elles-mêmes un fond sombre."
+    },
     "userAgent": {
       "title": "User-Agent",
       "label": "User-Agent personnalisé",
