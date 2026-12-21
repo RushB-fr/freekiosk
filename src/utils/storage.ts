@@ -126,6 +126,8 @@ export const KEYS = {
   RESTART_BUTTON_LONG_PRESS_SECONDS: '@kiosk_restart_button_long_press_seconds',
   // WebView elastic stretch at the edges of the page (#233)
   DISABLE_OVERSCROLL: '@kiosk_disable_overscroll',
+  // Black instead of white behind the page while it loads or redraws (#472)
+  DARK_WEBVIEW_BACKGROUND: '@kiosk_dark_webview_background',
   // Drag down from the top of the page to reload it, as in a browser
   PULL_TO_REFRESH: '@kiosk_pull_to_refresh',
   // Floating "Reset session" button: wipes cookies and web storage, back to the start URL (#156)
@@ -704,6 +706,7 @@ export const StorageService = {
         KEYS.RESTART_BUTTON_ENABLED,
         KEYS.RESTART_BUTTON_LONG_PRESS_SECONDS,
         KEYS.DISABLE_OVERSCROLL,
+        KEYS.DARK_WEBVIEW_BACKGROUND,
         KEYS.PULL_TO_REFRESH,
         KEYS.SESSION_RESET_BUTTON_ENABLED,
         // Auto-Brightness
@@ -2405,6 +2408,26 @@ export const StorageService = {
       return value ? JSON.parse(value) : false;
     } catch (error) {
       console.error('Error getting disable overscroll:', error);
+      return false;
+    }
+  },
+
+  // Black WebView background (#472). Off by default: the WebView's own background is
+  // white, which suits most pages; this is for pages that have a dark background of their own.
+  saveDarkWebViewBackground: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.DARK_WEBVIEW_BACKGROUND, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving dark WebView background:', error);
+    }
+  },
+
+  getDarkWebViewBackground: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.DARK_WEBVIEW_BACKGROUND);
+      return value ? JSON.parse(value) : false;
+    } catch (error) {
+      console.error('Error getting dark WebView background:', error);
       return false;
     }
   },
@@ -4224,6 +4247,7 @@ export const StorageService = {
           disableUserZoom: bool(KEYS.DISABLE_USER_ZOOM),
         },
         disableOverscroll: bool(KEYS.DISABLE_OVERSCROLL),
+        darkWebViewBackground: bool(KEYS.DARK_WEBVIEW_BACKGROUND),
         pullToRefresh: bool(KEYS.PULL_TO_REFRESH),
         customUserAgent: str(KEYS.CUSTOM_USER_AGENT),
         screensaver: {
@@ -4521,6 +4545,7 @@ export const StorageService = {
         set(KEYS.DISABLE_USER_ZOOM, z.disableUserZoom);
       }
       set(KEYS.DISABLE_OVERSCROLL, d.disableOverscroll);
+      set(KEYS.DARK_WEBVIEW_BACKGROUND, d.darkWebViewBackground);
       set(KEYS.PULL_TO_REFRESH, d.pullToRefresh);
       set(KEYS.CUSTOM_USER_AGENT, d.customUserAgent);
       const ss = d.screensaver as Record<string, unknown> | undefined;
