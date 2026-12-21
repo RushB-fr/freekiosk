@@ -440,6 +440,11 @@
       "pullToRefresh": "Pociągnij, aby odświeżyć",
       "pullToRefreshHint": "Przeciągnięcie w dół od górnej krawędzi strony przeładowuje ją, jak w przeglądarce. Nie działa, gdy strona lub lista pod palcem jest przewinięta."
     },
+    "webViewBackground": {
+      "title": "Tło strony",
+      "dark": "Czarne tło strony",
+      "darkHint": "Pokazuje czerń zamiast bieli za stroną podczas jej ładowania lub ponownego rysowania, na przykład gdy ekran wybudza się po obróceniu. Przeznaczone dla stron, które same mają ciemne tło."
+    },
     "userAgent": {
       "title": "User Agent",
       "label": "Własny User Agent",

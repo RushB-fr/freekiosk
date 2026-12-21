@@ -440,6 +440,11 @@
       "pullToRefresh": "Omlaag trekken om te vernieuwen",
       "pullToRefreshHint": "Vanaf de bovenkant van de pagina omlaag trekken laadt de pagina opnieuw, zoals in een browser. Doet niets als de pagina of de lijst onder je vinger gescrold is."
     },
+    "webViewBackground": {
+      "title": "Paginaachtergrond",
+      "dark": "Zwarte paginaachtergrond",
+      "darkHint": "Toont zwart in plaats van wit achter de pagina terwijl die laadt of opnieuw wordt getekend, bijvoorbeeld wanneer het scherm gedraaid ontwaakt. Bedoeld voor pagina's die zelf een donkere achtergrond hebben."
+    },
     "userAgent": {
       "title": "User-Agent",
       "label": "Aangepaste User-Agent",
