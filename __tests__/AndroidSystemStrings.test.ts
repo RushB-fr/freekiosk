@@ -147,4 +147,21 @@ describe('Android system strings', () => {
     const unknown = [...used].filter((u) => !defined.has(u) && !u.startsWith('string:app_name'));
     expect(unknown).toEqual([]);
   });
+
+  it('keeps every language folder in the APK', () => {
+    // localeFilters (#369) drops every resource language it does not list. Japanese was added
+    // later (#449) without its filter, so 2.2.0 shipped without values-ja and showed those
+    // strings in English. Nothing fails at build time.
+    const gradle = fs.readFileSync(path.join(ROOT, 'android', 'app', 'build.gradle'), 'utf8');
+    const list = gradle.match(/localeFilters \+= \[([^\]]*)\]/);
+    expect(list).not.toBeNull();
+    const filters = [...list[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    // values-b+zh+Hans has no filter of its own: zh-rCN keeps it (aapt2 dump resources).
+    const filterOf = (folder: string) => (folder === 'values-b+zh+Hans' ? 'zh-rCN' : folder.replace(/^values-/, ''));
+    const missing = Object.values(FOLDER_OF_LOCALE)
+      .filter((folder) => folder !== 'values')
+      .map(filterOf)
+      .filter((filter) => !filters.includes(filter));
+    expect(missing).toEqual([]);
+  });
 });
