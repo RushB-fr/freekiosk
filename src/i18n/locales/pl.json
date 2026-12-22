@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Po zakończeniu listy odtwarzania zacznij od początku",
       "noMediaWarning": "Nie wybrano multimediów. Wygaszacz ekranu będzie pusty, dopóki nie zostanie wybrany co najmniej jeden element.",
       "lowBrightnessWarning": "Jasność wygaszacza ekranu jest poniżej 10%. Zwiększ ją (suwak poniżej), aby treść była widoczna, lub przełącz na Tylko przyciemnienie.",
+      "dimContent": "Przyciemnij też ekran",
+      "dimContentHint": "Zastosuj jasność wygaszacza zamiast zachowywać bieżącą jasność ekranu",
       "brightnessTitle": "Jasność wygaszacza ekranu",
       "brightnessHint": "Jasność ekranu, gdy wygaszacz ekranu jest aktywny",
       "fadeTitle": "Wygaszanie",

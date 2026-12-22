@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Opnieuw vanaf het begin beginnen wanneer de afspeellijst eindigt",
       "noMediaWarning": "Geen media geselecteerd. De schermbeveiliging blijft leeg totdat je minstens één item kiest.",
       "lowBrightnessWarning": "De helderheid van de schermbeveiliging is lager dan 10%. Verhoog deze (zie de schuifregelaar hieronder) zodat de inhoud zichtbaar is, of schakel over naar Alleen dimmen.",
+      "dimContent": "Scherm ook dimmen",
+      "dimContentHint": "Helderheid van schermbeveiliging toepassen in plaats van huidige helderheid te behouden",
       "brightnessTitle": "Helderheid van schermbeveiliging",
       "brightnessHint": "Schermhelderheid wanneer de schermbeveiliging actief is",
       "fadeTitle": "Uitfaden",
