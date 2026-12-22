@@ -30,6 +30,7 @@ const FOLDER_OF_LOCALE: Record<string, string> = {
   nl: 'values-nl',
   pl: 'values-pl',
   'pt-BR': 'values-pt-rBR',
+  vi: 'values-vi',
   'zh-Hans': 'values-b+zh+Hans',
 };
 
@@ -44,6 +45,7 @@ const QUANTITIES: Record<string, string[]> = {
   'values-nl': ['one', 'other'],
   'values-pl': ['one', 'few', 'many', 'other'],
   'values-pt-rBR': ['one', 'other'],
+  'values-vi': ['other'],
   'values-b+zh+Hans': ['other'],
 };
 

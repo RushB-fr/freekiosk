@@ -56,7 +56,7 @@ Instead of burying everything in one long page, this README gives you the essent
 - ✅ Headless ADB provisioning for mass rollout
 - ✅ Privacy-first: no mandatory tracking layer
 - ✅ Optional [FreeKiosk Cloud](#-freekiosk-cloud-open-beta) to manage a fleet from one dashboard (first device free)
-- ✅ Available in 10 languages (English, French, German, Spanish, Italian, Dutch, Brazilian Portuguese, Polish, Simplified Chinese, Japanese)
+- ✅ Available in 11 languages (English, French, German, Spanish, Italian, Dutch, Brazilian Portuguese, Polish, Simplified Chinese, Japanese, Vietnamese)
 
 ## ✨ Key capabilities
 
