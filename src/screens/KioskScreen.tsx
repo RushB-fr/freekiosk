@@ -73,6 +73,10 @@ const setBrightnessLevel = (level: number) => {
 const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const isFocused = useIsFocused();
   const [url, setUrl] = useState<string>('');
+  // False until the first loadSettings() has read the URL and display mode. Until then
+  // `url` is still '' and WebViewComponent would show its "Start Configuration" welcome
+  // screen, which flashed on every cold start of a configured kiosk (#507).
+  const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
   const [autoReload, setAutoReload] = useState<boolean>(false);
   const [hideErrorUrl, setHideErrorUrl] = useState<boolean>(false);
   const [alwaysLoadFromNetwork, setAlwaysLoadFromNetwork] = useState<boolean>(false);
@@ -2167,6 +2171,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedAllowSystemInfo = bool(K.ALLOW_SYSTEM_INFO, false);
 
       setDisplayMode(savedDisplayMode);
+      // URL and mode are both known from here: render the real content (#507).
+      setSettingsLoaded(true);
       setExternalAppPackage(savedExternalAppPackage);
       setAutoRelaunchApp(savedAutoRelaunchApp);
       setBackButtonMode(savedBackButtonMode);
@@ -2644,6 +2650,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       }
     } catch (error) {
       console.error('[KioskScreen] loadSettings error:', error);
+      // Never stay on the blank placeholder: show whatever state we have.
+      setSettingsLoaded(true);
     }
   };
 
@@ -3705,6 +3713,10 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     />
   );
 
+  if (!settingsLoaded) {
+    return <View style={styles.notLoaded} />;
+  }
+
   return (
     <View style={styles.container}>
       {displayMode === 'webview' ? (
@@ -3993,6 +4005,10 @@ type KeptTileHandlers = {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  notLoaded: {
+    flex: 1,
+    backgroundColor: '#000',
   },
   keptTiles: {
     flex: 1,
