@@ -320,6 +320,8 @@
       "loopPlaylistHint": "Phát lại từ đầu khi danh sách phát kết thúc",
       "noMediaWarning": "Chưa chọn tệp đa phương tiện nào. Bảo vệ màn hình sẽ để trống cho đến khi chọn ít nhất một mục.",
       "lowBrightnessWarning": "Độ sáng bảo vệ màn hình đang dưới 10%. Tăng độ sáng (xem thanh trượt bên dưới) để nội dung hiển thị rõ, hoặc chuyển sang \"Chỉ giảm độ sáng\".",
+      "dimContent": "Giảm cả độ sáng màn hình",
+      "dimContentHint": "Áp dụng Độ sáng bảo vệ màn hình thay vì giữ độ sáng màn hình hiện tại",
       "brightnessTitle": "Độ sáng bảo vệ màn hình",
       "brightnessHint": "Độ sáng màn hình khi bảo vệ màn hình đang hoạt động",
       "fadeTitle": "Tối dần",
