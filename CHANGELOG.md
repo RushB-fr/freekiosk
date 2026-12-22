@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 🌏 **Vietnamese.** Settings > General > Language now lists **Tiếng Việt**, eleven languages in all, and a device set to Vietnamese (`vi_VN`) gets Vietnamese when no language is chosen. All 1,505 texts of `en.json` are translated, and so are the strings Android itself shows (`values-vi`, with the one plural form Vietnamese has). Most of it was translated with AI (Claude) for a Vietnamese fork of FreeKiosk that has run on a school's tablets since November 2026, where those texts are in use; the texts added since then (first launch, setup QR code, Web NFC, trusted certificates, volume control) were translated for this change and have not been seen on a device yet. `localeFilters` in `app/build.gradle` now lists `vi`, and `ja` too, which it lacked: the filter keeps only the locales it names, so the build dropped `values-ja`. **Not checked on screen** in this build: only the locale tests and the type check were run.
 
+### Fixed
+
+- 📷 **No more endless camera probing on a device whose camera cannot be opened (#506).** On a device where the camera HAL lists a camera that is not really there (a photo frame with no camera, found on Android 9), FreeKiosk kept calling `getCameraCharacteristics()` from the camera availability callback. Each call made the camera service try to open the missing camera, which was itself reported as the camera becoming unavailable, so the callback probed again and again. The result was constant CPU use (`mediaserver` playing the shutter sound, `logd`, `cameraserver`, the app), log spam and a sluggish UI. An "unavailable" event that arrives right after the app's own probe is now ignored; a later event still checks whether the camera was unplugged. Patch to `react-native-vision-camera` (`CameraDevicesManager`).
+
 ***
 
 ## [2.2.0] - 2026-12-21

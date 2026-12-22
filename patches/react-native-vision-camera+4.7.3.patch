@@ -23,10 +23,18 @@ index e96e78e..d077747 100644
    }
  }
 diff --git a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraDevicesManager.kt b/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraDevicesManager.kt
-index 0386478..60e71a4 100644
+index 0386478..a838671 100644
 --- a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraDevicesManager.kt
 +++ b/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraDevicesManager.kt
-@@ -29,7 +29,13 @@ class CameraDevicesManager(private val reactContext: ReactApplicationContext) :
+@@ -2,6 +2,7 @@ package com.mrousavy.camera.react
+ 
+ import android.content.Context
+ import android.hardware.camera2.CameraManager
++import android.os.SystemClock
+ import android.util.Log
+ import androidx.camera.extensions.ExtensionsManager
+ import androidx.camera.lifecycle.ProcessCameraProvider
+@@ -29,7 +30,13 @@ class CameraDevicesManager(private val reactContext: ReactApplicationContext) :
    private var extensionsManager: ExtensionsManager? = null
  
    private val callback = object : CameraManager.AvailabilityCallback() {
@@ -41,6 +49,34 @@ index 0386478..60e71a4 100644
  
      // Check if device is still physically connected (even if onCameraUnavailable() is called)
      private fun isDeviceConnected(cameraId: String): Boolean =
+@@ -48,9 +55,26 @@ class CameraDevicesManager(private val reactContext: ReactApplicationContext) :
+       }
+     }
+ 
++    // FreeKiosk: isDeviceConnected() calls getCameraCharacteristics(), which on devices with a
++    // legacy (HAL1) camera makes cameraserver connect to the camera to read its metadata. When
++    // the camera cannot be opened (a HAL that advertises a camera that is not there) that
++    // connect attempt is itself reported as an available/unavailable change, which probed again:
++    // an endless loop of ~10 probes per second (CPU, log spam, shutter sound). Treat an
++    // unavailable event that arrives right after our own probe as caused by it and ignore it.
++    private val lastProbeEndedAt = HashMap<String, Long>()
++    private val SELF_EVENT_WINDOW_MS = 2000L
++
+     override fun onCameraUnavailable(cameraId: String) {
+       Log.i(TAG, "Camera #$cameraId is now unavailable.")
+-      if (deviceIds.contains(cameraId) && !isDeviceConnected(cameraId)) {
++      if (!deviceIds.contains(cameraId)) return
++      val last = lastProbeEndedAt[cameraId]
++      if (last != null && SystemClock.elapsedRealtime() - last < SELF_EVENT_WINDOW_MS) {
++        Log.d(TAG, "Camera #$cameraId: ignoring event caused by our own probe.")
++        return
++      }
++      val connected = isDeviceConnected(cameraId)
++      lastProbeEndedAt[cameraId] = SystemClock.elapsedRealtime()
++      if (!connected) {
+         deviceIds.remove(cameraId)
+         sendAvailableDevicesChangedEvent()
+       }
 diff --git a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraViewModule.kt b/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraViewModule.kt
 index 059f677..68aafa8 100644
 --- a/node_modules/react-native-vision-camera/android/src/main/java/com/mrousavy/camera/react/CameraViewModule.kt
