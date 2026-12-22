@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman Uji Kiosk</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 24px; padding: 24px; text-align: center; background: #0e3b2e; color: #fff; font: 20px/1.5 system-ui, sans-serif; }
+h1, p { margin: 0; } #clock { font-size: clamp(56px, 16vw, 150px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+button, input { font: inherit; padding: 16px 20px; border-radius: 10px; border: 2px solid #fff; width: 100%; }
+button { background: #ffd166; border-color: #ffd166; color: #222; font-weight: 600; }
+#log { min-height: 60px; }
+</style>
+</head>
+<body>
+<h1>Halaman Uji Kiosk</h1>
+<div id="clock"></div>
+<p id="date"></p>
+<form id="form"><input id="code" autocomplete="off" placeholder="Ketik atau scan kode, lalu Enter" aria-label="Kode"></form>
+<button id="tap">Tes sentuh (0)</button>
+<p id="log" role="status">Ini halaman contoh, tidak ada data absen yang disimpan.</p>
+<script>
+const $ = (id) => document.getElementById(id);
+let taps = 0;
+function tick() {
+  const now = new Date();
+  $('clock').textContent = now.toLocaleTimeString('id-ID', { hour12: false }).replaceAll('.', ':');
+  $('date').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+tick();
+setInterval(tick, 1000);
+$('tap').onclick = () => { $('tap').textContent = `Tes sentuh (${++taps})`; };
+$('form').onsubmit = (event) => {
+  event.preventDefault();
+  if ($('code').value) $('log').textContent = `Terbaca: ${$('code').value} (tidak disimpan)`;
+  $('code').value = '';
+};
+</script>
+</body>
+</html>

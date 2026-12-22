@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablet Kiosk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3Crect x='6' y='8.5' width='20' height='15' rx='2.5' fill='none' stroke='white' stroke-width='2.2'/%3E%3Cpath d='m12.5 16 2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></symbol>
+  <symbol id="i-screen_on" viewBox="0 0 24 24"><path d="M12 3v9M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+  <symbol id="i-screen_off" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-screenshot" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-toast" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-launch_app" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-wake" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-clear_cache" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-reboot" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-brand" viewBox="0 0 32 32"><rect x="6" y="8.5" width="20" height="15" rx="2.5"/><path d="m12.5 16 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+</svg>
+
+<form id="login" hidden>
+  <svg class="brand" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-brand"/></svg>
+  <h1>Tablet Kiosk</h1>
+  <label class="field">Kata sandi admin
+    <input id="password" type="password" autocomplete="current-password" required></label>
+  <p id="login-error" class="error" role="alert"></p>
+  <button class="primary">Masuk</button>
+  <p class="hint">Lupa? Jalankan ulang server dengan <b>--reset-password</b> untuk membuat yang baru.</p>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <svg class="brand" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-brand"/></svg>
+    <div class="title">
+      <h1>Tablet online</h1>
+      <p id="trouble"></p>
+    </div>
+    <span id="live" class="pill good" role="status"><span class="dot"></span><span id="live-text">Server tersambung</span></span>
+    <div class="buttons">
+      <button id="add" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Tambah tablet</button>
+      <details id="account" class="menu">
+        <summary aria-label="Menu akun"><svg class="i" aria-hidden="true"><use href="#i-account"/></svg></summary>
+        <div>
+          <button id="change-password"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>Ganti kata sandi</button>
+          <button id="logout"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Keluar</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main>
+    <dl id="stats">
+      <div><dt>Total Perangkat</dt><dd id="stat-total"></dd></div>
+      <div><dt><span class="dot good"></span>Online</dt><dd id="stat-online"></dd></div>
+      <div><dt><span class="dot bad"></span>Offline</dt><dd id="stat-offline"></dd></div>
+      <div><dt><span class="dot wait"></span>Perintah Menunggu</dt><dd id="stat-pending"></dd></div>
+    </dl>
+    <section id="empty" hidden>
+      <h2>Daftarkan tablet pertama</h2>
+      <p>Pasang FreeKiosk di tablet, sambungkan ke WiFi yang sama dengan PC ini, lalu buat token pendaftarannya.</p>
+      <button id="add-first" class="primary">Tambah tablet</button>
+    </section>
+    <div id="layout">
+      <section id="fleet" aria-label="Daftar tablet">
+        <div id="filters">
+          <div id="groups" role="group" aria-label="Tampilkan grup"></div>
+          <button id="all" class="quiet small"></button>
+        </div>
+        <ul id="devices"></ul>
+      </section>
+      <section id="history" aria-labelledby="history-title">
+        <div class="history-head">
+          <h2 id="history-title">Riwayat perintah</h2>
+          <div class="tabs" role="group" aria-label="Saring riwayat">
+            <button data-filter="" aria-pressed="true">Semua</button>
+            <button data-filter="success" aria-pressed="false">Berhasil</button>
+            <button data-filter="pending" aria-pressed="false">Menunggu</button>
+          </div>
+        </div>
+        <ol id="commands" tabindex="0" aria-labelledby="history-title"></ol>
+      </section>
+    </div>
+  </main>
+
+  <div id="dock" role="region" aria-label="Aksi untuk tablet terpilih" hidden>
+    <div class="dock-head"><strong id="count"></strong><button id="clear" class="quiet small">Batal pilih</button><button id="settings" class="primary"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg>Ubah pengaturan</button></div>
+    <div class="actions">
+      <button data-command="reload"><svg class="i" aria-hidden="true"><use href="#i-reload"/></svg>Muat ulang</button>
+      <button data-command="screen_on"><svg class="i" aria-hidden="true"><use href="#i-screen_on"/></svg>Nyalakan layar</button>
+      <button data-command="screen_off"><svg class="i" aria-hidden="true"><use href="#i-screen_off"/></svg>Matikan layar</button>
+      <button data-command="screenshot"><svg class="i" aria-hidden="true"><use href="#i-screenshot"/></svg>Ambil screenshot</button>
+      <button data-command="toast"><svg class="i" aria-hidden="true"><use href="#i-toast"/></svg>Kirim pesan</button>
+      <details id="more" class="menu">
+        <summary><svg class="i" aria-hidden="true"><use href="#i-more"/></svg>Lainnya</summary>
+        <div>
+          <button data-command="speak"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg>Ucapkan teks</button>
+          <button data-command="launch_app"><svg class="i" aria-hidden="true"><use href="#i-launch_app"/></svg>Buka aplikasi</button>
+          <button data-command="wake"><svg class="i" aria-hidden="true"><use href="#i-wake"/></svg>Tutup screensaver</button>
+          <button data-command="clear_cache"><svg class="i" aria-hidden="true"><use href="#i-clear_cache"/></svg>Bersihkan cache</button>
+          <button data-command="reboot" class="danger"><svg class="i" aria-hidden="true"><use href="#i-reboot"/></svg>Reboot tablet</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <h2 id="add-title">Tambah tablet</h2>
+  <form id="token-form">
+    <div class="pair">
+      <label class="field">Jumlah tablet<input id="uses" type="number" min="1" max="500" value="1" required></label>
+      <label class="field">Grup, boleh kosong<input id="token-group" maxlength="60" placeholder="Misalnya: Gerbang depan"></label>
+    </div>
+    <div class="buttons"><button class="primary">Buat token</button><button type="button" class="quiet" data-close>Tutup</button></div>
+  </form>
+  <div id="token-result" hidden>
+    <p class="warning">Mendaftarkan tablet menghapus pengaturan FreeKiosk yang sudah ada di tablet itu.</p>
+    <ol class="steps">
+      <li>Di tablet, buka <b>Settings</b>, <b>Advanced</b>, lalu <b>Cloud Management</b>.</li>
+      <li>Isi alamat server:<span class="copy"><code id="t-url"></code><button data-copy="t-url">Salin</button></span></li>
+      <li>Isi token, berlaku 24 jam:<span class="copy"><code id="t-token" class="big"></code><button data-copy="t-token">Salin</button></span></li>
+    </ol>
+    <details>
+      <summary>Tablet tersambung USB? Pakai perintah ini</summary>
+      <span class="copy"><code id="t-adb"></code><button data-copy="t-adb">Salin</button></span>
+    </details>
+    <div class="buttons"><button class="primary" data-close>Selesai</button></div>
+  </div>
+</dialog>
+
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <h2 id="settings-title">Ubah pengaturan</h2>
+  <p id="settings-target" class="hint"></p>
+  <form id="settings-form">
+    <label class="field">Alamat web yang ditampilkan<input name="url" type="url" placeholder="Tidak diubah"></label>
+    <button type="button" id="use-demo" class="small">Isi dengan halaman uji</button>
+    <label class="check"><input id="change-brightness" type="checkbox">Ubah kecerahan layar</label>
+    <div id="brightness-row" class="slider" hidden><input name="brightness" type="range" min="5" max="100" value="60" aria-label="Kecerahan"><output id="brightness-value">60%</output></div>
+    <div id="toggles"></div>
+    <label class="field">PIN baru<input name="pin" inputmode="numeric" pattern="\d{4,6}" title="4 sampai 6 angka" placeholder="Tidak diubah, atau 4 sampai 6 angka" autocomplete="off"></label>
+    <div class="buttons"><button class="primary">Terapkan</button><button type="button" class="quiet" data-close>Batal</button></div>
+  </form>
+</dialog>
+
+<dialog id="detail" aria-labelledby="detail-title">
+  <h2 id="detail-title"></h2>
+  <img id="detail-shot" alt="Screenshot terakhir">
+  <dl id="detail-info"></dl>
+  <div class="buttons">
+    <button id="detail-rename">Ubah nama dan grup</button>
+    <button id="detail-remove" class="danger"></button>
+    <button class="quiet" data-close>Tutup</button>
+  </div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-title">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <p id="ask-body"></p>
+    <div id="ask-fields"></div>
+    <div class="buttons"><button id="ask-ok" value="ok"></button><button class="quiet" value="cancel" formnovalidate>Batal</button></div>
+  </form>
+</dialog>
+
+<div id="notice" role="status" popover="manual"></div>
+<script src="/app.js"></script>
+</body>
+</html>

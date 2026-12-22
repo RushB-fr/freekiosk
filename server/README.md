@@ -1,0 +1,48 @@
+# Server lokal pengelola tablet
+
+Memantau dan mengatur banyak tablet FreeKiosk dari satu PC di jaringan yang sama. Server ini memakai
+protokol cloud yang sudah ada di aplikasi, yang diaktifkan lewat
+`CLOUD_ENABLED` di `src/config/features.ts`. APK yang di-build dengan nilai `false` tidak bisa didaftarkan.
+
+Butuh Node.js 24 atau lebih baru, tanpa `npm install`.
+
+```bash
+node server/server.mjs                    # jalankan, port 8090
+node server/server.mjs --reset-password   # buat kata sandi admin baru, lalu jalankan
+node server/check.mjs                     # tes otomatis
+```
+
+Kata sandi admin tampil sekali di terminal saat pertama dijalankan. `PORT` dan `DATA_DIR` bisa diatur
+lewat environment variable. Data disimpan di `server/data/` (tidak ikut git); cadangkan folder ini,
+karena tanpa isinya semua tablet harus didaftarkan ulang.
+
+## Persiapan PC
+
+- Beri PC alamat IP tetap di router (reservasi DHCP). Tablet menyimpan alamat server, jadi kalau
+  IP berubah, tablet tidak bisa menemukannya lagi.
+- Izinkan port 8090 di Windows Firewall, dari PowerShell **sebagai Administrator**:
+
+  ```powershell
+  New-NetFirewallRule -DisplayName "Kiosk Server" -Direction Inbound -Protocol TCP -LocalPort 8090 -Action Allow -Profile Private -RemoteAddress LocalSubnet
+  ```
+
+## Mendaftarkan tablet
+
+Pilih **Tambah tablet** di dashboard, lalu isi alamat server dan token di tablet, atau jalankan perintah
+ADB yang ditampilkan. Satu token bisa dipakai banyak tablet. **Pendaftaran menghapus pengaturan
+FreeKiosk yang ada di tablet itu.**
+
+Tablet melapor setiap 30 detik, jadi perintah dan pengaturan butuh sekitar 30 detik. Perintah yang belum
+diambil dalam 10 menit dibatalkan. Screenshot perlu "Izinkan screenshot jarak jauh" diaktifkan dulu.
+
+## Halaman uji
+
+`http://<alamat server>:8090/demo` adalah halaman contoh untuk dipakai saat web aslinya offline: jam, tombol
+sentuh, dan kolom scan. Tidak ada data yang disimpan. Pasang dan ganti lagi lewat **Ubah pengaturan → Alamat web**.
+
+## Batasan
+
+- **Hanya untuk jaringan lokal tepercaya.** Koneksinya HTTP tanpa enkripsi, termasuk kata sandi admin dan
+  PIN baru. Jangan buka port ini ke internet.
+- Tidak bisa memasang APK: aplikasi sengaja menolak APK yang diunduh tanpa HTTPS.
+- Playlist digital signage tidak didukung.
