@@ -30,6 +30,7 @@
 | Version | Date | Channel | Highlights |
 |---|---|---|---|
 | **v2.2.0** | 2026-12-21 | Stable | FreeKiosk Cloud in one tap, one QR scanner, media volume policies and fixes (promotion of 2.2.0-beta.1, no code change) |
+| **v2.2.1-beta.3** | 2026-12-23 | Beta | Dark theme for the settings; Multi-App: app order, custom names and icons, an optional Home button and Recents in Lock Mode; scheduled reboot; intent URIs from the REST API; serial number and IMEI of a Device Owner; smoother photo crossfade and a blurred background for photos; screensaver motion keys over ADB |
 | **v2.2.1-beta.2** | 2026-12-22 | Beta | Vietnamese, Web NFC on web pages, a black page background and no white flash at boot, the Web Page and Video screensavers can dim the screen; fixes for the welcome screen flash after a reboot, the camera probing loop on devices without a working camera, and the Android 7 "Screen pinned" toast |
 | **v2.2.1-beta.1** | 2026-12-16 | Beta | Live clock and calendar icons on the Multi-App home screen; Wake on Touch keeps the screen on while in use during a scheduled sleep; a failed page loads as soon as the network comes back; Wake on proximity no longer wakes the screensaver right after it starts |
 | **v2.2.0-beta.1** | 2026-12-15 | Beta | FreeKiosk Cloud in one tap at the first launch and one scanner for setup and cloud QR codes; more settings in the setup QR code; media volume policies; Back key through the page history; bigger dashboard navigation buttons; Reload on Error and Reset the session on return fixed |
