@@ -109,8 +109,9 @@ describe('how long an image stays on screen', () => {
 
   it('decides the time of every image in one place', () => {
     const { html } = player(10);
-    // the three ways an image is shown (first image, next images, resuming) all go through it
-    expect(html.match(/holdImage\(/g)?.length).toBe(4); // the definition and the three calls
+    // showing an image (first or next, both through loadImage) and resuming all go through it
+    expect(html.match(/holdImage\(/g)?.length).toBe(3); // the definition and the two calls
+    // the same two, and the preload that skips an image with no end
     expect(html.match(/imageSeconds\(/g)?.length).toBe(4);
     // and the default duration of the settings is read only there (web pages have their own 30 s)
     expect(html.match(/SETTINGS\.imageDuration/g)).toHaveLength(1);

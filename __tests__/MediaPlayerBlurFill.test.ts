@@ -120,7 +120,7 @@ describe('the blurred fill in the player page', () => {
   it('keeps the image above its copy, and the script of the page compiles', () => {
     const html: string = generatePlayerHTML({ ...BASE, blurFill: true });
     expect(html).toContain('.media-slot img { position: relative; }');
-    expect(html.match(/addBlurFill\(/g)).toHaveLength(3); // the definition, next images, first image
+    expect(html.match(/addBlurFill\(/g)).toHaveLength(2); // the definition, and loadImage (first and next images alike)
     const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
     expect(() => new Function(script)).not.toThrow();
   });
