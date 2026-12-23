@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- ↕️ **Choose the order of the apps on the multi-app home screen (#513).** In Settings > General, External App in Multi App mode, each managed app has move up / move down arrows; the home grid shows the apps in that order (until now, the order they were added). FreeKiosk Cloud's config editor gets the same arrows (freekiosk-cloud#470) and the order it sends is the one the grid uses. **Not verified on a device**: the unit tests and the type check pass; the arrows have not been tried on an emulator or a tablet yet.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22

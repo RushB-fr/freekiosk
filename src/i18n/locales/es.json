@@ -1135,6 +1135,8 @@
       "removeAppMessage": "¿Quitar \"{{name}}\" de las aplicaciones administradas?",
       "cancel": "Cancelar",
       "remove": "Quitar",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
       "showOnHomeScreen": "Mostrar en la pantalla de inicio",
       "showOnHomeScreenHint": "Muestra esta aplicación en la pantalla de inicio del quiosco",
       "launchOnBoot": "Iniciar al arrancar",

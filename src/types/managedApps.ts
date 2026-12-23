@@ -55,3 +55,18 @@ export function createManagedApp(
 export function isValidPackageName(pkg: string): boolean {
   return /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(pkg);
 }
+
+/**
+ * Copy of the list with the app at `index` moved by `delta` places (the
+ * multi-app grid shows the apps in list order). Out of range: same list.
+ */
+export function moveManagedApp(apps: ManagedApp[], index: number, delta: number): ManagedApp[] {
+  const to = index + delta;
+  if (index < 0 || index >= apps.length || to < 0 || to >= apps.length) {
+    return apps;
+  }
+  const next = [...apps];
+  const [moved] = next.splice(index, 1);
+  next.splice(to, 0, moved);
+  return next;
+}

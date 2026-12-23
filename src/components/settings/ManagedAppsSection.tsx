@@ -17,7 +17,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { ManagedApp, createManagedApp, isValidPackageName } from '../../types/managedApps';
+import { ManagedApp, createManagedApp, isValidPackageName, moveManagedApp } from '../../types/managedApps';
 import AppLauncherModule, { AppInfoAll } from '../../utils/AppLauncherModule';
 import { Colors, Spacing, Typography } from '../../theme';
 import Icon from '../Icon';
@@ -28,6 +28,8 @@ interface ManagedAppsSectionProps {
   onManagedAppsChange: (apps: ManagedApp[]) => void;
   isDeviceOwner: boolean;
   showHomeScreenToggle?: boolean;
+  /** Move up / down buttons: the multi-app grid shows the apps in list order. */
+  showReorder?: boolean;
 }
 
 const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
@@ -35,6 +37,7 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
   onManagedAppsChange,
   isDeviceOwner,
   showHomeScreenToggle = true,
+  showReorder = false,
 }) => {
   const { t } = useTranslation();
   const [showAppPicker, setShowAppPicker] = useState(false);
@@ -98,7 +101,13 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
     );
   }, [managedApps, onManagedAppsChange]);
 
-  const renderManagedApp = (app: ManagedApp) => {
+  const handleMove = useCallback((index: number, delta: number) => {
+    onManagedAppsChange(moveManagedApp(managedApps, index, delta));
+  }, [managedApps, onManagedAppsChange]);
+
+  const renderManagedApp = (app: ManagedApp, index: number) => {
+    const isFirst = index === 0;
+    const isLast = index === managedApps.length - 1;
     const initials = app.displayName
       .split(/[\s.]+/)
       .filter(Boolean)
@@ -117,6 +126,26 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
             <Text style={styles.appName} numberOfLines={1}>{app.displayName}</Text>
             <Text style={styles.appPackage} numberOfLines={1}>{app.packageName}</Text>
           </View>
+          {showReorder && managedApps.length > 1 && (
+            <>
+              <TouchableOpacity
+                style={styles.moveButton}
+                onPress={() => handleMove(index, -1)}
+                disabled={isFirst}
+                accessibilityLabel={t('components.managedApps.moveUp')}
+              >
+                <Icon name="arrow-up" size={20} color={isFirst ? Colors.textDisabled : Colors.textSecondary} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.moveButton}
+                onPress={() => handleMove(index, 1)}
+                disabled={isLast}
+                accessibilityLabel={t('components.managedApps.moveDown')}
+              >
+                <Icon name="arrow-down" size={20} color={isLast ? Colors.textDisabled : Colors.textSecondary} />
+              </TouchableOpacity>
+            </>
+          )}
           <TouchableOpacity
             style={styles.removeButton}
             onPress={() => handleRemoveApp(app.packageName)}
@@ -368,6 +397,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   removeButton: {
+    padding: 8,
+  },
+  moveButton: {
     padding: 8,
   },
   togglesContainer: {

@@ -1135,6 +1135,8 @@
       "removeAppMessage": "Retirer « {{name}} » des applications gérées ?",
       "cancel": "Annuler",
       "remove": "Supprimer",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
       "showOnHomeScreen": "Afficher sur l'écran d'accueil",
       "showOnHomeScreenHint": "Afficher cette application sur l'écran d'accueil du kiosque",
       "launchOnBoot": "Lancer au démarrage",

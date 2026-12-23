@@ -1135,6 +1135,8 @@
       "removeAppMessage": "Rimuovere \"{{name}}\" dalle App gestite?",
       "cancel": "Annulla",
       "remove": "Rimuovi",
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
       "showOnHomeScreen": "Mostra nella schermata Home",
       "showOnHomeScreenHint": "Mostra questa app nella schermata Home del kiosk",
       "launchOnBoot": "Avvia all'accensione",

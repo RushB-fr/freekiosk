@@ -1135,6 +1135,8 @@
       "removeAppMessage": "\"{{name}}\" verwijderen uit de beheerde apps?",
       "cancel": "Annuleren",
       "remove": "Verwijderen",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
       "showOnHomeScreen": "Tonen op startscherm",
       "showOnHomeScreenHint": "Deze app tonen op het startscherm van de kiosk",
       "launchOnBoot": "Starten bij opstarten",

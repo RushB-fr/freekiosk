@@ -1135,6 +1135,8 @@
       "removeAppMessage": "从受管应用中移除“{{name}}”？",
       "cancel": "取消",
       "remove": "移除",
+      "moveUp": "上移",
+      "moveDown": "下移",
       "showOnHomeScreen": "在主屏幕上显示",
       "showOnHomeScreenHint": "在自助终端主屏幕上显示此应用",
       "launchOnBoot": "开机启动",
