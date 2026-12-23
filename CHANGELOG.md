@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🖼️ **Photos follow each other without a loading spinner, and the crossfade no longer dims.** In Media Player mode the next image is downloaded while the current item is on screen, and decoded before the fade starts: the current item stays until the next one is ready, instead of a spinner over it. The spinner now only shows for the first item, or for an item that takes more than a second to load (videos included). The crossfade fades the new item in over the old one, instead of fading both at once, which let the background colour show through halfway. Its length is still set in **Settings > General > Display Options > Transition Duration (ms)**, shown when Crossfade Transition is on (0 to 3000 ms, 500 by default, 0 for a cut); nothing changes in the settings. Only images are preloaded, one at a time (the current item plus the next one), not videos, web pages or YouTube videos; a playlist of a single image or stream, and an image set to stay for good (duration 0), preload nothing. **Not verified on a device**: only the unit tests and the type check were run, the timing and the memory use on a low-end tablet are not measured. Requested by @juniorxxo (#272).
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22
