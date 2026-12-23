@@ -96,7 +96,7 @@ Returns complete device status in one call.
     "screen": { "on": true, "brightness": 75, "screensaverActive": false },
     "webview": { "currentUrl": "http://...", "canGoBack": false, "loading": false },
     "displayMode": "webview",
-    "device": { "ip": "192.168.1.50", "hostname": "freekiosk", "version": "2.1.0", "isDeviceOwner": true, "kioskMode": true, "manufacturer": "samsung", "model": "SM-T510", "androidVersion": "11", "apiLevel": 30, "processor": "qcom", "deviceName": "gta3xl", "product": "gta3xlwifixx", "uptime": 86400, "androidId": "a1b2c3d4e5f60718" },
+    "device": { "ip": "192.168.1.50", "hostname": "freekiosk", "version": "2.1.0", "isDeviceOwner": true, "kioskMode": true, "manufacturer": "samsung", "model": "SM-T510", "androidVersion": "11", "apiLevel": 30, "processor": "qcom", "deviceName": "gta3xl", "product": "gta3xlwifixx", "uptime": 86400, "androidId": "a1b2c3d4e5f60718", "serialNumber": "R52N1234567" },
     "wifi": { "connected": true, "ssid": "Home", "rssi": -45, "ip": "192.168.1.50" },
     "sensors": { "light": 150.5, "proximity": 5, "accelerometer": {...} },
     "autoBrightness": { "enabled": true, "min": 10, "max": 100, "currentLightLevel": 150.5 },
@@ -318,7 +318,9 @@ Device information.
     "deviceName": "gta3xl",
     "product": "gta3xlwifixx",
     "uptime": 86400,
-    "androidId": "a1b2c3d4e5f60718"
+    "androidId": "a1b2c3d4e5f60718",
+    "serialNumber": "R52N1234567",
+    "imei": "356938035643809"
   }
 }
 ```
@@ -340,6 +342,8 @@ Device information.
 | **apiLevel** | number | Android API level, for example `30` |
 | **uptime** | number | Seconds since the device booted |
 | **androidId** | string | `Settings.Secure.ANDROID_ID`: a stable identifier per tablet, to match it with its entry in FreeKiosk Cloud (the cloud receives it as `android_id`). On Android 8+ it is scoped to FreeKiosk's signing key and the user: it survives reboots and updates and changes after a factory reset. Left out when Android does not give it |
+| **serialNumber** | string | The hardware serial number (`Build.getSerial()`), the one printed on the device and its box, for an asset register. It survives a factory reset. **Device Owner only**: FreeKiosk then grants itself `READ_PHONE_STATE` without a prompt (Android 10+ gives the serial to no other app). Left out without Device Owner, in Play Store builds (which do not declare `READ_PHONE_STATE`), and when Android refuses it |
+| **imei** | string | The IMEI of the first SIM slot (the MEID on a CDMA-only device), same conditions as `serialNumber`, and only on a device with telephony: a Wi-Fi-only tablet has none |
 
 
 

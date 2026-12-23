@@ -44,6 +44,10 @@ export interface DeviceInfo {
   androidVersion: string;
   /** #300: Settings.Secure.ANDROID_ID, a stable identifier per tablet. Absent when unreadable. */
   androidId?: string;
+  /** #442: hardware serial number (Build.getSerial()). Device Owner only, absent otherwise. */
+  serialNumber?: string;
+  /** #442: IMEI of the first slot (MEID on CDMA-only). Device Owner with telephony only. */
+  imei?: string;
 }
 
 export interface WifiStatus {
@@ -231,6 +235,8 @@ class DeviceControlServiceClass {
     let manufacturer = '';
     let androidVersion = '';
     let androidId = '';
+    let serialNumber = '';
+    let imei = '';
     let uptime = 0;
     try {
       if (KioskModule?.getStorageInfo) {
@@ -247,6 +253,8 @@ class DeviceControlServiceClass {
         manufacturer = sys.manufacturer || '';
         androidVersion = sys.androidVersion || '';
         androidId = sys.androidId || '';
+        serialNumber = sys.serialNumber || '';
+        imei = sys.imei || '';
         uptime = sys.uptimeSeconds || 0;
       }
     } catch (error) {
@@ -266,6 +274,8 @@ class DeviceControlServiceClass {
       manufacturer,
       androidVersion,
       ...(androidId ? { androidId } : {}),
+      ...(serialNumber ? { serialNumber } : {}),
+      ...(imei ? { imei } : {}),
     };
   }
 

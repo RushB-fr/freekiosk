@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🏷️ **A Device Owner reports its serial number and IMEI (#442).** For an asset register keyed by the serial printed on the tablet: `GET /api/status` (`device`) and `GET /api/info` now include `serialNumber` (`Build.getSerial()`) and `imei` (first SIM slot, the MEID on a CDMA-only device), and the FreeKiosk Cloud heartbeat sends them as `system.serial_number` and `system.imei`. Enrollment now fills `device_info.serial_number`, which was always sent empty. Device Owner only: FreeKiosk then grants itself `READ_PHONE_STATE` silently at launch (Android 10+ gives these identifiers to no other app), and nobody else is ever asked for it. Each field is left out when it cannot be read: without Device Owner, in Play Store builds (which do not declare `READ_PHONE_STATE`), on a Wi-Fi-only tablet for the IMEI. A side effect on Device Owner devices with a SIM: the cellular generation and signal, which need the same permission, now show in the status bar and the cloud. The cloud stores the serial only at enrollment for now; showing it and the IMEI on the device page needs a cloud change. **Not verified on a device**: only the unit tests and the type check were run. Requested by @avrokj.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22

@@ -355,6 +355,10 @@ class MainActivity : ReactActivity() {
     requestWifiPermissions()
     requestCameraPermission()
     requestNotificationPermission()
+    // #442: READ_PHONE_STATE, for the serial number and IMEI a Device Owner reports (and the
+    // cellular generation and signal). Granted silently to a Device Owner, never asked to
+    // anyone else; a Play Store build does not declare it, so this does nothing there.
+    DeviceIdentifiers.ensurePhoneStatePermission(this)
 
     // Adjust content padding when the soft keyboard appears.
     // In immersive/kiosk mode adjustResize is ignored, so we listen for IME insets
