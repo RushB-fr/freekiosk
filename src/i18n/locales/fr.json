@@ -137,6 +137,13 @@
       "enableHint": "Afficher des URL spécifiques à des horaires programmés",
       "priorityInfo": "Les événements planifiés sont prioritaires sur la rotation d'URL.\nLes événements ponctuels sont prioritaires sur les événements récurrents."
     },
+    "homeButton": {
+      "title": "Bouton Accueil",
+      "enable": "Afficher un bouton Accueil par-dessus les apps",
+      "enableHint": "Tant qu'une app de l'écran d'accueil est ouverte, un petit bouton flottant ramène à l'écran d'accueil multi-app en un appui, sans code PIN. Utile avec les apps qui gardent le bouton Retour pour elles. Il n'ouvre pas les paramètres : les appuis de retour aux paramètres fonctionnent comme avant. Nécessite l'autorisation de superposition aux autres apps. S'applique à la prochaine app ouverte depuis l'écran d'accueil.",
+      "needsOverlay": "FreeKiosk n'a pas encore le droit de s'afficher par-dessus les autres apps, le bouton ne peut donc pas apparaître. Accordez l'autorisation de superposition ci-dessous.",
+      "positionHint": "Coin de l'écran où apparaît le bouton Accueil. Choisissez un autre coin que le bouton de retour aux paramètres si celui-ci est visible."
+    },
     "appMode": {
       "title": "Mode d'application",
       "single": "Application unique",

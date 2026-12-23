@@ -137,6 +137,13 @@
       "enableHint": "Display specific URLs at scheduled times",
       "priorityInfo": "Scheduled events take priority over URL Rotation.\nOne-time events take priority over recurring events."
     },
+    "homeButton": {
+      "title": "Home Button",
+      "enable": "Show a Home Button Over the Apps",
+      "enableHint": "While an app of the home screen is open, a small floating button brings back the Multi-App home screen in one tap, with no PIN. Useful with apps that keep the Back button to themselves. It does not open the settings: the return-to-settings taps work as before. Needs the permission to draw over other apps. Applies the next time an app is opened from the home screen.",
+      "needsOverlay": "FreeKiosk is not allowed to draw over other apps yet, so the button cannot be shown. Grant the overlay permission below.",
+      "positionHint": "Corner of the screen where the Home button appears. Pick another corner than the return-to-settings button if that one is visible."
+    },
     "appMode": {
       "title": "App Mode",
       "single": "Single App",

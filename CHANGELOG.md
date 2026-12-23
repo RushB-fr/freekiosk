@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🏠 **A Home button over the apps of the Multi-App mode, as an opt-in (#380).** In Lock Mode, Android hides its own Home button, so the only way back to the Multi-App home screen was Back, and an app that keeps Back to itself (a browser, an app with its own navigation) left the user stuck in it. **Settings > General > Home Button > Show a Home Button Over the Apps** (ADB `--ez multi_app_home_button true`, off by default, Multi-App mode only, not offered on Android TV) draws a small round Home button over the managed app in front; one tap brings back the home screen, with no PIN and without the settings, the same way as when the app closes by itself. The 5-tap return to the settings is unchanged. **Settings > General > Home Button** also picks the corner (ADB `--es multi_app_home_button_position top-left|top-right|bottom-left|bottom-right`, default `bottom-left`, the return-to-settings button defaulting to bottom right). The button is drawn by the same overlay service as the return-to-settings button, so it needs the permission to draw over other apps: turning the switch on asks for it when it is missing. It hides while FreeKiosk itself is in front (home screen, PIN, settings) and while the screensaver covers the app, and is not shown in single-app mode, where there is no home screen to go back to. **Not verified on a device**: the Kotlin was not compiled (no Gradle run), and the button was not tried on an emulator or a tablet. What needs checking is the button appearing over a managed app in Multi-App mode, one tap showing the home grid with no PIN, the button gone over the grid, the PIN and the settings, the corner setting, and an app that swallows Back. Requested by @haypers.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22

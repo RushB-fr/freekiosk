@@ -137,6 +137,13 @@
       "enableHint": "Hiển thị URL cụ thể vào thời điểm đã đặt lịch",
       "priorityInfo": "Sự kiện theo lịch được ưu tiên hơn xoay vòng URL.\nSự kiện một lần được ưu tiên hơn sự kiện lặp lại."
     },
+    "homeButton": {
+      "title": "Nút Trang chủ",
+      "enable": "Hiện nút Trang chủ trên các ứng dụng",
+      "enableHint": "Khi một ứng dụng của màn hình chính đang mở, một nút nổi nhỏ đưa người dùng về màn hình chính nhiều ứng dụng chỉ với một lần chạm, không cần mã PIN. Hữu ích với các ứng dụng giữ nút Quay lại cho riêng mình. Nút này không mở phần cài đặt: các lần chạm để quay lại cài đặt vẫn hoạt động như trước. Cần quyền hiển thị trên các ứng dụng khác. Áp dụng từ ứng dụng tiếp theo được mở từ màn hình chính.",
+      "needsOverlay": "FreeKiosk chưa được phép hiển thị trên các ứng dụng khác nên nút không thể xuất hiện. Hãy cấp quyền lớp phủ ở bên dưới.",
+      "positionHint": "Góc màn hình nơi nút Trang chủ xuất hiện. Hãy chọn góc khác với nút quay lại cài đặt nếu nút đó đang hiển thị."
+    },
     "appMode": {
       "title": "Chế độ ứng dụng",
       "single": "Một ứng dụng",

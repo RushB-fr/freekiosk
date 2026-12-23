@@ -164,6 +164,8 @@ adb shell am start -n com.freekiosk/.MainActivity [OPTIONS]
 |-----------|------|-------------|
 | `--es external_app_mode "multi"` | String | App mode: `single` (default, classic) or `multi` (home screen grid) |
 | `--es managed_apps '[...]'` | String (JSON) | JSON array of managed apps (see format below) |
+| `--ez multi_app_home_button true` | Boolean | Show a floating Home button over the managed app in front; one tap goes back to the home screen grid, no PIN (off by default, Multi-App mode only, needs the permission to draw over other apps, applies the next time an app is opened from the home screen) |
+| `--es multi_app_home_button_position "bottom-left"` | String | Corner of that Home button: `top-left`, `top-right`, `bottom-left` (default), `bottom-right` |
 
 **Managed Apps JSON Format:**
 

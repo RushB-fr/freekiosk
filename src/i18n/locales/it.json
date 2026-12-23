@@ -137,6 +137,13 @@
       "enableHint": "Mostra URL specifici in orari programmati",
       "priorityInfo": "Gli eventi programmati hanno la precedenza sulla rotazione URL.\nGli eventi singoli hanno la precedenza sugli eventi ricorrenti."
     },
+    "homeButton": {
+      "title": "Pulsante Home",
+      "enable": "Mostra un pulsante Home sopra le app",
+      "enableHint": "Mentre è aperta un'app della schermata iniziale, un piccolo pulsante flottante riporta alla schermata iniziale multi-app con un tocco, senza PIN. Utile con le app che tengono per sé il tasto Indietro. Non apre le impostazioni: i tocchi per tornare alle impostazioni funzionano come prima. Richiede il permesso di sovrapporsi alle altre app. Si applica alla prossima app aperta dalla schermata iniziale.",
+      "needsOverlay": "FreeKiosk non può ancora sovrapporsi alle altre app, quindi il pulsante non può comparire. Concedi qui sotto il permesso di sovrapposizione.",
+      "positionHint": "Angolo dello schermo in cui compare il pulsante Home. Scegli un angolo diverso da quello del pulsante per tornare alle impostazioni, se è visibile."
+    },
     "appMode": {
       "title": "Modalità app",
       "single": "App singola",
