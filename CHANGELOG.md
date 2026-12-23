@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🌫️ **Blurred background for photos that do not match the screen.** **Settings > General > Display Options > Blurred background for photos**, shown with the Contain fit mode, fills the bars around a photo with a blurred, zoomed copy of the same photo, slightly darkened, instead of the background colour. The copy is drawn once per photo, 64 pixels wide, then stretched to cover the screen, so the crossfade costs no more than without it; the price is one extra drawing of each photo when it loads. Photos only: videos, web pages and YouTube videos keep the background colour, since a video would need a new copy at every frame. ADB `media_player_blur_fill`, synced with FreeKiosk Cloud as `general.mediaPlayer.blurFill`, off by default. **Not verified on a device**: only the unit tests and the type check were run; how it looks and how long the extra drawing takes on a low-end tablet are not checked. Requested by @juniorxxo (#270).
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22

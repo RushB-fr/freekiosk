@@ -92,6 +92,8 @@
       "fitFill": "Uitrekken (rekt uit tot het past)",
       "bgColor": "Achtergrondkleur",
       "bgColorHint": "Hex-kleur voor gebieden die de media niet bedekt (bijv. #000000 voor zwart)",
+      "blurFill": "Vervaagde achtergrond voor foto's",
+      "blurFillHint": "Vult de balken rond een foto die niet bij de schermverhouding past met een vervaagde, vergrote kopie van dezelfde foto, in plaats van de achtergrondkleur. Alleen foto's: video's, webpagina's en YouTube houden de achtergrondkleur.",
       "crossfade": "Overvloeiende overgang",
       "crossfadeHint": "Vloeiende overvloeiing tussen media-items",
       "transitionDuration": "Duur van de overgang (ms)",

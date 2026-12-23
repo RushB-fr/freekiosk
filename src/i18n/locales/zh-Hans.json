@@ -92,6 +92,8 @@
       "fitFill": "拉伸（拉伸至铺满屏幕）",
       "bgColor": "背景颜色",
       "bgColorHint": "未被媒体覆盖区域的十六进制颜色（例如 #000000 表示黑色）",
+      "blurFill": "照片模糊背景",
+      "blurFillHint": "对于与屏幕比例不符的照片，用同一张照片放大并模糊后的副本填充周围的空白，而不是背景颜色。仅适用于照片：视频、网页和 YouTube 仍使用背景颜色。",
       "crossfade": "交叉淡入淡出过渡",
       "crossfadeHint": "媒体项目之间平滑淡入淡出",
       "transitionDuration": "过渡时长（毫秒）",

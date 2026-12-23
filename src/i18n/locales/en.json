@@ -92,6 +92,8 @@
       "fitFill": "Fill (stretch to fit)",
       "bgColor": "Background Color",
       "bgColorHint": "Hex color for areas not covered by media (e.g. #000000 for black)",
+      "blurFill": "Blurred background for photos",
+      "blurFillHint": "Fills the bars around a photo that does not match the screen with a blurred, enlarged copy of the same photo, instead of the background color. Photos only: videos, web pages and YouTube keep the background color.",
       "crossfade": "Crossfade Transition",
       "crossfadeHint": "Smooth fade transition between media items",
       "transitionDuration": "Transition Duration (ms)",
