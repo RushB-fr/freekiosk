@@ -8,7 +8,7 @@ import {
   DEFAULT_DASHBOARD_ICON_SIZE,
   parseDashboardIconSize,
 } from '../types/dashboard';
-import { ManagedApp } from '../types/managedApps';
+import { ManagedApp, parseManagedApps } from '../types/managedApps';
 import { MultiAppAppearance, normalizeMultiAppAppearance, parseMultiAppAppearance } from '../types/multiAppAppearance';
 import { MediaItem, MediaFitMode } from '../types/mediaPlayer';
 import { saveSecureApiKey, getSecureApiKey, clearSecureApiKey, clearSecureMqttPassword } from './secureStorage';
@@ -1334,16 +1334,9 @@ export const StorageService = {
     try {
       const value = await AsyncStorage.getItem(KEYS.MANAGED_APPS);
       if (!value) return [];
-      const parsed = JSON.parse(value);
-      // Ensure backward compatibility: add missing fields with defaults
-      return parsed.map((app: any) => ({
-        packageName: app.packageName || '',
-        displayName: app.displayName || app.packageName || '',
-        showOnHomeScreen: app.showOnHomeScreen ?? true,
-        launchOnBoot: app.launchOnBoot ?? false,
-        keepAlive: app.keepAlive ?? false,
-        allowAccessibility: app.allowAccessibility ?? false,
-      }));
+      // Backward compatible: missing fields get their defaults, an invalid custom
+      // name or icon (#343) is ignored. Also what ADB and the cloud config write.
+      return parseManagedApps(JSON.parse(value));
     } catch (error) {
       console.error('Error getting managed apps:', error);
       return [];

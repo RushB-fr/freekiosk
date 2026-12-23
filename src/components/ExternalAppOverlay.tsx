@@ -6,7 +6,7 @@ import LauncherAppIcon from './LauncherAppIcon';
 import { DEFAULT_MULTI_APP_APPEARANCE, MultiAppAppearance, getMultiAppForeground } from '../types/multiAppAppearance';
 import Icon from './Icon';
 import AppLauncherModule, { AppInfo } from '../utils/AppLauncherModule';
-import { ManagedApp } from '../types/managedApps';
+import { ManagedApp, gridAppLabel, normalizeCustomIcon } from '../types/managedApps';
 import { useTranslation } from 'react-i18next';
 
 interface ExternalAppOverlayProps {
@@ -94,6 +94,8 @@ const ExternalAppOverlay: React.FC<ExternalAppOverlayProps> = ({
 
   const [appLabels, setAppLabels] = useState<Record<string, string>>({});
   const [appIcons, setAppIcons] = useState<Record<string, string>>({});
+  // Custom icons (#343) that failed to load: the tile falls back to the Android icon.
+  const [failedCustomIcons, setFailedCustomIcons] = useState<Record<string, true>>({});
 
   // Return to settings — same mechanism as WebView (tap_anywhere / button)
   const gridTapCountRef = useRef<number>(0);
@@ -200,9 +202,11 @@ const ExternalAppOverlay: React.FC<ExternalAppOverlayProps> = ({
   };
 
   const renderAppIcon = ({ item }: { item: ManagedApp }) => {
-    const label = appLabels[item.packageName] || item.displayName || item.packageName.split('.').pop() || '?';
+    const label = gridAppLabel(item, appLabels[item.packageName]);
     const initials = label.substring(0, 2).toUpperCase();
     const iconUri = appIcons[item.packageName];
+    const customIcon = normalizeCustomIcon(item.customIcon);
+    const showCustomIcon = !!customIcon && !failedCustomIcons[customIcon];
 
     return (
       <TouchableOpacity
@@ -210,7 +214,14 @@ const ExternalAppOverlay: React.FC<ExternalAppOverlayProps> = ({
         onPress={() => handleAppPress(item.packageName)}
         activeOpacity={0.7}
       >
-        {iconUri ? (
+        {showCustomIcon ? (
+          <Image
+            source={{ uri: customIcon }}
+            style={styles.appIconImage}
+            resizeMode="contain"
+            onError={() => setFailedCustomIcons(prev => ({ ...prev, [customIcon!]: true }))}
+          />
+        ) : iconUri ? (
           <LauncherAppIcon
             packageName={item.packageName}
             iconUri={iconUri}

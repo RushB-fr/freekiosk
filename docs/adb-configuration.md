@@ -177,6 +177,8 @@ Each app in the array supports these fields:
 | `launchOnBoot` | Boolean | `false` | Auto-launch on device boot |
 | `keepAlive` | Boolean | `false` | Monitor and restart if app crashes |
 | `allowAccessibility` | Boolean | `false` | Whitelist app's accessibility services |
+| `customLabel` | String | Android label | Name under the app on the multi-app home grid, up to 40 characters |
+| `customIcon` | String | Android icon | Image on the multi-app home grid: an `https://` (or `http://`) address, or a `file:///` path readable by FreeKiosk |
 
 > **Note**: Uninstalled packages in the list are silently skipped with a warning in logcat.
 
