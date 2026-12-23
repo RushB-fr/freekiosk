@@ -366,8 +366,41 @@ class KioskHttpServer(
             return jsonError(Response.Status.BAD_REQUEST, "URL is required")
         }
 
+        // #149: an intent: URI starts an app instead of loading a page
+        if (com.freekiosk.IntentUriLauncher.isIntentUri(url)) return openIntentUri(url)
+
         val result = commandHandler("setUrl", JSONObject().put("url", url))
         return jsonSuccess(result)
+    }
+
+    /**
+     * #149: opens an intent: URI natively and says what happened: 200 when the app started or
+     * its S.browser_fallback_url was loaded instead, an error with the reason otherwise.
+     */
+    private fun openIntentUri(uri: String): Response {
+        val result = commandHandler(com.freekiosk.IntentUriLauncher.COMMAND, JSONObject().put("uri", uri))
+        if (result.optBoolean("executed", false)) return jsonSuccess(result)
+
+        val fallbackUrl = result.optString("fallbackUrl", "")
+        if (fallbackUrl.isNotEmpty()) {
+            commandHandler("setUrl", JSONObject().put("url", fallbackUrl))
+            return jsonSuccess(JSONObject().apply {
+                put("executed", true)
+                put("command", "setUrl")
+                put("url", fallbackUrl)
+                put("fallback", true)
+            })
+        }
+
+        val message = result.optString("error", "Could not open the intent URI")
+        val status = when (result.optString("errorCode")) {
+            com.freekiosk.IntentUriLauncher.ERROR_INVALID_URI -> Response.Status.BAD_REQUEST
+            com.freekiosk.IntentUriLauncher.ERROR_NO_APP -> Response.Status.NOT_FOUND
+            com.freekiosk.IntentUriLauncher.ERROR_OWN_APP,
+            com.freekiosk.IntentUriLauncher.ERROR_LOCK_TASK -> Response.Status.FORBIDDEN
+            else -> Response.Status.INTERNAL_ERROR
+        }
+        return jsonError(status, message)
     }
 
     private fun handleSetMode(session: IHTTPSession): Response {

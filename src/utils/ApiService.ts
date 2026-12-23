@@ -13,6 +13,7 @@ import { httpServer } from './HttpServerModule';
 import { mqttClient } from './MqttModule';
 import { StorageService } from './storage';
 import { getSecureMqttPassword, readSecureApiKey } from './secureStorage';
+import { isIntentUri, openIntentUri } from './intentUri';
 
 const { HttpServerModule, MqttModule, SoundPlayer } = NativeModules;
 
@@ -413,6 +414,15 @@ class ApiServiceClass {
 
       case 'setUrl':
         if (!p.url) return fail('Missing url');
+        // #149: an intent: URI (MQTT, cloud) starts an app; its fallback, if any, is a page
+        if (isIntentUri(p.url)) {
+          const opened = await openIntentUri(p.url, false);
+          if (opened.executed) return ok(opened.package ? { package: opened.package } : undefined);
+          if (!opened.fallbackUrl) return fail(opened.error ?? 'Could not open the intent URI');
+          if (!cb.onSetUrl) return fail('Handler unavailable');
+          cb.onSetUrl(opened.fallbackUrl);
+          return ok({ url: opened.fallbackUrl, fallback: true });
+        }
         if (!cb.onSetUrl) return fail('Handler unavailable');
         cb.onSetUrl(p.url);
         return ok();

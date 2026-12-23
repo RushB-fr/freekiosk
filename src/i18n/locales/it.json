@@ -139,6 +139,13 @@
       "enableHint": "Mostra URL specifici in orari programmati",
       "priorityInfo": "Gli eventi programmati hanno la precedenza sulla rotazione URL.\nGli eventi singoli hanno la precedenza sugli eventi ricorrenti."
     },
+    "homeButton": {
+      "title": "Pulsante Home",
+      "enable": "Mostra un pulsante Home sopra le app",
+      "enableHint": "Mentre è aperta un'app della schermata iniziale, un piccolo pulsante flottante riporta alla schermata iniziale multi-app con un tocco, senza PIN. Utile con le app che tengono per sé il tasto Indietro. Non apre le impostazioni: i tocchi per tornare alle impostazioni funzionano come prima. Richiede il permesso di sovrapporsi alle altre app. Si applica alla prossima app aperta dalla schermata iniziale.",
+      "needsOverlay": "FreeKiosk non può ancora sovrapporsi alle altre app, quindi il pulsante non può comparire. Concedi qui sotto il permesso di sovrapposizione.",
+      "positionHint": "Angolo dello schermo in cui compare il pulsante Home. Scegli un angolo diverso da quello del pulsante per tornare alle impostazioni, se è visibile."
+    },
     "appMode": {
       "title": "Modalità app",
       "single": "App singola",
@@ -518,7 +525,9 @@
       "allowUsbDebugDialogWarning": "Finché è attiva, chiunque possa collegare un computer al dispositivo può vedere la richiesta e toccare Consenti, dando a quel computer l'accesso ADB. Inoltre le altre schermate dell'interfaccia di sistema non sono più bloccate. Disattivala quando hai finito.",
       "allowNfcTags": "Consenti i tag NFC in Modalità blocco",
       "allowNfcTagsHint": "Android passa un tag NFC letto alla sua app attraverso una schermata del servizio NFC di sistema, che la Modalità blocco impedisce: un tag che apre un'app (ad esempio un tag di Home Assistant) non fa nulla. Attivala per lasciar passare quella schermata. Anche l'app aperta dal tag deve essere consentita, come app gestita. Si applica al prossimo avvio della Modalità blocco.",
-      "allowNfcTagsWarning": "Finché è attiva, il servizio NFC di sistema può mostrare proprie schermate sopra il chiosco quando viene letto un tag (ad esempio un elenco di app o una richiesta di connessione Wi-Fi). Attivala solo se controlli i tag e chi può accedere al dispositivo."
+      "allowNfcTagsWarning": "Finché è attiva, il servizio NFC di sistema può mostrare proprie schermate sopra il chiosco quando viene letto un tag (ad esempio un elenco di app o una richiesta di connessione Wi-Fi). Attivala solo se controlli i tag e chi può accedere al dispositivo.",
+      "allowOverview": "Consenti le app recenti in modalità multi-app",
+      "allowOverviewHint": "Mostra il pulsante App recenti (Panoramica) di Android mentre si usano le app della schermata iniziale multi-app, per passare da un'app consentita all'altra senza tornare alla schermata iniziale. Android consente le App recenti solo insieme al pulsante Home, quindi compare anche il pulsante Home. Le app non consentite restano impossibili da aprire. Solo Device Owner. Si applica al prossimo avvio della modalità di blocco o alla prossima app aperta dalla schermata iniziale."
     },
     "volumeControl": {
       "volumeControl": "Controllo del volume",
@@ -652,6 +661,12 @@
       "visualIndicator": " (indicatore visivo visibile)",
       "recentApps": "• Oppure usa il selettore delle app recenti",
       "volumeAlt": "• Oppure premi rapidamente Volume su/giù {{count}} volte"
+    },
+    "intentLinks": {
+      "title": "Link ad app (intent://)",
+      "enable": "Apri i link ad app dalla pagina",
+      "hint": "Un link a un indirizzo intent:// nella pagina avvia l'app Android indicata, come in Chrome, ad esempio uno stream di una videocamera in VLC. In modalità di blocco l'app deve anche essere consentita come app gestita.",
+      "warning": "Qualsiasi pagina mostrata nel chiosco, inclusi frame e reindirizzamenti, può ora avviare le app che accettano link web. Attivalo solo per pagine di cui ti fidi."
     }
   },
   "advanced": {
@@ -770,7 +785,16 @@
       "rate": "Valuta FreeKiosk su Google Play",
       "contact": "Contatta il supporto"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Riavvio programmato",
+      "enable": "Riavvia il dispositivo secondo un orario",
+      "enableHint": "Riavvia l'intero dispositivo all'ora impostata, qualunque app sia sullo schermo. Utile su un tablet che resta acceso per settimane e rallenta col tempo.",
+      "deviceOwnerRequired": "Richiede la modalità Device Owner: solo l'app Device Owner può riavviare il dispositivo.",
+      "time": "Ora (ora del dispositivo)",
+      "next": "Prossimo riavvio: {{date}}",
+      "guard": "Per evitare un ciclo di riavvii, un dispositivo avviato da meno di 10 minuti non viene mai riavviato, e ogni orario programmato riavvia al massimo una volta."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1137,6 +1161,26 @@
       "removeAppMessage": "Rimuovere \"{{name}}\" dalle App gestite?",
       "cancel": "Annulla",
       "remove": "Rimuovi",
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
+      "customize": "Modifica nome e icona",
+      "customizeTitle": "Nome e icona nella schermata iniziale",
+      "customLabel": "Nome nella schermata iniziale",
+      "customLabelHint": "Fino a {{max}} caratteri. Lascia vuoto per usare il nome dell'app.",
+      "customIcon": "Icona",
+      "iconDefault": "L'icona dell'app",
+      "iconFromDevice": "Immagine scelta su questo dispositivo",
+      "iconFromUrl": "Immagine dall'indirizzo qui sotto",
+      "iconLoadFailed": "Questa immagine non può essere mostrata: verrà usata l'icona dell'app.",
+      "chooseIcon": "Scegli un'immagine",
+      "iconUrl": "Oppure indirizzo dell'immagine",
+      "iconHint": "Indirizzo web (https://) di un'immagine PNG o JPEG. Un'immagine scelta viene copiata su questo dispositivo, fino a {{size}} MB.",
+      "iconReset": "Usa l'icona dell'app",
+      "iconUrlInvalid": "Inserisci un indirizzo che inizia con https://",
+      "iconErrorTitle": "Icona",
+      "iconPickError": "Impossibile aprire l'immagine.",
+      "iconTooLarge": "Questa immagine supera {{size}} MB. Scegline una più piccola.",
+      "save": "Salva",
       "showOnHomeScreen": "Mostra nella schermata Home",
       "showOnHomeScreenHint": "Mostra questa app nella schermata Home del kiosk",
       "launchOnBoot": "Avvia all'accensione",

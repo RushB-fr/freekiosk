@@ -25,6 +25,8 @@
     <string name="channel_overlay_name">Surcouche FreeKiosk</string>
     <string name="channel_overlay_description">Service de surcouche pour le mode application externe</string>
     <string name="notification_overlay">Mode application externe actif</string>
+    <!-- Multi-App Home button over the managed apps (#380), read by accessibility services -->
+    <string name="overlay_home_button">Retour à l\'écran d\'accueil</string>
 
     <string name="channel_wake_name">Réveil de l\'écran</string>
     <string name="notification_wake">Réveil de l\'écran en cours</string>

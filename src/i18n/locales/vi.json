@@ -139,6 +139,13 @@
       "enableHint": "Hiển thị URL cụ thể vào thời điểm đã đặt lịch",
       "priorityInfo": "Sự kiện theo lịch được ưu tiên hơn xoay vòng URL.\nSự kiện một lần được ưu tiên hơn sự kiện lặp lại."
     },
+    "homeButton": {
+      "title": "Nút Trang chủ",
+      "enable": "Hiện nút Trang chủ trên các ứng dụng",
+      "enableHint": "Khi một ứng dụng của màn hình chính đang mở, một nút nổi nhỏ đưa người dùng về màn hình chính nhiều ứng dụng chỉ với một lần chạm, không cần mã PIN. Hữu ích với các ứng dụng giữ nút Quay lại cho riêng mình. Nút này không mở phần cài đặt: các lần chạm để quay lại cài đặt vẫn hoạt động như trước. Cần quyền hiển thị trên các ứng dụng khác. Áp dụng từ ứng dụng tiếp theo được mở từ màn hình chính.",
+      "needsOverlay": "FreeKiosk chưa được phép hiển thị trên các ứng dụng khác nên nút không thể xuất hiện. Hãy cấp quyền lớp phủ ở bên dưới.",
+      "positionHint": "Góc màn hình nơi nút Trang chủ xuất hiện. Hãy chọn góc khác với nút quay lại cài đặt nếu nút đó đang hiển thị."
+    },
     "appMode": {
       "title": "Chế độ ứng dụng",
       "single": "Một ứng dụng",
@@ -518,7 +525,9 @@
       "allowUsbDebugDialogWarning": "Khi tùy chọn này đang bật, bất kỳ ai có thể cắm máy tính vào thiết bị đều thấy được lời nhắc và chạm Cho phép, từ đó cấp cho máy tính đó quyền truy cập ADB. Các màn hình khác của giao diện hệ thống cũng không còn bị chặn. Hãy tắt tùy chọn này khi dùng xong.",
       "allowNfcTags": "Cho phép thẻ NFC trong chế độ khóa",
       "allowNfcTagsHint": "Android chuyển thẻ NFC vừa quét tới ứng dụng của thẻ qua một màn hình của dịch vụ NFC hệ thống, và chế độ khóa chặn màn hình này: thẻ dùng để mở ứng dụng (ví dụ thẻ Home Assistant) khi đó không làm gì cả. Bật tùy chọn này để cho màn hình đó đi qua. Ứng dụng mà thẻ mở cũng phải được cho phép, dưới dạng ứng dụng được quản lý. Có hiệu lực từ lần bật chế độ khóa tiếp theo.",
-      "allowNfcTagsWarning": "Khi tùy chọn này bật, dịch vụ NFC của hệ thống có thể hiện màn hình riêng của nó đè lên kiosk khi có thẻ được quét (ví dụ danh sách ứng dụng hoặc yêu cầu kết nối Wi-Fi). Chỉ bật khi bạn kiểm soát được các thẻ và những ai có thể tới gần thiết bị."
+      "allowNfcTagsWarning": "Khi tùy chọn này bật, dịch vụ NFC của hệ thống có thể hiện màn hình riêng của nó đè lên kiosk khi có thẻ được quét (ví dụ danh sách ứng dụng hoặc yêu cầu kết nối Wi-Fi). Chỉ bật khi bạn kiểm soát được các thẻ và những ai có thể tới gần thiết bị.",
+      "allowOverview": "Cho phép Ứng dụng gần đây ở chế độ nhiều ứng dụng",
+      "allowOverviewHint": "Hiện nút Ứng dụng gần đây (Tổng quan) của Android khi đang dùng các ứng dụng của màn hình chính nhiều ứng dụng, để chuyển giữa các ứng dụng được phép mà không phải quay lại màn hình chính. Android chỉ cho phép Ứng dụng gần đây cùng với nút Trang chủ, nên nút Trang chủ cũng xuất hiện. Các ứng dụng không được phép vẫn không mở được. Chỉ dành cho Device Owner. Áp dụng từ lần tiếp theo Chế độ khóa khởi động hoặc một ứng dụng được mở từ màn hình chính."
     },
     "volumeControl": {
       "volumeControl": "Điều chỉnh âm lượng",
@@ -652,6 +661,12 @@
       "visualIndicator": " (chỉ báo trực quan đang hiển thị)",
       "recentApps": "• Hoặc dùng bộ chọn ứng dụng gần đây",
       "volumeAlt": "• Hoặc nhấn nhanh nút Tăng/Giảm âm lượng {{count}} lần"
+    },
+    "intentLinks": {
+      "title": "Liên kết đến ứng dụng (intent://)",
+      "enable": "Mở liên kết ứng dụng từ trang",
+      "hint": "Một liên kết đến địa chỉ intent:// trong trang sẽ mở ứng dụng Android được chỉ định, giống như trong Chrome, ví dụ một luồng camera trong VLC. Ở Chế độ khóa, ứng dụng đó cũng phải được cho phép như một ứng dụng được quản lý.",
+      "warning": "Mọi trang hiển thị trong kiosk, kể cả khung và chuyển hướng, giờ đây có thể mở các ứng dụng chấp nhận liên kết web. Chỉ bật cho những trang bạn tin cậy."
     }
   },
   "advanced": {
@@ -770,7 +785,16 @@
       "rate": "Đánh giá FreeKiosk trên Google Play",
       "contact": "Liên hệ hỗ trợ"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Khởi động lại theo lịch",
+      "enable": "Khởi động lại thiết bị theo lịch",
+      "enableHint": "Khởi động lại toàn bộ thiết bị vào giờ đã đặt, bất kể ứng dụng nào đang hiển thị. Hữu ích cho máy tính bảng chạy liên tục nhiều tuần và chậm dần theo thời gian.",
+      "deviceOwnerRequired": "Cần chế độ Device Owner: chỉ ứng dụng Device Owner mới có thể khởi động lại thiết bị.",
+      "time": "Giờ (giờ của thiết bị)",
+      "next": "Lần khởi động lại tiếp theo: {{date}}",
+      "guard": "Để tránh vòng lặp khởi động lại, thiết bị vừa khởi động chưa đến 10 phút sẽ không bao giờ bị khởi động lại, và mỗi giờ đã lên lịch chỉ khởi động lại tối đa một lần."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1137,6 +1161,26 @@
       "removeAppMessage": "Xóa \"{{name}}\" khỏi danh sách ứng dụng được quản lý?",
       "cancel": "Hủy",
       "remove": "Xóa",
+      "moveUp": "Di chuyển lên",
+      "moveDown": "Di chuyển xuống",
+      "customize": "Sửa tên và biểu tượng",
+      "customizeTitle": "Tên và biểu tượng trên màn hình chính",
+      "customLabel": "Tên trên màn hình chính",
+      "customLabelHint": "Tối đa {{max}} ký tự. Để trống để dùng tên của ứng dụng.",
+      "customIcon": "Biểu tượng",
+      "iconDefault": "Biểu tượng của ứng dụng",
+      "iconFromDevice": "Ảnh được chọn trên thiết bị này",
+      "iconFromUrl": "Ảnh từ địa chỉ bên dưới",
+      "iconLoadFailed": "Không thể hiển thị ảnh này: biểu tượng của ứng dụng sẽ được dùng.",
+      "chooseIcon": "Chọn ảnh",
+      "iconUrl": "Hoặc địa chỉ ảnh",
+      "iconHint": "Địa chỉ web (https://) của ảnh PNG hoặc JPEG. Ảnh được chọn sẽ được sao chép vào thiết bị này, tối đa {{size}} MB.",
+      "iconReset": "Dùng biểu tượng của ứng dụng",
+      "iconUrlInvalid": "Nhập địa chỉ bắt đầu bằng https://",
+      "iconErrorTitle": "Biểu tượng",
+      "iconPickError": "Không mở được ảnh.",
+      "iconTooLarge": "Ảnh này lớn hơn {{size}} MB. Hãy chọn ảnh nhỏ hơn.",
+      "save": "Lưu",
       "showOnHomeScreen": "Hiển thị trên màn hình chính",
       "showOnHomeScreenHint": "Hiển thị ứng dụng này trên màn hình chính của kiosk",
       "launchOnBoot": "Khởi chạy khi khởi động máy",

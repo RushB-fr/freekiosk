@@ -139,6 +139,13 @@
       "enableHint": "Bestimmte URLs zu festgelegten Zeiten anzeigen",
       "priorityInfo": "Geplante Ereignisse haben Vorrang vor der URL-Rotation.\nEinmalige Ereignisse haben Vorrang vor wiederkehrenden Ereignissen."
     },
+    "homeButton": {
+      "title": "Home-Taste",
+      "enable": "Home-Taste über den Apps anzeigen",
+      "enableHint": "Solange eine App des Startbildschirms geöffnet ist, bringt eine kleine schwebende Taste mit einem Tippen zum Multi-App-Startbildschirm zurück, ohne PIN. Nützlich bei Apps, die die Zurück-Taste für sich behalten. Sie öffnet nicht die Einstellungen: Das Tippen zur Rückkehr in die Einstellungen funktioniert wie bisher. Benötigt die Berechtigung, über anderen Apps einzublenden. Gilt ab der nächsten vom Startbildschirm geöffneten App.",
+      "needsOverlay": "FreeKiosk darf noch nicht über anderen Apps einblenden, daher kann die Taste nicht angezeigt werden. Erteilen Sie unten die Overlay-Berechtigung.",
+      "positionHint": "Bildschirmecke, in der die Home-Taste erscheint. Wählen Sie eine andere Ecke als die der Taste zur Rückkehr in die Einstellungen, falls diese sichtbar ist."
+    },
     "appMode": {
       "title": "App-Modus",
       "single": "Einzelne App",
@@ -518,7 +525,9 @@
       "allowUsbDebugDialogWarning": "Solange diese Option aktiv ist, kann jeder, der einen Computer an das Gerät anschließen kann, die Abfrage sehen und auf Zulassen tippen, wodurch dieser Computer ADB-Zugriff erhält. Auch andere Bildschirme der Systemoberfläche sind dann nicht mehr blockiert. Schalte die Option wieder aus, wenn du fertig bist.",
       "allowNfcTags": "NFC-Tags im Sperrmodus zulassen",
       "allowNfcTagsHint": "Android übergibt einen gescannten NFC-Tag über einen Bildschirm des System-NFC-Dienstes an die zugehörige App, und der Sperrmodus blockiert diesen: Ein Tag, der eine App öffnet (zum Beispiel ein Home-Assistant-Tag), bewirkt dann nichts. Schalten Sie dies ein, um diesen Bildschirm durchzulassen. Die App, die der Tag öffnet, muss ebenfalls erlaubt sein, als verwaltete App. Gilt ab dem nächsten Start des Sperrmodus.",
-      "allowNfcTagsWarning": "Solange dies aktiv ist, kann der System-NFC-Dienst beim Scannen eines Tags eigene Bildschirme über dem Kiosk anzeigen (zum Beispiel eine App-Liste oder eine WLAN-Verbindungsanfrage). Aktivieren Sie es nur, wenn Sie die Tags und den Zugang zum Gerät kontrollieren."
+      "allowNfcTagsWarning": "Solange dies aktiv ist, kann der System-NFC-Dienst beim Scannen eines Tags eigene Bildschirme über dem Kiosk anzeigen (zum Beispiel eine App-Liste oder eine WLAN-Verbindungsanfrage). Aktivieren Sie es nur, wenn Sie die Tags und den Zugang zum Gerät kontrollieren.",
+      "allowOverview": "Letzte Apps im Multi-App-Modus erlauben",
+      "allowOverviewHint": "Zeigt die Android-Taste „Letzte Apps“ (Übersicht), während die Apps des Multi-App-Startbildschirms genutzt werden, damit zwischen den erlaubten Apps gewechselt werden kann, ohne über den Startbildschirm zurückzugehen. Android erlaubt „Letzte Apps“ nur zusammen mit der Home-Taste, daher erscheint auch die Home-Taste. Nicht erlaubte Apps lassen sich weiterhin nicht öffnen. Nur mit Device Owner. Gilt ab dem nächsten Start des Sperrmodus oder der nächsten vom Startbildschirm geöffneten App."
     },
     "volumeControl": {
       "volumeControl": "Lautstärkeregelung",
@@ -652,6 +661,12 @@
       "visualIndicator": " (visuelle Markierung sichtbar)",
       "recentApps": "• Oder verwende die Auswahl der letzten Apps",
       "volumeAlt": "• Oder drücke {{count}}-mal schnell Lauter/Leiser"
+    },
+    "intentLinks": {
+      "title": "Links zu Apps (intent://)",
+      "enable": "App-Links aus der Seite öffnen",
+      "hint": "Ein Link zu einer intent://-Adresse in der Seite startet die angegebene Android-App, wie in Chrome, zum Beispiel einen Kamera-Stream in VLC. Im Sperrmodus muss die App zusätzlich als verwaltete App erlaubt sein.",
+      "warning": "Jede im Kiosk angezeigte Seite, auch Frames und Weiterleitungen, kann jetzt Apps starten, die Web-Links annehmen. Nur für vertrauenswürdige Seiten aktivieren."
     }
   },
   "advanced": {
@@ -770,7 +785,16 @@
       "rate": "FreeKiosk bei Google Play bewerten",
       "contact": "Support kontaktieren"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Geplanter Neustart",
+      "enable": "Gerät nach Zeitplan neu starten",
+      "enableHint": "Startet das ganze Gerät zur eingestellten Zeit neu, egal welche App angezeigt wird. Nützlich bei einem Tablet, das wochenlang läuft und mit der Zeit langsamer wird.",
+      "deviceOwnerRequired": "Erfordert den Device-Owner-Modus: Nur die Device-Owner-App kann das Gerät neu starten.",
+      "time": "Uhrzeit (Gerätezeit)",
+      "next": "Nächster Neustart: {{date}}",
+      "guard": "Um eine Neustartschleife zu vermeiden, wird ein Gerät, das vor weniger als 10 Minuten gestartet ist, nie neu gestartet, und jede geplante Uhrzeit löst höchstens einen Neustart aus."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1137,6 +1161,26 @@
       "removeAppMessage": "„{{name}}“ aus den Verwalteten Apps entfernen?",
       "cancel": "Abbrechen",
       "remove": "Entfernen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "customize": "Name und Symbol bearbeiten",
+      "customizeTitle": "Name und Symbol auf dem Startbildschirm",
+      "customLabel": "Name auf dem Startbildschirm",
+      "customLabelHint": "Bis zu {{max}} Zeichen. Leer lassen, um den Namen der App zu verwenden.",
+      "customIcon": "Symbol",
+      "iconDefault": "Das Symbol der App",
+      "iconFromDevice": "Auf diesem Gerät gewähltes Bild",
+      "iconFromUrl": "Bild von der Adresse unten",
+      "iconLoadFailed": "Dieses Bild kann nicht angezeigt werden: Das Symbol der App wird verwendet.",
+      "chooseIcon": "Bild auswählen",
+      "iconUrl": "Oder Bildadresse",
+      "iconHint": "Webadresse (https://) eines PNG- oder JPEG-Bildes. Ein gewähltes Bild wird auf dieses Gerät kopiert, bis zu {{size}} MB.",
+      "iconReset": "Symbol der App verwenden",
+      "iconUrlInvalid": "Geben Sie eine Adresse ein, die mit https:// beginnt",
+      "iconErrorTitle": "Symbol",
+      "iconPickError": "Das Bild konnte nicht geöffnet werden.",
+      "iconTooLarge": "Dieses Bild ist größer als {{size}} MB. Wählen Sie ein kleineres.",
+      "save": "Speichern",
       "showOnHomeScreen": "Auf dem Startbildschirm anzeigen",
       "showOnHomeScreenHint": "Diese App auf dem Startbildschirm des Kiosks anzeigen",
       "launchOnBoot": "Beim Start öffnen",
