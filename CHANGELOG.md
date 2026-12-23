@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🔗 **Android intent URIs start apps (#149).** `POST /api/url` (and `/api/navigate`, and the MQTT `url` command) now accepts a full `intent://...#Intent;...;end` URI, as Chrome and Fully Kiosk do, to open an app with its action, data, extras, flags and exact activity: for example an RTSP camera stream straight in VLC when a motion sensor fires. It is read with `Intent.parseUri()` and made safe the way Chrome does (selector dropped, `BROWSABLE` category added, no `FLAG_GRANT_*` URI permission flags); an intent aimed at FreeKiosk itself is refused. When no app can open it, its `S.browser_fallback_url` (http or https only) loads in the kiosk. The REST answer says what happened: started (with the package), fallback loaded, or an error with the reason, including **Lock Mode**, where Android would silently refuse an app that is not in the lock task whitelist (add it to the managed apps). Links to intent URIs in the page stay inert unless **Settings > Security > Links to apps (intent://)** is on (ADB `allow_intent_links`, off by default), and a page may not name an exact activity. **Not verified on a device**: only the unit tests and the type check were run. Requested by @shybuilder.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22

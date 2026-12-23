@@ -32,6 +32,8 @@ interface KioskModuleInterface {
   scheduleScreenWake(wakeTimeMs: number): Promise<boolean>;
   scheduleScreenSleep(sleepTimeMs: number): Promise<boolean>;
   cancelScheduledScreenAlarms(): Promise<boolean>;
+  // #149: open an intent: URI; resolves the native answer as a JSON string (see intentUri.ts)
+  openIntentUri(uri: string, fromWebPage: boolean): Promise<string>;
   // ADB Config PIN sync
   saveAdbPinHash(pin: string): Promise<boolean>;
   clearAdbPinHash(): Promise<boolean>;

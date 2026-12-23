@@ -164,6 +164,7 @@ class MainActivity : ReactActivity() {
       "allow_usb_debug_dialog" to "@kiosk_allow_usb_debug_dialog",
       "allow_nfc_tags" to "@kiosk_allow_nfc_tags",
       "web_nfc_enabled" to "@kiosk_web_nfc_enabled",
+      "allow_intent_links" to "@kiosk_allow_intent_links",
       "url_rotation_enabled" to "@kiosk_url_rotation_enabled",
       "url_rotation_list" to "@kiosk_url_rotation_list",
       "url_rotation_interval" to "@kiosk_url_rotation_interval",

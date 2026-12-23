@@ -213,6 +213,7 @@ const BACKUP_KEYS = [
   '@kiosk_allow_usb_debug_dialog',
   '@kiosk_allow_nfc_tags',
   '@kiosk_web_nfc_enabled',
+  '@kiosk_allow_intent_links',
   '@screensaver_proximity_enabled',
   '@screensaver_motion_require_face',
   '@kiosk_restart_button_enabled',
