@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🗂️ **Recents (Overview) in Multi-App Lock Mode, as an opt-in (#378).** In Lock Mode, Android hides the Recents button unless FreeKiosk allows it, so in Multi-App mode the only way from one app to another was back through the home screen. **Settings > Security > Allow Recents In Multi-App Mode** (ADB `--ez allow_overview true`, off by default, Device Owner only, shown when the display mode is External App in Multi-App mode) adds Android's Overview feature to the lock task features. Android refuses Overview without Home (`setLockTaskFeatures()` throws, which would drop the whole update), so the Home button is turned on with it. Lock Mode still refuses to open an app that is not in the whitelist. The setting is read each time the features are applied (Lock Mode start, an app opened from the home screen, boot), and it is ignored in single-app and web modes. **Not verified on a device**: the Kotlin was not compiled (no Gradle run), and Recents was not tried on an emulator or a tablet. What needs checking is a Device Owner device in Multi-App Lock Mode showing the Recents button over a managed app, switching to another managed app from it, and the list not opening anything outside the whitelist. Requested by @Cryoza.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22

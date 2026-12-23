@@ -173,6 +173,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [allowHardwareScreenshot, setAllowHardwareScreenshot] = useState<boolean>(false);
   const [allowUsbDebugDialog, setAllowUsbDebugDialog] = useState<boolean>(false);
   const [allowNfcTags, setAllowNfcTags] = useState<boolean>(false);
+  const [allowOverview, setAllowOverview] = useState<boolean>(false);
   const [webNfcEnabled, setWebNfcEnabled] = useState(false);
   const [allowNotifications, setAllowNotifications] = useState<boolean>(false);
   const [allowSystemInfo, setAllowSystemInfo] = useState<boolean>(false);
@@ -667,6 +668,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedAllowHardwareScreenshot = await StorageService.getAllowHardwareScreenshot();
     const savedAllowUsbDebugDialog = await StorageService.getAllowUsbDebugDialog();
     const savedAllowNfcTags = await StorageService.getAllowNfcTags();
+    const savedAllowOverview = await StorageService.getAllowOverview();
     const savedWebNfcEnabled = await StorageService.getWebNfcEnabled();
     const savedAllowNotifications = await StorageService.getAllowNotifications();
     const savedAllowSystemInfo = await StorageService.getAllowSystemInfo();
@@ -753,6 +755,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setAllowHardwareScreenshot(savedAllowHardwareScreenshot);
     setAllowUsbDebugDialog(savedAllowUsbDebugDialog);
     setAllowNfcTags(savedAllowNfcTags);
+    setAllowOverview(savedAllowOverview);
     setWebNfcEnabled(savedWebNfcEnabled);
     setAllowNotifications(savedAllowNotifications);
     setAllowSystemInfo(savedAllowSystemInfo);
@@ -1786,6 +1789,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveAllowHardwareScreenshot(allowHardwareScreenshot);
     await StorageService.saveAllowUsbDebugDialog(allowUsbDebugDialog);
     await StorageService.saveAllowNfcTags(allowNfcTags);
+    await StorageService.saveAllowOverview(allowOverview);
     await StorageService.saveWebNfcEnabled(webNfcEnabled);
     await StorageService.saveAllowNotifications(allowNotifications);
     await StorageService.saveAllowSystemInfo(allowSystemInfo);
@@ -2500,6 +2504,9 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onAllowUsbDebugDialogChange={setAllowUsbDebugDialog}
             allowNfcTags={allowNfcTags}
             onAllowNfcTagsChange={setAllowNfcTags}
+            externalAppMode={externalAppMode}
+            allowOverview={allowOverview}
+            onAllowOverviewChange={setAllowOverview}
             webNfcEnabled={webNfcEnabled}
             onWebNfcEnabledChange={setWebNfcEnabled}
             allowNotifications={allowNotifications}

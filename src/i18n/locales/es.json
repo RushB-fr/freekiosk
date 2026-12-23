@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Mientras esto esté activado, cualquier persona que pueda conectar una computadora al dispositivo puede ver el aviso y tocar Permitir, lo que da a esa computadora acceso ADB. Las demás pantallas de la interfaz del sistema tampoco quedan bloqueadas. Desactívalo cuando termines.",
       "allowNfcTags": "Permitir etiquetas NFC en modo de bloqueo",
       "allowNfcTagsHint": "Android entrega una etiqueta NFC leída a su app a través de una pantalla del servicio NFC del sistema, que el modo de bloqueo impide: una etiqueta que abre una app (por ejemplo una etiqueta de Home Assistant) no hace nada. Actívalo para dejar pasar esa pantalla. La app que abre la etiqueta también debe estar permitida, como app gestionada. Se aplica la próxima vez que se inicie el modo de bloqueo.",
-      "allowNfcTagsWarning": "Mientras esté activado, el servicio NFC del sistema puede mostrar sus propias pantallas sobre el quiosco al leer una etiqueta (por ejemplo una lista de apps o una solicitud de conexión Wi-Fi). Actívalo solo si controlas las etiquetas y quién puede acceder al dispositivo."
+      "allowNfcTagsWarning": "Mientras esté activado, el servicio NFC del sistema puede mostrar sus propias pantallas sobre el quiosco al leer una etiqueta (por ejemplo una lista de apps o una solicitud de conexión Wi-Fi). Actívalo solo si controlas las etiquetas y quién puede acceder al dispositivo.",
+      "allowOverview": "Permitir apps recientes en modo multiapp",
+      "allowOverviewHint": "Muestra el botón Recientes (Vista general) de Android mientras se usan las apps de la pantalla de inicio multiapp, para pasar de una app permitida a otra sin volver a la pantalla de inicio. Android solo permite Recientes junto con el botón Inicio, así que el botón Inicio también aparece. Las apps no permitidas siguen sin poder abrirse. Solo con Device Owner. Se aplica la próxima vez que se inicie el modo de bloqueo o se abra una app desde la pantalla de inicio."
     },
     "volumeControl": {
       "volumeControl": "Control de volumen",

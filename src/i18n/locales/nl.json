@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Zolang dit aanstaat, kan iedereen die een computer op het apparaat kan aansluiten de melding zien en op Toestaan tikken, waarmee die computer ADB-toegang krijgt. Ook andere schermen van de systeeminterface worden niet meer geblokkeerd. Schakel het uit als je klaar bent.",
       "allowNfcTags": "NFC-tags toestaan in vergrendelmodus",
       "allowNfcTagsHint": "Android geeft een gescande NFC-tag via een scherm van de NFC-systeemservice door aan de bijbehorende app, en de vergrendelmodus blokkeert dat scherm: een tag die een app opent (bijvoorbeeld een Home Assistant-tag) doet dan niets. Zet dit aan om dat scherm door te laten. De app die de tag opent moet ook zijn toegestaan, als beheerde app. Geldt vanaf de volgende start van de vergrendelmodus.",
-      "allowNfcTagsWarning": "Zolang dit aanstaat, kan de NFC-systeemservice bij het scannen van een tag eigen schermen boven de kiosk tonen (bijvoorbeeld een lijst met apps of een Wi-Fi-verbindingsverzoek). Zet het alleen aan als je de tags en de toegang tot het apparaat beheert."
+      "allowNfcTagsWarning": "Zolang dit aanstaat, kan de NFC-systeemservice bij het scannen van een tag eigen schermen boven de kiosk tonen (bijvoorbeeld een lijst met apps of een Wi-Fi-verbindingsverzoek). Zet het alleen aan als je de tags en de toegang tot het apparaat beheert.",
+      "allowOverview": "Recente apps toestaan in multi-app-modus",
+      "allowOverviewHint": "Toont de Android-knop Recente apps (Overzicht) terwijl de apps van het multi-app-startscherm in gebruik zijn, zodat gebruikers tussen de toegestane apps kunnen wisselen zonder via het startscherm terug te gaan. Android staat Recente apps alleen samen met de Home-knop toe, dus de Home-knop verschijnt ook. Niet-toegestane apps kunnen nog steeds niet worden geopend. Alleen met Device Owner. Geldt vanaf de volgende start van de vergrendelmodus of de volgende app die vanaf het startscherm wordt geopend."
     },
     "volumeControl": {
       "volumeControl": "Volumeregeling",

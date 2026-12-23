@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "While this is on, anyone who can plug a computer into the device can see the prompt and tap Allow, which gives that computer ADB access. Other screens of the system interface are no longer blocked either. Turn it off when you are done.",
       "allowNfcTags": "Allow NFC Tags In Lock Mode",
       "allowNfcTagsHint": "Android hands a scanned NFC tag to its app through a screen of the system NFC service, which Lock Mode blocks: a tag that opens an app (a Home Assistant tag, for example) then does nothing. Turn this on to let that screen through. The app the tag opens must be allowed too, as a managed app. Applies the next time Lock Mode starts.",
-      "allowNfcTagsWarning": "While this is on, the system NFC service can show its own screens over the kiosk when a tag is scanned (for example a list of apps or a Wi-Fi connection request). Only turn it on if you control the tags and who can reach the device."
+      "allowNfcTagsWarning": "While this is on, the system NFC service can show its own screens over the kiosk when a tag is scanned (for example a list of apps or a Wi-Fi connection request). Only turn it on if you control the tags and who can reach the device.",
+      "allowOverview": "Allow Recents In Multi-App Mode",
+      "allowOverviewHint": "Shows Android's Recents (Overview) button while the apps of the Multi-App home screen are in use, so users can switch between the allowed apps without going back through the home screen. Android only allows Recents together with the Home button, so the Home button appears too. Apps that are not allowed still cannot be opened. Device Owner only. Applies the next time Lock Mode starts or an app is opened from the home screen."
     },
     "volumeControl": {
       "volumeControl": "Volume Control",

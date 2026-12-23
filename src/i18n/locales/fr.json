@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Tant que cette option est activée, toute personne pouvant brancher un ordinateur sur l'appareil peut voir l'invite et appuyer sur Autoriser, ce qui donne à cet ordinateur un accès ADB. Les autres écrans de l'interface système ne sont plus bloqués non plus. Désactivez-la une fois l'opération terminée.",
       "allowNfcTags": "Autoriser les tags NFC en mode verrouillé",
       "allowNfcTagsHint": "Android transmet un tag NFC lu à son appli par un écran du service NFC du système, que le mode verrouillé bloque : un tag qui ouvre une appli (un tag Home Assistant, par exemple) ne fait alors rien. Activez cette option pour laisser passer cet écran. L'appli ouverte par le tag doit aussi être autorisée, comme appli gérée. S'applique au prochain démarrage du mode verrouillé.",
-      "allowNfcTagsWarning": "Tant que cette option est activée, le service NFC du système peut afficher ses propres écrans par-dessus le kiosque quand un tag est lu (par exemple une liste d'applis ou une demande de connexion Wi-Fi). Ne l'activez que si vous maîtrisez les tags et qui peut accéder à l'appareil."
+      "allowNfcTagsWarning": "Tant que cette option est activée, le service NFC du système peut afficher ses propres écrans par-dessus le kiosque quand un tag est lu (par exemple une liste d'applis ou une demande de connexion Wi-Fi). Ne l'activez que si vous maîtrisez les tags et qui peut accéder à l'appareil.",
+      "allowOverview": "Autoriser les apps récentes en mode multi-app",
+      "allowOverviewHint": "Affiche le bouton Apps récentes (Aperçu) d'Android pendant l'utilisation des apps de l'écran d'accueil multi-app, pour passer d'une app autorisée à l'autre sans repasser par l'écran d'accueil. Android n'autorise les apps récentes qu'avec le bouton Accueil : le bouton Accueil apparaît donc aussi. Les apps non autorisées ne peuvent toujours pas être ouvertes. Device Owner uniquement. S'applique au prochain démarrage du mode verrouillé ou à la prochaine app ouverte depuis l'écran d'accueil."
     },
     "volumeControl": {
       "volumeControl": "Contrôle du volume",

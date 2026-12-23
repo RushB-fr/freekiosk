@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Khi tùy chọn này đang bật, bất kỳ ai có thể cắm máy tính vào thiết bị đều thấy được lời nhắc và chạm Cho phép, từ đó cấp cho máy tính đó quyền truy cập ADB. Các màn hình khác của giao diện hệ thống cũng không còn bị chặn. Hãy tắt tùy chọn này khi dùng xong.",
       "allowNfcTags": "Cho phép thẻ NFC trong chế độ khóa",
       "allowNfcTagsHint": "Android chuyển thẻ NFC vừa quét tới ứng dụng của thẻ qua một màn hình của dịch vụ NFC hệ thống, và chế độ khóa chặn màn hình này: thẻ dùng để mở ứng dụng (ví dụ thẻ Home Assistant) khi đó không làm gì cả. Bật tùy chọn này để cho màn hình đó đi qua. Ứng dụng mà thẻ mở cũng phải được cho phép, dưới dạng ứng dụng được quản lý. Có hiệu lực từ lần bật chế độ khóa tiếp theo.",
-      "allowNfcTagsWarning": "Khi tùy chọn này bật, dịch vụ NFC của hệ thống có thể hiện màn hình riêng của nó đè lên kiosk khi có thẻ được quét (ví dụ danh sách ứng dụng hoặc yêu cầu kết nối Wi-Fi). Chỉ bật khi bạn kiểm soát được các thẻ và những ai có thể tới gần thiết bị."
+      "allowNfcTagsWarning": "Khi tùy chọn này bật, dịch vụ NFC của hệ thống có thể hiện màn hình riêng của nó đè lên kiosk khi có thẻ được quét (ví dụ danh sách ứng dụng hoặc yêu cầu kết nối Wi-Fi). Chỉ bật khi bạn kiểm soát được các thẻ và những ai có thể tới gần thiết bị.",
+      "allowOverview": "Cho phép Ứng dụng gần đây ở chế độ nhiều ứng dụng",
+      "allowOverviewHint": "Hiện nút Ứng dụng gần đây (Tổng quan) của Android khi đang dùng các ứng dụng của màn hình chính nhiều ứng dụng, để chuyển giữa các ứng dụng được phép mà không phải quay lại màn hình chính. Android chỉ cho phép Ứng dụng gần đây cùng với nút Trang chủ, nên nút Trang chủ cũng xuất hiện. Các ứng dụng không được phép vẫn không mở được. Chỉ dành cho Device Owner. Áp dụng từ lần tiếp theo Chế độ khóa khởi động hoặc một ứng dụng được mở từ màn hình chính."
     },
     "volumeControl": {
       "volumeControl": "Điều chỉnh âm lượng",
