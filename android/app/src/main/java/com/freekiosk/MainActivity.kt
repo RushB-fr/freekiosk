@@ -1818,6 +1818,26 @@ class MainActivity : ReactActivity() {
   }
 
   /**
+   * Keep the optional grid name and icon of a managed app given over ADB (#343). Same rules
+   * as normalizeCustomLabel / normalizeCustomIcon in src/types/managedApps.ts, which the app
+   * applies again when it reads the list: name trimmed and cut to 40 characters, icon a
+   * file://, http:// or https:// address. Anything else is left out.
+   */
+  private fun copyManagedAppCustomization(from: org.json.JSONObject, to: org.json.JSONObject) {
+    if (from.has("customLabel") && !from.isNull("customLabel")) {
+      val label = from.optString("customLabel", "").trim().take(40).trim()
+      if (label.isNotEmpty()) to.put("customLabel", label)
+    }
+    if (from.has("customIcon") && !from.isNull("customIcon")) {
+      val icon = from.optString("customIcon", "").trim()
+      val scheme = icon.substringBefore("://", "").lowercase()
+      if (icon.length <= 2048 && scheme in setOf("file", "http", "https") && icon.none { it.isWhitespace() }) {
+        to.put("customIcon", icon)
+      }
+    }
+  }
+
+  /**
    * Read all managed app package names from AsyncStorage.
    * Used to add them to the lock task whitelist.
    */
@@ -2231,6 +2251,7 @@ class MainActivity : ReactActivity() {
             validApp.put("launchOnBoot", appObj.optBoolean("launchOnBoot", false))
             validApp.put("keepAlive", appObj.optBoolean("keepAlive", false))
             validApp.put("allowAccessibility", appObj.optBoolean("allowAccessibility", false))
+            copyManagedAppCustomization(appObj, validApp)
             validatedApps.put(validApp)
             android.util.Log.i("FreeKiosk-ADB", "Managed app added: $pkg ($displayName)")
           } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
@@ -2560,6 +2581,7 @@ class MainActivity : ReactActivity() {
             validApp.put("launchOnBoot", appObj.optBoolean("launchOnBoot", false))
             validApp.put("keepAlive", appObj.optBoolean("keepAlive", false))
             validApp.put("allowAccessibility", appObj.optBoolean("allowAccessibility", false))
+            copyManagedAppCustomization(appObj, validApp)
             validatedApps.put(validApp)
           } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
             android.util.Log.w("FreeKiosk-ADB", "JSON config: managed app not installed, skipping: $pkg")

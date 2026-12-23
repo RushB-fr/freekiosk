@@ -5,7 +5,7 @@
  * Supports features: #66 (Accessibility whitelist), #67 (Multi-App mode), #37 (Background apps)
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,9 +16,23 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Image,
+  ScrollView,
 } from 'react-native';
-import { ManagedApp, createManagedApp, isValidPackageName, moveManagedApp } from '../../types/managedApps';
+import {
+  ManagedApp,
+  MANAGED_APP_ICON_MAX_BYTES,
+  MANAGED_APP_LABEL_MAX,
+  createManagedApp,
+  isValidPackageName,
+  moveManagedApp,
+  normalizeCustomIcon,
+  withCustomization,
+} from '../../types/managedApps';
 import AppLauncherModule, { AppInfoAll } from '../../utils/AppLauncherModule';
+import FilePickerModule from '../../utils/FilePickerModule';
+import SettingsInput from './SettingsInput';
+import SettingsButton from './SettingsButton';
 import { Colors, Spacing, Typography } from '../../theme';
 import Icon from '../Icon';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +44,16 @@ interface ManagedAppsSectionProps {
   showHomeScreenToggle?: boolean;
   /** Move up / down buttons: the multi-app grid shows the apps in list order. */
   showReorder?: boolean;
+  /** Edit button for the name and icon shown on the multi-app grid (#343). */
+  showCustomize?: boolean;
+}
+
+/** The app being edited in the name and icon dialog. */
+interface CustomizeDraft {
+  packageName: string;
+  displayName: string;
+  label: string;
+  icon: string;
 }
 
 const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
@@ -38,8 +62,27 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
   isDeviceOwner,
   showHomeScreenToggle = true,
   showReorder = false,
+  showCustomize = false,
 }) => {
   const { t } = useTranslation();
+  const [draft, setDraft] = useState<CustomizeDraft | null>(null);
+  const [draftIconError, setDraftIconError] = useState<string | undefined>(undefined);
+  const [draftPreviewFailed, setDraftPreviewFailed] = useState(false);
+  // Custom icon URLs that failed to load: their card falls back to the initials, like the grid.
+  const [brokenIcons, setBrokenIcons] = useState<ReadonlySet<string>>(() => new Set());
+  const [pickingIcon, setPickingIcon] = useState(false);
+  const [canPickIcon, setCanPickIcon] = useState(false);
+
+  // No document picker on most Android TV images: only the address field is offered there.
+  useEffect(() => {
+    if (!showCustomize) return;
+    let alive = true;
+    Promise.resolve(FilePickerModule?.isAvailable?.())
+      .then(available => { if (alive) setCanPickIcon(available === true); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [showCustomize]);
+
   const [showAppPicker, setShowAppPicker] = useState(false);
   const [allApps, setAllApps] = useState<AppInfoAll[]>([]);
   const [showAllPackages, setShowAllPackages] = useState(false);
@@ -105,10 +148,73 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
     onManagedAppsChange(moveManagedApp(managedApps, index, delta));
   }, [managedApps, onManagedAppsChange]);
 
+  const openCustomize = (app: ManagedApp) => {
+    setDraft({
+      packageName: app.packageName,
+      displayName: app.displayName,
+      label: app.customLabel ?? '',
+      icon: app.customIcon ?? '',
+    });
+    setDraftIconError(undefined);
+    setDraftPreviewFailed(false);
+  };
+
+  const updateDraftIcon = (icon: string) => {
+    setDraft(current => (current ? { ...current, icon } : current));
+    setDraftIconError(undefined);
+    setDraftPreviewFailed(false);
+  };
+
+  const pickIcon = async () => {
+    if (pickingIcon) return;
+    setPickingIcon(true);
+    try {
+      const file = await FilePickerModule.pickMedia('image');
+      if (file.size > MANAGED_APP_ICON_MAX_BYTES) {
+        FilePickerModule.deleteMediaFile(file.path).catch(() => {});
+        Alert.alert(
+          t('components.managedApps.iconErrorTitle'),
+          t('components.managedApps.iconTooLarge', { size: MANAGED_APP_ICON_MAX_BYTES / (1024 * 1024) }),
+        );
+        return;
+      }
+      updateDraftIcon(file.path);
+    } catch (error: any) {
+      if (error?.code !== 'PICKER_CANCELLED') {
+        Alert.alert(t('components.managedApps.iconErrorTitle'), t('components.managedApps.iconPickError'));
+      }
+    } finally {
+      setPickingIcon(false);
+    }
+  };
+
+  const saveCustomize = () => {
+    if (!draft) return;
+    const icon = draft.icon.trim();
+    if (icon && !normalizeCustomIcon(icon)) {
+      setDraftIconError(t('components.managedApps.iconUrlInvalid'));
+      return;
+    }
+    onManagedAppsChange(
+      managedApps.map(app =>
+        app.packageName === draft.packageName
+          ? withCustomization(app, { customLabel: draft.label, customIcon: icon })
+          : app,
+      ),
+    );
+    setDraft(null);
+  };
+
+  const draftIcon = draft ? normalizeCustomIcon(draft.icon) : undefined;
+  const draftIconIsFile = !!draftIcon && draftIcon.toLowerCase().startsWith('file://');
+
   const renderManagedApp = (app: ManagedApp, index: number) => {
     const isFirst = index === 0;
     const isLast = index === managedApps.length - 1;
-    const initials = app.displayName
+    const shownName = (showCustomize && app.customLabel) || app.displayName;
+    const normalizedIcon = showCustomize ? normalizeCustomIcon(app.customIcon) : undefined;
+    const customIcon = normalizedIcon && !brokenIcons.has(normalizedIcon) ? normalizedIcon : undefined;
+    const initials = shownName
       .split(/[\s.]+/)
       .filter(Boolean)
       .slice(0, 2)
@@ -119,13 +225,32 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
       <View key={app.packageName} style={styles.appCard}>
         {/* App header */}
         <View style={styles.appHeader}>
-          <View style={styles.appIconCircle}>
-            <Text style={styles.appIconText}>{initials || '?'}</Text>
-          </View>
+          {customIcon ? (
+            <Image
+              source={{ uri: customIcon }}
+              style={styles.appIconImage}
+              resizeMode="contain"
+              onError={() => setBrokenIcons(prev => new Set(prev).add(customIcon))}
+            />
+          ) : (
+            <View style={styles.appIconCircle}>
+              <Text style={styles.appIconText}>{initials || '?'}</Text>
+            </View>
+          )}
           <View style={styles.appInfo}>
-            <Text style={styles.appName} numberOfLines={1}>{app.displayName}</Text>
+            <Text style={styles.appName} numberOfLines={1}>{shownName}</Text>
             <Text style={styles.appPackage} numberOfLines={1}>{app.packageName}</Text>
           </View>
+          {showCustomize && (
+            <TouchableOpacity
+              style={styles.moveButton}
+              onPress={() => openCustomize(app)}
+              accessibilityRole="button"
+              accessibilityLabel={t('components.managedApps.customize')}
+            >
+              <Icon name="pencil" size={20} color={Colors.textSecondary} />
+            </TouchableOpacity>
+          )}
           {showReorder && managedApps.length > 1 && (
             <>
               <TouchableOpacity
@@ -231,6 +356,109 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
           </>
         )}
       </TouchableOpacity>
+
+      {/* Name and icon on the home grid (#343) */}
+      <Modal
+        visible={draft !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDraft(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle} numberOfLines={1}>{t('components.managedApps.customizeTitle')}</Text>
+              <TouchableOpacity
+                onPress={() => setDraft(null)}
+                accessibilityRole="button"
+                accessibilityLabel={t('components.managedApps.cancel')}
+              >
+                <Icon name="close" size={24} color={Colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
+            {draft && (
+              <ScrollView contentContainerStyle={styles.customizeBody} keyboardShouldPersistTaps="handled">
+                <Text style={styles.appPackage}>{draft.packageName}</Text>
+                <SettingsInput
+                  label={t('components.managedApps.customLabel')}
+                  value={draft.label}
+                  onChangeText={label => setDraft(current => (current ? { ...current, label } : current))}
+                  placeholder={draft.displayName}
+                  maxLength={MANAGED_APP_LABEL_MAX}
+                  hint={t('components.managedApps.customLabelHint', { max: MANAGED_APP_LABEL_MAX })}
+                />
+                <Text style={styles.customizeLabel}>{t('components.managedApps.customIcon')}</Text>
+                <View style={styles.customizeIconRow}>
+                  {draftIcon && !draftPreviewFailed ? (
+                    <Image
+                      source={{ uri: draftIcon }}
+                      style={styles.customizePreview}
+                      resizeMode="contain"
+                      onError={() => setDraftPreviewFailed(true)}
+                    />
+                  ) : (
+                    <View style={[styles.customizePreview, styles.customizePreviewEmpty]}>
+                      <Icon name="android" size={28} color={Colors.textOnPrimary} />
+                    </View>
+                  )}
+                  <Text style={styles.customizeIconStatus}>
+                    {!draftIcon
+                      ? t('components.managedApps.iconDefault')
+                      : draftPreviewFailed
+                        ? t('components.managedApps.iconLoadFailed')
+                        : draftIconIsFile
+                          ? t('components.managedApps.iconFromDevice')
+                          : t('components.managedApps.iconFromUrl')}
+                  </Text>
+                </View>
+                {canPickIcon && (
+                  <SettingsButton
+                    title={t('components.managedApps.chooseIcon')}
+                    icon="image-outline"
+                    onPress={pickIcon}
+                    loading={pickingIcon}
+                    disabled={pickingIcon}
+                  />
+                )}
+                <SettingsInput
+                  label={t('components.managedApps.iconUrl')}
+                  value={draftIconIsFile ? '' : draft.icon}
+                  onChangeText={updateDraftIcon}
+                  placeholder="https://"
+                  keyboardType="url"
+                  autoCapitalize="none"
+                  error={draftIconError}
+                  hint={t('components.managedApps.iconHint', { size: MANAGED_APP_ICON_MAX_BYTES / (1024 * 1024) })}
+                />
+                {!!draft.icon && (
+                  <SettingsButton
+                    title={t('components.managedApps.iconReset')}
+                    icon="restore"
+                    variant="outline"
+                    onPress={() => updateDraftIcon('')}
+                  />
+                )}
+                <View style={styles.customizeActions}>
+                  <SettingsButton
+                    title={t('components.managedApps.cancel')}
+                    variant="outline"
+                    onPress={() => setDraft(null)}
+                    style={styles.customizeAction}
+                  />
+                  <SettingsButton
+                    title={t('components.managedApps.save')}
+                    icon="check"
+                    onPress={saveCustomize}
+                    disabled={pickingIcon}
+                    hasTVPreferredFocus
+                    style={styles.customizeAction}
+                  />
+                </View>
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
 
       {/* App picker modal */}
       <Modal
@@ -385,7 +613,48 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 16,
   },
+  appIconImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    marginRight: 10,
+  },
   appInfo: {
+    flex: 1,
+  },
+  customizeBody: {
+    padding: 16,
+    gap: 10,
+  },
+  customizeLabel: {
+    ...Typography.label,
+    fontWeight: '600',
+  },
+  customizeIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  customizePreview: {
+    width: 60,
+    height: 60,
+    borderRadius: 14,
+    marginRight: 12,
+  },
+  customizePreviewEmpty: {
+    backgroundColor: Colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  customizeIconStatus: {
+    ...Typography.hint,
+    flex: 1,
+  },
+  customizeActions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 6,
+  },
+  customizeAction: {
     flex: 1,
   },
   appName: {
