@@ -24,6 +24,8 @@
     <string name="channel_overlay_name">FreeKiosk 悬浮层</string>
     <string name="channel_overlay_description">外部应用模式的悬浮层服务</string>
     <string name="notification_overlay">外部应用模式已启用</string>
+    <!-- Multi-App Home button over the managed apps (#380), read by accessibility services -->
+    <string name="overlay_home_button">返回主屏幕</string>
 
     <string name="channel_wake_name">唤醒屏幕</string>
     <string name="notification_wake">正在唤醒屏幕</string>

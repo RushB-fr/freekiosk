@@ -137,6 +137,13 @@
       "enableHint": "Wyświetlaj określone adresy URL w zaplanowanych godzinach",
       "priorityInfo": "Zaplanowane wydarzenia mają pierwszeństwo przed rotacją URL.\nWydarzenia jednorazowe mają pierwszeństwo przed cyklicznymi."
     },
+    "homeButton": {
+      "title": "Przycisk Ekran główny",
+      "enable": "Pokazuj przycisk Ekran główny nad aplikacjami",
+      "enableHint": "Gdy otwarta jest aplikacja z ekranu startowego, mały pływający przycisk jednym dotknięciem przywraca ekran startowy trybu wielu aplikacji, bez PIN-u. Przydatne przy aplikacjach, które zatrzymują przycisk Wstecz dla siebie. Nie otwiera ustawień: dotknięcia powrotu do ustawień działają jak dotąd. Wymaga uprawnienia do wyświetlania nad innymi aplikacjami. Działa od następnej aplikacji otwartej z ekranu startowego.",
+      "needsOverlay": "FreeKiosk nie może jeszcze wyświetlać się nad innymi aplikacjami, więc przycisk nie może się pojawić. Przyznaj poniżej uprawnienie nakładki.",
+      "positionHint": "Róg ekranu, w którym pojawia się przycisk Ekran główny. Wybierz inny róg niż przycisk powrotu do ustawień, jeśli jest widoczny."
+    },
     "appMode": {
       "title": "Tryb aplikacji",
       "single": "Jedna aplikacja",

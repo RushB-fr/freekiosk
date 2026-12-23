@@ -137,6 +137,13 @@
       "enableHint": "Toon specifieke URL's op geplande tijden",
       "priorityInfo": "Geplande gebeurtenissen hebben voorrang op URL-rotatie.\nEenmalige gebeurtenissen hebben voorrang op terugkerende gebeurtenissen."
     },
+    "homeButton": {
+      "title": "Home-knop",
+      "enable": "Home-knop boven de apps tonen",
+      "enableHint": "Zolang een app van het startscherm open is, brengt een kleine zwevende knop met één tik terug naar het multi-app-startscherm, zonder pincode. Handig bij apps die de Terug-knop voor zichzelf houden. De knop opent de instellingen niet: het tikken om naar de instellingen terug te keren werkt zoals voorheen. Vereist de toestemming om boven andere apps te tonen. Geldt vanaf de volgende app die vanaf het startscherm wordt geopend.",
+      "needsOverlay": "FreeKiosk mag nog niet boven andere apps tonen, dus de knop kan niet verschijnen. Geef hieronder de overlay-toestemming.",
+      "positionHint": "Hoek van het scherm waar de Home-knop verschijnt. Kies een andere hoek dan die van de knop om naar de instellingen terug te keren als die zichtbaar is."
+    },
     "appMode": {
       "title": "App-modus",
       "single": "Eén app",

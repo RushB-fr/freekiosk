@@ -163,6 +163,8 @@ class MainActivity : ReactActivity() {
       "allow_hardware_screenshot" to "@kiosk_allow_hardware_screenshot",
       "allow_usb_debug_dialog" to "@kiosk_allow_usb_debug_dialog",
       "allow_nfc_tags" to "@kiosk_allow_nfc_tags",
+      "multi_app_home_button" to "@kiosk_multi_app_home_button",
+      "multi_app_home_button_position" to "@kiosk_multi_app_home_button_position",
       "allow_overview" to "@kiosk_allow_overview",
       "web_nfc_enabled" to "@kiosk_web_nfc_enabled",
       "url_rotation_enabled" to "@kiosk_url_rotation_enabled",
@@ -903,6 +905,8 @@ class MainActivity : ReactActivity() {
 
   override fun onPause() {
     super.onPause()
+    // #380: another activity (a managed app) takes the front: the Multi-App Home button may show
+    OverlayService.setFreeKioskInFront(false)
     cookieFlushHandler.removeCallbacks(cookieFlushRunnable)
     flushCookies()
     // Still visible here, so still allowed to start the camera service: this is the moment an
@@ -912,6 +916,8 @@ class MainActivity : ReactActivity() {
 
   override fun onResume() {
     super.onResume()
+    // #380: FreeKiosk is in front: no Multi-App Home button over its own screens
+    OverlayService.setFreeKioskInFront(true)
     // #215: never leave the page frozen if the screen-on broadcast was missed.
     if (pageTimersPaused) setPageTimersPaused(false)
     // A wake interrupted by a restart never cancelled its notification.

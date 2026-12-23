@@ -137,6 +137,13 @@
       "enableHint": "Bestimmte URLs zu festgelegten Zeiten anzeigen",
       "priorityInfo": "Geplante Ereignisse haben Vorrang vor der URL-Rotation.\nEinmalige Ereignisse haben Vorrang vor wiederkehrenden Ereignissen."
     },
+    "homeButton": {
+      "title": "Home-Taste",
+      "enable": "Home-Taste über den Apps anzeigen",
+      "enableHint": "Solange eine App des Startbildschirms geöffnet ist, bringt eine kleine schwebende Taste mit einem Tippen zum Multi-App-Startbildschirm zurück, ohne PIN. Nützlich bei Apps, die die Zurück-Taste für sich behalten. Sie öffnet nicht die Einstellungen: Das Tippen zur Rückkehr in die Einstellungen funktioniert wie bisher. Benötigt die Berechtigung, über anderen Apps einzublenden. Gilt ab der nächsten vom Startbildschirm geöffneten App.",
+      "needsOverlay": "FreeKiosk darf noch nicht über anderen Apps einblenden, daher kann die Taste nicht angezeigt werden. Erteilen Sie unten die Overlay-Berechtigung.",
+      "positionHint": "Bildschirmecke, in der die Home-Taste erscheint. Wählen Sie eine andere Ecke als die der Taste zur Rückkehr in die Einstellungen, falls diese sichtbar ist."
+    },
     "appMode": {
       "title": "App-Modus",
       "single": "Einzelne App",

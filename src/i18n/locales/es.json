@@ -137,6 +137,13 @@
       "enableHint": "Mostrar URL específicas en horarios programados",
       "priorityInfo": "Los eventos programados tienen prioridad sobre la rotación de URL.\nLos eventos únicos tienen prioridad sobre los recurrentes."
     },
+    "homeButton": {
+      "title": "Botón Inicio",
+      "enable": "Mostrar un botón Inicio sobre las apps",
+      "enableHint": "Mientras una app de la pantalla de inicio está abierta, un pequeño botón flotante devuelve a la pantalla de inicio multiapp con un toque, sin PIN. Útil con apps que se quedan el botón Atrás. No abre los ajustes: los toques para volver a los ajustes funcionan como antes. Necesita el permiso para mostrarse sobre otras apps. Se aplica a la próxima app abierta desde la pantalla de inicio.",
+      "needsOverlay": "FreeKiosk todavía no puede mostrarse sobre otras apps, así que el botón no puede aparecer. Concede el permiso de superposición más abajo.",
+      "positionHint": "Esquina de la pantalla donde aparece el botón Inicio. Elige otra esquina que la del botón para volver a los ajustes si este es visible."
+    },
     "appMode": {
       "title": "Modo de app",
       "single": "Una sola app",

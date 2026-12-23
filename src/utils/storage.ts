@@ -10,6 +10,7 @@ import {
 } from '../types/dashboard';
 import { ManagedApp, parseManagedApps } from '../types/managedApps';
 import { MultiAppAppearance, normalizeMultiAppAppearance, parseMultiAppAppearance } from '../types/multiAppAppearance';
+import { HomeButtonPosition, normalizeHomeButtonPosition } from './multiAppHomeButton';
 import { MediaItem, MediaFitMode } from '../types/mediaPlayer';
 import { saveSecureApiKey, getSecureApiKey, clearSecureApiKey, clearSecureMqttPassword } from './secureStorage';
 
@@ -53,6 +54,8 @@ export const KEYS = {
   EXTERNAL_APP_PACKAGE: '@kiosk_external_app_package',
   EXTERNAL_APP_MODE: '@kiosk_external_app_mode', // 'single' | 'multi'
   MULTI_APP_APPEARANCE: '@kiosk_multi_app_appearance',
+  MULTI_APP_HOME_BUTTON: '@kiosk_multi_app_home_button', // #380, read by OverlayService
+  MULTI_APP_HOME_BUTTON_POSITION: '@kiosk_multi_app_home_button_position',
   AUTO_RELAUNCH_APP: '@kiosk_auto_relaunch_app',
   OVERLAY_BUTTON_VISIBLE: '@kiosk_overlay_button_visible',
   OVERLAY_BUTTON_POSITION: '@kiosk_overlay_button_position',
@@ -644,6 +647,8 @@ export const StorageService = {
         KEYS.EXTERNAL_APP_PACKAGE,
         KEYS.EXTERNAL_APP_MODE,
         KEYS.MULTI_APP_APPEARANCE,
+        KEYS.MULTI_APP_HOME_BUTTON,
+        KEYS.MULTI_APP_HOME_BUTTON_POSITION,
         KEYS.AUTO_RELAUNCH_APP,
         KEYS.OVERLAY_BUTTON_VISIBLE,
         KEYS.OVERLAY_BUTTON_POSITION,
@@ -1322,6 +1327,43 @@ export const StorageService = {
 
   getMultiAppAppearance: async (): Promise<MultiAppAppearance> => {
     return parseMultiAppAppearance(await AsyncStorage.getItem(KEYS.MULTI_APP_APPEARANCE));
+  },
+
+  // MULTI-APP HOME BUTTON (#380) - opt-in; default false. OverlayService reads both keys
+  // (MultiAppHomeButton.kt) each time it starts, so they apply on the next app opened.
+  saveMultiAppHomeButton: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.MULTI_APP_HOME_BUTTON, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving multi-app home button:', error);
+    }
+  },
+
+  getMultiAppHomeButton: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.MULTI_APP_HOME_BUTTON);
+      return value ? JSON.parse(value) === true : false;
+    } catch (error) {
+      console.error('Error getting multi-app home button:', error);
+      return false;
+    }
+  },
+
+  saveMultiAppHomeButtonPosition: async (value: HomeButtonPosition): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.MULTI_APP_HOME_BUTTON_POSITION, normalizeHomeButtonPosition(value));
+    } catch (error) {
+      console.error('Error saving multi-app home button position:', error);
+    }
+  },
+
+  getMultiAppHomeButtonPosition: async (): Promise<HomeButtonPosition> => {
+    try {
+      return normalizeHomeButtonPosition(await AsyncStorage.getItem(KEYS.MULTI_APP_HOME_BUTTON_POSITION));
+    } catch (error) {
+      console.error('Error getting multi-app home button position:', error);
+      return normalizeHomeButtonPosition(null);
+    }
   },
 
   //AUTO RELAUNCH APP
@@ -4240,6 +4282,8 @@ export const StorageService = {
           package: str(KEYS.EXTERNAL_APP_PACKAGE),
           mode: str(KEYS.EXTERNAL_APP_MODE, 'single'),
           appearance: normalizeMultiAppAppearance(json(KEYS.MULTI_APP_APPEARANCE)),
+          homeButton: bool(KEYS.MULTI_APP_HOME_BUTTON),
+          homeButtonPosition: normalizeHomeButtonPosition(s.get(KEYS.MULTI_APP_HOME_BUTTON_POSITION)),
           testMode: bool(KEYS.EXTERNAL_APP_TEST_MODE, true),
         },
         managedApps: json(KEYS.MANAGED_APPS, []),
@@ -4525,6 +4569,10 @@ export const StorageService = {
           set(KEYS.MULTI_APP_APPEARANCE, normalizeMultiAppAppearance(ea.appearance));
         }
         if (ea.testMode !== undefined) set(KEYS.EXTERNAL_APP_TEST_MODE, ea.testMode);
+        set(KEYS.MULTI_APP_HOME_BUTTON, ea.homeButton);
+        if (ea.homeButtonPosition !== undefined) {
+          set(KEYS.MULTI_APP_HOME_BUTTON_POSITION, normalizeHomeButtonPosition(ea.homeButtonPosition));
+        }
       }
       set(KEYS.MANAGED_APPS, g.managedApps);
       set(KEYS.DASHBOARD_MODE_ENABLED, g.dashboardMode);
