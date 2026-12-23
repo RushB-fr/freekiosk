@@ -92,6 +92,8 @@
       "fitFill": "Preencher (estica para caber)",
       "bgColor": "Cor de fundo",
       "bgColorHint": "Cor hexadecimal para as áreas não cobertas pela mídia (ex.: #000000 para preto)",
+      "blurFill": "Fundo desfocado para as fotos",
+      "blurFillHint": "Preenche as faixas ao redor de uma foto que não tem o formato da tela com uma cópia desfocada e ampliada da mesma foto, em vez da cor de fundo. Somente fotos: vídeos, páginas web e YouTube mantêm a cor de fundo.",
       "crossfade": "Transição com esmaecimento",
       "crossfadeHint": "Transição suave com esmaecimento entre as mídias",
       "transitionDuration": "Duração da transição (ms)",

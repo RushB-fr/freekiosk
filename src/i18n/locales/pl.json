@@ -92,6 +92,8 @@
       "fitFill": "Rozciągnięcie (do rozmiaru ekranu)",
       "bgColor": "Kolor tła",
       "bgColorHint": "Kolor szesnastkowy dla obszarów niezakrytych przez multimedia (np. #000000 dla czerni)",
+      "blurFill": "Rozmyte tło dla zdjęć",
+      "blurFillHint": "Wypełnia pasy wokół zdjęcia, które nie pasuje do proporcji ekranu, rozmytą i powiększoną kopią tego samego zdjęcia zamiast koloru tła. Tylko zdjęcia: filmy, strony internetowe i YouTube zachowują kolor tła.",
       "crossfade": "Przejście z przenikaniem",
       "crossfadeHint": "Płynne przenikanie między elementami multimedialnymi",
       "transitionDuration": "Czas przejścia (ms)",

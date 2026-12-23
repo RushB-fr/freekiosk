@@ -445,6 +445,7 @@ adb shell "am start -n com.freekiosk/.MainActivity --es pin 1234 --ez scheduled_
 |-----------|------|-------------|
 | `--ez media_player_cache true` | Boolean | Play the Media Player from files kept on the device (offline cache). Without it, the default is on for a TV and off everywhere else. The playlist itself is not set over ADB: use Settings or the cloud |
 | `--ez media_player_unattended true` | Boolean | Unattended playback of the Media Player: no error text on screen, and an item that does not load or freezes for 30 seconds is skipped. Without it, the default is on for a TV and off everywhere else. |
+| `--ez media_player_blur_fill true` | Boolean | Fill the bars around an image that does not match the screen with a blurred, zoomed copy of the same image, instead of the background colour (default false). Only with the Contain fit mode, and images only: a video keeps the background colour |
 | `--ei media_player_cache_limit_mb 2048` | Integer | Largest the offline cache may grow, in megabytes (default 2048). A file that would pass it is not downloaded and plays from its URL. A per-device value: it is not part of the cloud config |
 
 ### Screensaver Options

@@ -92,6 +92,8 @@
       "fitFill": "Riempi (allunga per adattare)",
       "bgColor": "Colore di sfondo",
       "bgColorHint": "Colore esadecimale per le aree non coperte dai contenuti (es. #000000 per il nero)",
+      "blurFill": "Sfondo sfocato per le foto",
+      "blurFillHint": "Riempie le bande intorno a una foto che non ha il formato dello schermo con una copia sfocata e ingrandita della stessa foto, invece del colore di sfondo. Solo foto: video, pagine web e YouTube mantengono il colore di sfondo.",
       "crossfade": "Transizione a dissolvenza",
       "crossfadeHint": "Dissolvenza incrociata fluida tra i contenuti",
       "transitionDuration": "Durata della transizione (ms)",

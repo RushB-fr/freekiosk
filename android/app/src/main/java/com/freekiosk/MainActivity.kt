@@ -128,6 +128,7 @@ class MainActivity : ReactActivity() {
       "media_player_cache" to "@kiosk_media_player_cache",
       "media_player_unattended" to "@kiosk_media_player_unattended",
       "media_player_cache_limit_mb" to "@kiosk_media_player_cache_limit_mb",
+      "media_player_blur_fill" to "@kiosk_media_player_blur_fill",
       "auto_reload" to "@kiosk_auto_reload",
       "hide_error_url" to "@kiosk_hide_error_url",
       "always_load_from_network" to "@kiosk_always_load_from_network",

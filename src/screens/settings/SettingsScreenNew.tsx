@@ -303,6 +303,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [mediaPlayerShowControls, setMediaPlayerShowControls] = useState<boolean>(false);
   const [mediaPlayerFitMode, setMediaPlayerFitMode] = useState<MediaFitMode>('contain');
   const [mediaPlayerBgColor, setMediaPlayerBgColor] = useState<string>('#000000');
+  const [mediaPlayerBlurFill, setMediaPlayerBlurFill] = useState<boolean>(false);
   const [mediaPlayerTransition, setMediaPlayerTransition] = useState<boolean>(true);
   const [mediaPlayerTransitionDuration, setMediaPlayerTransitionDuration] = useState<string>('500');
   const [mediaPlayerMute, setMediaPlayerMute] = useState<boolean>(false);
@@ -902,6 +903,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedMediaShowControls = await StorageService.getMediaPlayerShowControls();
     const savedMediaFitMode = await StorageService.getMediaPlayerFitMode();
     const savedMediaBgColor = await StorageService.getMediaPlayerBgColor();
+    const savedMediaBlurFill = await StorageService.getMediaPlayerBlurFill();
     const savedMediaTransition = await StorageService.getMediaPlayerTransition();
     const savedMediaTransitionDuration = await StorageService.getMediaPlayerTransitionDuration();
     const savedMediaMute = await StorageService.getMediaPlayerMute();
@@ -915,6 +917,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setMediaPlayerShowControls(savedMediaShowControls);
     setMediaPlayerFitMode(savedMediaFitMode);
     setMediaPlayerBgColor(savedMediaBgColor);
+    setMediaPlayerBlurFill(savedMediaBlurFill);
     setMediaPlayerTransition(savedMediaTransition);
     setMediaPlayerTransitionDuration(String(savedMediaTransitionDuration));
     setMediaPlayerMute(savedMediaMute);
@@ -1896,6 +1899,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
       await StorageService.saveMediaPlayerShowControls(mediaPlayerShowControls);
       await StorageService.saveMediaPlayerFitMode(mediaPlayerFitMode);
       await StorageService.saveMediaPlayerBgColor(mediaPlayerBgColor);
+      await StorageService.saveMediaPlayerBlurFill(mediaPlayerBlurFill);
       await StorageService.saveMediaPlayerTransition(mediaPlayerTransition);
       const transDur = parseInt(mediaPlayerTransitionDuration, 10);
       await StorageService.saveMediaPlayerTransitionDuration(isNaN(transDur) ? 500 : Math.max(0, Math.min(3000, transDur)));
@@ -2076,6 +2080,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               setMediaPlayerShowControls(false);
               setMediaPlayerFitMode('contain');
               setMediaPlayerBgColor('#000000');
+              setMediaPlayerBlurFill(false);
               setMediaPlayerTransition(true);
               setMediaPlayerTransitionDuration('500');
               setMediaPlayerMute(false);
@@ -2341,6 +2346,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onMediaPlayerFitModeChange={setMediaPlayerFitMode}
             mediaPlayerBgColor={mediaPlayerBgColor}
             onMediaPlayerBgColorChange={setMediaPlayerBgColor}
+            mediaPlayerBlurFill={mediaPlayerBlurFill}
+            onMediaPlayerBlurFillChange={setMediaPlayerBlurFill}
             mediaPlayerTransition={mediaPlayerTransition}
             onMediaPlayerTransitionChange={setMediaPlayerTransition}
             mediaPlayerTransitionDuration={mediaPlayerTransitionDuration}

@@ -92,6 +92,8 @@
       "fitFill": "Strecken (an den Bildschirm anpassen)",
       "bgColor": "Hintergrundfarbe",
       "bgColorHint": "Hex-Farbe für Bereiche, die nicht vom Medium bedeckt sind (z. B. #000000 für Schwarz)",
+      "blurFill": "Unscharfer Hintergrund für Fotos",
+      "blurFillHint": "Füllt die Ränder um ein Foto, das nicht zum Bildschirmformat passt, mit einer unscharfen, vergrößerten Kopie desselben Fotos statt mit der Hintergrundfarbe. Nur für Fotos: Videos, Webseiten und YouTube behalten die Hintergrundfarbe.",
       "crossfade": "Überblendung",
       "crossfadeHint": "Weiche Überblendung zwischen den Medien",
       "transitionDuration": "Übergangsdauer (ms)",

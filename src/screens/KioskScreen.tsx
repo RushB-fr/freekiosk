@@ -361,6 +361,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [mediaPlayerShowControls, setMediaPlayerShowControls] = useState<boolean>(false);
   const [mediaPlayerFitMode, setMediaPlayerFitMode] = useState<MediaFitMode>('contain');
   const [mediaPlayerBgColor, setMediaPlayerBgColor] = useState<string>('#000000');
+  const [mediaPlayerBlurFill, setMediaPlayerBlurFill] = useState<boolean>(false);
   const [mediaPlayerTransition, setMediaPlayerTransition] = useState<boolean>(true);
   const [mediaPlayerTransitionDuration, setMediaPlayerTransitionDuration] = useState<number>(500);
   const [mediaPlayerMute, setMediaPlayerMute] = useState<boolean>(false);
@@ -2421,6 +2422,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         const mpShowControls = bool(K.MEDIA_PLAYER_SHOW_CONTROLS, false);
         const mpFitMode = (str(K.MEDIA_PLAYER_FIT_MODE) ?? 'contain') as MediaFitMode;
         const mpBgColor = str(K.MEDIA_PLAYER_BG_COLOR) ?? '#000000';
+        const mpBlurFill = bool(K.MEDIA_PLAYER_BLUR_FILL, false) === true;
         const mpTransition = bool(K.MEDIA_PLAYER_TRANSITION, true);
         const mpTransitionDuration = num(K.MEDIA_PLAYER_TRANSITION_DURATION, 500);
         const mpMute = bool(K.MEDIA_PLAYER_MUTE, false);
@@ -2439,6 +2441,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         setMediaPlayerShowControls(mpShowControls);
         setMediaPlayerFitMode(mpFitMode);
         setMediaPlayerBgColor(mpBgColor);
+        setMediaPlayerBlurFill(mpBlurFill);
         setMediaPlayerTransition(mpTransition);
         setMediaPlayerTransitionDuration(mpTransitionDuration);
         setMediaPlayerMute(mpMute);
@@ -3831,6 +3834,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
             showControls={mediaPlayerShowControls}
             fitMode={mediaPlayerFitMode}
             backgroundColor={mediaPlayerBgColor}
+            blurFill={mediaPlayerBlurFill}
             transitionEnabled={mediaPlayerTransition}
             transitionDuration={mediaPlayerTransitionDuration}
             muteVideo={mediaPlayerMute}

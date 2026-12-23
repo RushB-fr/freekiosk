@@ -234,6 +234,7 @@ export const KEYS = {
   MEDIA_PLAYER_SHOW_CONTROLS: '@kiosk_media_player_show_controls',
   MEDIA_PLAYER_FIT_MODE: '@kiosk_media_player_fit_mode',
   MEDIA_PLAYER_BG_COLOR: '@kiosk_media_player_bg_color',
+  MEDIA_PLAYER_BLUR_FILL: '@kiosk_media_player_blur_fill',
   MEDIA_PLAYER_TRANSITION: '@kiosk_media_player_transition',
   MEDIA_PLAYER_TRANSITION_DURATION: '@kiosk_media_player_transition_duration',
   MEDIA_PLAYER_MUTE: '@kiosk_media_player_mute',
@@ -732,6 +733,7 @@ export const StorageService = {
         KEYS.MEDIA_PLAYER_SHOW_CONTROLS,
         KEYS.MEDIA_PLAYER_FIT_MODE,
         KEYS.MEDIA_PLAYER_BG_COLOR,
+        KEYS.MEDIA_PLAYER_BLUR_FILL,
         KEYS.MEDIA_PLAYER_TRANSITION,
         KEYS.MEDIA_PLAYER_TRANSITION_DURATION,
         KEYS.MEDIA_PLAYER_MUTE,
@@ -3954,6 +3956,25 @@ export const StorageService = {
     }
   },
 
+  // Fill the bars around an image that does not match the screen with a blurred copy of it (#270)
+  saveMediaPlayerBlurFill: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.MEDIA_PLAYER_BLUR_FILL, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving media player blur fill:', error);
+    }
+  },
+
+  getMediaPlayerBlurFill: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.MEDIA_PLAYER_BLUR_FILL);
+      return value ? JSON.parse(value) === true : false;
+    } catch (error) {
+      console.error('Error getting media player blur fill:', error);
+      return false;
+    }
+  },
+
   saveMediaPlayerUnattended: async (value: boolean): Promise<void> => {
     try {
       await AsyncStorage.setItem(KEYS.MEDIA_PLAYER_UNATTENDED, JSON.stringify(value));
@@ -4349,6 +4370,7 @@ export const StorageService = {
           showControls: bool(KEYS.MEDIA_PLAYER_SHOW_CONTROLS),
           fitMode: str(KEYS.MEDIA_PLAYER_FIT_MODE, 'contain'),
           bgColor: str(KEYS.MEDIA_PLAYER_BG_COLOR, '#000000'),
+          blurFill: bool(KEYS.MEDIA_PLAYER_BLUR_FILL),
           transition: bool(KEYS.MEDIA_PLAYER_TRANSITION, true),
           transitionDuration: num(KEYS.MEDIA_PLAYER_TRANSITION_DURATION, 500),
           mute: bool(KEYS.MEDIA_PLAYER_MUTE),
@@ -4637,6 +4659,7 @@ export const StorageService = {
         set(KEYS.MEDIA_PLAYER_SHOW_CONTROLS, mp.showControls);
         set(KEYS.MEDIA_PLAYER_FIT_MODE, mp.fitMode);
         set(KEYS.MEDIA_PLAYER_BG_COLOR, mp.bgColor);
+        if (typeof mp.blurFill === 'boolean') set(KEYS.MEDIA_PLAYER_BLUR_FILL, mp.blurFill);
         set(KEYS.MEDIA_PLAYER_TRANSITION, mp.transition);
         set(KEYS.MEDIA_PLAYER_TRANSITION_DURATION, mp.transitionDuration);
         set(KEYS.MEDIA_PLAYER_MUTE, mp.mute);

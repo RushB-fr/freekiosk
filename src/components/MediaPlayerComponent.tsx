@@ -22,6 +22,8 @@ interface MediaPlayerComponentProps {
   showControls: boolean;
   fitMode: MediaFitMode;
   backgroundColor: string;
+  /** With the Contain fit mode, fill the bars around an image with a blurred copy of it (#270) */
+  blurFill?: boolean;
   transitionEnabled: boolean;
   transitionDuration: number;
   muteVideo: boolean;
@@ -47,6 +49,7 @@ const MediaPlayerComponent: React.FC<MediaPlayerComponentProps> = ({
   showControls,
   fitMode,
   backgroundColor,
+  blurFill = false,
   transitionEnabled,
   transitionDuration,
   muteVideo,
@@ -75,12 +78,13 @@ const MediaPlayerComponent: React.FC<MediaPlayerComponentProps> = ({
       showControls,
       fitMode,
       backgroundColor,
+      blurFill,
       transitionEnabled,
       transitionDuration,
       muteVideo,
       unattended,
     });
-  }, [items, autoPlay, loop, shuffle, imageDuration, showControls, fitMode, backgroundColor, transitionEnabled, transitionDuration, muteVideo, unattended]);
+  }, [items, autoPlay, loop, shuffle, imageDuration, showControls, fitMode, backgroundColor, blurFill, transitionEnabled, transitionDuration, muteVideo, unattended]);
 
   const handleMessage = useCallback((event: any) => {
     try {
@@ -149,6 +153,7 @@ export function generatePlayerHTML(settings: {
   showControls: boolean;
   fitMode: MediaFitMode;
   backgroundColor: string;
+  blurFill?: boolean;
   transitionEnabled: boolean;
   transitionDuration: number;
   muteVideo: boolean;
@@ -163,11 +168,14 @@ export function generatePlayerHTML(settings: {
     showControls,
     fitMode,
     backgroundColor,
+    blurFill = false,
     transitionEnabled,
     transitionDuration,
     muteVideo,
     unattended,
   } = settings;
+  // Only Contain leaves bars around an image; Cover and Fill use the whole screen
+  const blurFillOn = blurFill && fitMode === 'contain';
 
   // This goes inside a <script>: a title or an address holding "</script>" would end it and let its
   // author run code in the player, so "<" and the two line separators JavaScript reads as newlines
@@ -230,7 +238,13 @@ export function generatePlayerHTML(settings: {
     width: 100%; height: 100%;
     object-fit: ${fitMode};
     display: block;
+  }${blurFillOn ? `
+  /* Blurred copy of the image behind it, filling the bars (see addBlurFill) */
+  .media-slot canvas.blur-fill {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
   }
+  .media-slot img { position: relative; }` : ''}
   /* A page or a YouTube video: not interactive, so a tap reaches the player (secret gesture) */
   .media-slot iframe {
     width: 100%; height: 100%;
@@ -356,7 +370,8 @@ export function generatePlayerHTML(settings: {
     transitionEnabled: ${transitionEnabled},
     transitionDuration: ${transitionDuration},
     muteVideo: ${muteVideo},
-    unattended: ${unattended}
+    unattended: ${unattended},
+    blurFill: ${blurFillOn}
   };
   
   // DOM refs
@@ -583,6 +598,46 @@ export function generatePlayerHTML(settings: {
     stopProgress();
   }
   
+  // Fills the bars around an image that does not match the screen with a blurred, zoomed copy of
+  // it. The copy is drawn once, small (64 pixels wide) and blurred, into a canvas the page then
+  // stretches over the slot: the blur costs one small drawing per image, and showing or fading it
+  // afterwards costs no more than a plain image. A CSS blur over a full-screen layer would be
+  // computed again at every frame of a crossfade, too much for a low-end tablet.
+  // Images only: a video would need a new copy at every frame.
+  function addBlurFill(slot, img) {
+    if (!SETTINGS.blurFill) return;
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return;
+    var sw = slot.clientWidth || window.innerWidth;
+    var sh = slot.clientHeight || window.innerHeight;
+    // Same shape as the screen (within 1 %): no bars to fill
+    if (sw && sh && Math.abs(w / h - sw / sh) <= 0.01 * (sw / sh)) return;
+    try {
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      // Without canvas filters (WebView older than Chrome 52), an even smaller copy, softened by
+      // the stretching alone
+      var canBlur = typeof ctx.filter === 'string';
+      var cw = canBlur ? 64 : 16;
+      var ch = Math.max(1, Math.round(cw * h / w));
+      canvas.width = cw;
+      canvas.height = ch;
+      // Drawn a little larger than the canvas: a blur fades to transparent at the edges otherwise
+      var m = canBlur ? 6 : 0;
+      if (canBlur) ctx.filter = 'blur(3px)';
+      ctx.drawImage(img, -m, -m, cw + 2 * m, ch + 2 * m);
+      if (canBlur) ctx.filter = 'none';
+      // A little darker, so the photo stands out from its own copy
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(0, 0, cw, ch);
+      canvas.className = 'blur-fill';
+      slot.insertBefore(canvas, slot.firstChild);
+    } catch (e) {
+      // No fill, the background colour stays
+    }
+  }
+
   function getActiveSlot() { return activeSlot === 'A' ? slotA : slotB; }
   function getInactiveSlot() { return activeSlot === 'A' ? slotB : slotA; }
   
@@ -800,6 +855,7 @@ export function generatePlayerHTML(settings: {
       loaded = true;
       whenDecoded(img, function() {
         if (seq !== loadSeq) return;
+        addBlurFill(slot, img);
         hideLoading();
         if (first) showFirst(); else swapSlots();
         if (isPlaying) holdImage(dur);
@@ -807,6 +863,7 @@ export function generatePlayerHTML(settings: {
     }
 
     img.addEventListener('load', onLoad);
+    
     img.addEventListener('error', function() {
       if (seq !== loadSeq) return;
       hideLoading();

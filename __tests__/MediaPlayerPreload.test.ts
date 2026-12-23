@@ -80,7 +80,7 @@ return {
 };`;
   const fns = new Function(
     'SETTINGS', 'Image', 'setTimeout', 'clearTimeout', 'loadingEl', 'swapSlots', 'showFirst', 'holdImage',
-    'guard', 'showError', 'hideError', 'loadMedia', 'updateControls', body,
+    'guard', 'showError', 'hideError', 'loadMedia', 'updateControls', 'addBlurFill', body,
   )(
     all,
     function Image() { const img = new FakeImage(); images.push(img); return img; },
@@ -95,6 +95,7 @@ return {
     () => {},
     (i: number) => { calls.loaded.push(i); },
     () => {},
+    () => {}, // addBlurFill (#270), off here
   );
   return { fns, html, images, timers, calls, loadingEl, slot, slowMs };
 }

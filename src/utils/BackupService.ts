@@ -184,6 +184,7 @@ const BACKUP_KEYS = [
   '@kiosk_lockscreen_wifi_enabled',
   '@kiosk_media_player_autoplay',
   '@kiosk_media_player_bg_color',
+  '@kiosk_media_player_blur_fill',
   '@kiosk_media_player_fit_mode',
   '@kiosk_media_player_image_duration',
   '@kiosk_media_player_items',

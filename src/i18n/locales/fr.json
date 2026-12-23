@@ -92,6 +92,8 @@
       "fitFill": "Remplir (étire pour s'ajuster)",
       "bgColor": "Couleur de fond",
       "bgColorHint": "Couleur hexadécimale pour les zones non couvertes par le média (ex. #000000 pour noir)",
+      "blurFill": "Fond flou pour les photos",
+      "blurFillHint": "Remplit les bandes autour d'une photo qui n'a pas le format de l'écran avec une copie floutée et agrandie de la même photo, au lieu de la couleur de fond. Photos uniquement : les vidéos, les pages web et YouTube gardent la couleur de fond.",
       "crossfade": "Transition en fondu",
       "crossfadeHint": "Transition en fondu enchaîné entre les médias",
       "transitionDuration": "Durée de transition (ms)",

@@ -92,6 +92,8 @@
       "fitFill": "Kéo giãn (giãn ra cho vừa)",
       "bgColor": "Màu nền",
       "bgColorHint": "Mã màu hex cho những vùng không bị nội dung phủ (ví dụ: #000000 là màu đen)",
+      "blurFill": "Nền mờ cho ảnh",
+      "blurFillHint": "Lấp các dải trống quanh một bức ảnh không khớp tỷ lệ màn hình bằng một bản sao phóng to và làm mờ của chính bức ảnh đó, thay vì màu nền. Chỉ áp dụng cho ảnh: video, trang web và YouTube vẫn giữ màu nền.",
       "crossfade": "Chuyển cảnh mờ dần",
       "crossfadeHint": "Chuyển mượt giữa các mục bằng hiệu ứng mờ dần",
       "transitionDuration": "Thời gian chuyển cảnh (ms)",

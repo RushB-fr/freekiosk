@@ -192,6 +192,8 @@ interface GeneralTabProps {
   onMediaPlayerFitModeChange: (value: MediaFitMode) => void;
   mediaPlayerBgColor: string;
   onMediaPlayerBgColorChange: (value: string) => void;
+  mediaPlayerBlurFill: boolean;
+  onMediaPlayerBlurFillChange: (value: boolean) => void;
   mediaPlayerTransition: boolean;
   onMediaPlayerTransitionChange: (value: boolean) => void;
   mediaPlayerTransitionDuration: string;
@@ -334,6 +336,8 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   onMediaPlayerFitModeChange,
   mediaPlayerBgColor,
   onMediaPlayerBgColorChange,
+  mediaPlayerBlurFill,
+  onMediaPlayerBlurFillChange,
   mediaPlayerTransition,
   onMediaPlayerTransitionChange,
   mediaPlayerTransitionDuration,
@@ -660,6 +664,16 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
               value={mediaPlayerFitMode}
               onValueChange={(v) => onMediaPlayerFitModeChange(v as MediaFitMode)}
             />
+
+            {/* Only Contain leaves bars to fill: Cover and Fill use the whole screen */}
+            {mediaPlayerFitMode === 'contain' && (
+              <SettingsSwitch
+                label={t('general.displayOptions.blurFill')}
+                value={mediaPlayerBlurFill}
+                onValueChange={onMediaPlayerBlurFillChange}
+                hint={t('general.displayOptions.blurFillHint')}
+              />
+            )}
 
             <View style={styles.rotationSpacer} />
             <SettingsInput
