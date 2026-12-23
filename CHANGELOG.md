@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 📷 **Screensaver motion and proximity wake can be set over ADB** (#496): five new keys for the config intent and the `--es config` JSON, `screensaver_motion_enabled`, `screensaver_motion_sensitivity` (`low`, `medium`, `high`), `screensaver_motion_require_face`, `motion_camera_position` (`front`, `back`) and `screensaver_proximity_enabled`. They were the only screensaver settings that still had to be set by hand on each tablet. The camera permission is still granted on the device, as before. **Not verified on a device**: the keys join the same table as the other passthrough keys, but no provisioning run has checked each one in the UI. Requested by @jujules55.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22
