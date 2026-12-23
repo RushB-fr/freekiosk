@@ -28,6 +28,7 @@ export const KEYS = {
   ALLOW_HARDWARE_SCREENSHOT: '@kiosk_allow_hardware_screenshot',
   ALLOW_USB_DEBUG_DIALOG: '@kiosk_allow_usb_debug_dialog',
   ALLOW_NFC_TAGS: '@kiosk_allow_nfc_tags',
+  ALLOW_OVERVIEW: '@kiosk_allow_overview',
   WEB_NFC_ENABLED: '@kiosk_web_nfc_enabled',
   DEFAULT_LAUNCHER: '@kiosk_default_launcher',
   INTERCOM_MODE: '@kiosk_intercom_mode',
@@ -535,6 +536,27 @@ export const StorageService = {
     }
   },
 
+  // RECENTS IN MULTI-APP LOCK MODE (#378) - opt-in; default false. The native side adds the
+  // Overview button (and the Home button Android requires with it) to the lock task features
+  // when this is on and the kiosk runs in Multi-App mode (see LockTaskOverview.kt).
+  saveAllowOverview: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.ALLOW_OVERVIEW, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving allow overview:', error);
+    }
+  },
+
+  getAllowOverview: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.ALLOW_OVERVIEW);
+      return value ? JSON.parse(value) : false;
+    } catch (error) {
+      console.error('Error getting allow overview:', error);
+      return false;
+    }
+  },
+
   // #168: Web NFC is independent of Android's Lock Task tag dispatch (#254).
   saveWebNfcEnabled: async (value: boolean): Promise<void> => {
     await AsyncStorage.setItem(KEYS.WEB_NFC_ENABLED, JSON.stringify(value));
@@ -660,6 +682,7 @@ export const StorageService = {
         KEYS.ALLOW_HARDWARE_SCREENSHOT,
         KEYS.ALLOW_USB_DEBUG_DIALOG,
         KEYS.ALLOW_NFC_TAGS,
+        KEYS.ALLOW_OVERVIEW,
         KEYS.WEB_NFC_ENABLED,
         KEYS.SCREEN_LOCK_COMPAT,
         KEYS.BLOCK_FACTORY_RESET,
@@ -4340,6 +4363,7 @@ export const StorageService = {
         allowHardwareScreenshot: bool(KEYS.ALLOW_HARDWARE_SCREENSHOT),
         allowUsbDebugDialog: bool(KEYS.ALLOW_USB_DEBUG_DIALOG),
         allowNfcTags: bool(KEYS.ALLOW_NFC_TAGS),
+        allowOverview: bool(KEYS.ALLOW_OVERVIEW),
         webNfcEnabled: bool(KEYS.WEB_NFC_ENABLED),
         allowRemoteScreenshot: bool(KEYS.ALLOW_REMOTE_SCREENSHOT),
         defaultLauncher: bool(KEYS.DEFAULT_LAUNCHER),
@@ -4667,6 +4691,7 @@ export const StorageService = {
       set(KEYS.ALLOW_HARDWARE_SCREENSHOT, sec.allowHardwareScreenshot);
       set(KEYS.ALLOW_USB_DEBUG_DIALOG, sec.allowUsbDebugDialog);
       set(KEYS.ALLOW_NFC_TAGS, sec.allowNfcTags);
+      set(KEYS.ALLOW_OVERVIEW, sec.allowOverview);
       set(KEYS.WEB_NFC_ENABLED, sec.webNfcEnabled);
       set(KEYS.ALLOW_REMOTE_SCREENSHOT, sec.allowRemoteScreenshot);
       set(KEYS.DEFAULT_LAUNCHER, sec.defaultLauncher);

@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Gdy ta opcja jest włączona, każdy, kto może podłączyć komputer do urządzenia, zobaczy monit i może dotknąć Zezwól, co daje temu komputerowi dostęp ADB. Inne ekrany interfejsu systemu również nie są już blokowane. Wyłącz ją po zakończeniu.",
       "allowNfcTags": "Zezwalaj na tagi NFC w trybie blokady",
       "allowNfcTagsHint": "Android przekazuje zeskanowany tag NFC do jego aplikacji przez ekran systemowej usługi NFC, który tryb blokady zatrzymuje: tag otwierający aplikację (na przykład tag Home Assistant) nic wtedy nie robi. Włącz tę opcję, aby przepuścić ten ekran. Aplikacja otwierana przez tag również musi być dozwolona, jako aplikacja zarządzana. Działa od następnego uruchomienia trybu blokady.",
-      "allowNfcTagsWarning": "Gdy ta opcja jest włączona, systemowa usługa NFC może po zeskanowaniu tagu wyświetlać własne ekrany nad kioskiem (na przykład listę aplikacji lub prośbę o połączenie z Wi-Fi). Włączaj ją tylko wtedy, gdy kontrolujesz tagi i to, kto ma dostęp do urządzenia."
+      "allowNfcTagsWarning": "Gdy ta opcja jest włączona, systemowa usługa NFC może po zeskanowaniu tagu wyświetlać własne ekrany nad kioskiem (na przykład listę aplikacji lub prośbę o połączenie z Wi-Fi). Włączaj ją tylko wtedy, gdy kontrolujesz tagi i to, kto ma dostęp do urządzenia.",
+      "allowOverview": "Zezwalaj na ostatnie aplikacje w trybie wielu aplikacji",
+      "allowOverviewHint": "Pokazuje przycisk Ostatnie aplikacje (Przegląd) Androida podczas korzystania z aplikacji ekranu startowego trybu wielu aplikacji, aby można było przełączać się między dozwolonymi aplikacjami bez wracania przez ekran startowy. Android pozwala na Ostatnie aplikacje tylko razem z przyciskiem Ekran główny, więc ten przycisk także się pojawi. Niedozwolonych aplikacji nadal nie można otworzyć. Tylko Device Owner. Działa od następnego uruchomienia trybu blokady lub następnej aplikacji otwartej z ekranu startowego."
     },
     "volumeControl": {
       "volumeControl": "Sterowanie głośnością",

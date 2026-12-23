@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Finché è attiva, chiunque possa collegare un computer al dispositivo può vedere la richiesta e toccare Consenti, dando a quel computer l'accesso ADB. Inoltre le altre schermate dell'interfaccia di sistema non sono più bloccate. Disattivala quando hai finito.",
       "allowNfcTags": "Consenti i tag NFC in Modalità blocco",
       "allowNfcTagsHint": "Android passa un tag NFC letto alla sua app attraverso una schermata del servizio NFC di sistema, che la Modalità blocco impedisce: un tag che apre un'app (ad esempio un tag di Home Assistant) non fa nulla. Attivala per lasciar passare quella schermata. Anche l'app aperta dal tag deve essere consentita, come app gestita. Si applica al prossimo avvio della Modalità blocco.",
-      "allowNfcTagsWarning": "Finché è attiva, il servizio NFC di sistema può mostrare proprie schermate sopra il chiosco quando viene letto un tag (ad esempio un elenco di app o una richiesta di connessione Wi-Fi). Attivala solo se controlli i tag e chi può accedere al dispositivo."
+      "allowNfcTagsWarning": "Finché è attiva, il servizio NFC di sistema può mostrare proprie schermate sopra il chiosco quando viene letto un tag (ad esempio un elenco di app o una richiesta di connessione Wi-Fi). Attivala solo se controlli i tag e chi può accedere al dispositivo.",
+      "allowOverview": "Consenti le app recenti in modalità multi-app",
+      "allowOverviewHint": "Mostra il pulsante App recenti (Panoramica) di Android mentre si usano le app della schermata iniziale multi-app, per passare da un'app consentita all'altra senza tornare alla schermata iniziale. Android consente le App recenti solo insieme al pulsante Home, quindi compare anche il pulsante Home. Le app non consentite restano impossibili da aprire. Solo Device Owner. Si applica al prossimo avvio della modalità di blocco o alla prossima app aperta dalla schermata iniziale."
     },
     "volumeControl": {
       "volumeControl": "Controllo del volume",

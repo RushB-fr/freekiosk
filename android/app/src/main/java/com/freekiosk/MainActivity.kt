@@ -163,6 +163,7 @@ class MainActivity : ReactActivity() {
       "allow_hardware_screenshot" to "@kiosk_allow_hardware_screenshot",
       "allow_usb_debug_dialog" to "@kiosk_allow_usb_debug_dialog",
       "allow_nfc_tags" to "@kiosk_allow_nfc_tags",
+      "allow_overview" to "@kiosk_allow_overview",
       "web_nfc_enabled" to "@kiosk_web_nfc_enabled",
       "url_rotation_enabled" to "@kiosk_url_rotation_enabled",
       "url_rotation_list" to "@kiosk_url_rotation_list",
@@ -820,8 +821,12 @@ class MainActivity : ReactActivity() {
           lockTaskFeatures = lockTaskFeatures or DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD
         }
 
+        // #378: Recents in Multi-App mode (opt-in), with the HOME Android requires
+        val allowOverview = LockTaskOverview.isAllowed(this)
+        lockTaskFeatures = LockTaskOverview.applyTo(lockTaskFeatures, allowOverview)
+
         devicePolicyManager.setLockTaskFeatures(adminComponent, lockTaskFeatures)
-        DebugLog.d("MainActivity", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat (flags=$lockTaskFeatures)")
+        DebugLog.d("MainActivity", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat, overview=$allowOverview (flags=$lockTaskFeatures)")
       }
       
       // Safety net: force unmute audio streams after configuring lock task

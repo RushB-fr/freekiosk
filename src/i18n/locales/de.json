@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Solange diese Option aktiv ist, kann jeder, der einen Computer an das Gerät anschließen kann, die Abfrage sehen und auf Zulassen tippen, wodurch dieser Computer ADB-Zugriff erhält. Auch andere Bildschirme der Systemoberfläche sind dann nicht mehr blockiert. Schalte die Option wieder aus, wenn du fertig bist.",
       "allowNfcTags": "NFC-Tags im Sperrmodus zulassen",
       "allowNfcTagsHint": "Android übergibt einen gescannten NFC-Tag über einen Bildschirm des System-NFC-Dienstes an die zugehörige App, und der Sperrmodus blockiert diesen: Ein Tag, der eine App öffnet (zum Beispiel ein Home-Assistant-Tag), bewirkt dann nichts. Schalten Sie dies ein, um diesen Bildschirm durchzulassen. Die App, die der Tag öffnet, muss ebenfalls erlaubt sein, als verwaltete App. Gilt ab dem nächsten Start des Sperrmodus.",
-      "allowNfcTagsWarning": "Solange dies aktiv ist, kann der System-NFC-Dienst beim Scannen eines Tags eigene Bildschirme über dem Kiosk anzeigen (zum Beispiel eine App-Liste oder eine WLAN-Verbindungsanfrage). Aktivieren Sie es nur, wenn Sie die Tags und den Zugang zum Gerät kontrollieren."
+      "allowNfcTagsWarning": "Solange dies aktiv ist, kann der System-NFC-Dienst beim Scannen eines Tags eigene Bildschirme über dem Kiosk anzeigen (zum Beispiel eine App-Liste oder eine WLAN-Verbindungsanfrage). Aktivieren Sie es nur, wenn Sie die Tags und den Zugang zum Gerät kontrollieren.",
+      "allowOverview": "Letzte Apps im Multi-App-Modus erlauben",
+      "allowOverviewHint": "Zeigt die Android-Taste „Letzte Apps“ (Übersicht), während die Apps des Multi-App-Startbildschirms genutzt werden, damit zwischen den erlaubten Apps gewechselt werden kann, ohne über den Startbildschirm zurückzugehen. Android erlaubt „Letzte Apps“ nur zusammen mit der Home-Taste, daher erscheint auch die Home-Taste. Nicht erlaubte Apps lassen sich weiterhin nicht öffnen. Nur mit Device Owner. Gilt ab dem nächsten Start des Sperrmodus oder der nächsten vom Startbildschirm geöffneten App."
     },
     "volumeControl": {
       "volumeControl": "Lautstärkeregelung",

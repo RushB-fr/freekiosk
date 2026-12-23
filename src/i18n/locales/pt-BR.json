@@ -516,7 +516,9 @@
       "allowUsbDebugDialogWarning": "Enquanto isto estiver ligado, qualquer pessoa que conectar um computador ao dispositivo pode ver o aviso e tocar em Permitir, o que dá a esse computador acesso ADB. As outras telas da interface do sistema também deixam de ser bloqueadas. Desligue quando terminar.",
       "allowNfcTags": "Permitir tags NFC no Modo Bloqueio",
       "allowNfcTagsHint": "O Android entrega uma tag NFC lida ao seu app por uma tela do serviço NFC do sistema, que o Modo Bloqueio impede: uma tag que abre um app (por exemplo uma tag do Home Assistant) então não faz nada. Ative para deixar essa tela passar. O app aberto pela tag também precisa estar permitido, como app gerenciado. Vale a partir da próxima vez que o Modo Bloqueio iniciar.",
-      "allowNfcTagsWarning": "Enquanto isto estiver ligado, o serviço NFC do sistema pode mostrar telas próprias sobre o quiosque quando uma tag é lida (por exemplo uma lista de apps ou um pedido de conexão Wi-Fi). Ative só se você controla as tags e quem pode acessar o dispositivo."
+      "allowNfcTagsWarning": "Enquanto isto estiver ligado, o serviço NFC do sistema pode mostrar telas próprias sobre o quiosque quando uma tag é lida (por exemplo uma lista de apps ou um pedido de conexão Wi-Fi). Ative só se você controla as tags e quem pode acessar o dispositivo.",
+      "allowOverview": "Permitir apps recentes no modo multiapp",
+      "allowOverviewHint": "Mostra o botão Recentes (Visão geral) do Android enquanto os apps da tela inicial multiapp estão em uso, para alternar entre os apps permitidos sem voltar pela tela inicial. O Android só permite Recentes junto com o botão Início, então o botão Início também aparece. Apps não permitidos continuam sem poder ser abertos. Somente Device Owner. Vale a partir do próximo início do modo de bloqueio ou do próximo app aberto pela tela inicial."
     },
     "volumeControl": {
       "volumeControl": "Controle de volume",
