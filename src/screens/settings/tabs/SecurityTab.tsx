@@ -47,6 +47,10 @@ interface SecurityTabProps {
   onAllowUsbDebugDialogChange: (value: boolean) => void;
   allowNfcTags: boolean;
   onAllowNfcTagsChange: (value: boolean) => void;
+  /** 'multi' when the external app mode is the Multi-App home grid (#378) */
+  externalAppMode?: 'single' | 'multi';
+  allowOverview: boolean;
+  onAllowOverviewChange: (value: boolean) => void;
   webNfcEnabled: boolean;
   onWebNfcEnabledChange: (value: boolean) => void;
   
@@ -146,6 +150,9 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   onAllowUsbDebugDialogChange,
   allowNfcTags,
   onAllowNfcTagsChange,
+  externalAppMode = 'single',
+  allowOverview,
+  onAllowOverviewChange,
   webNfcEnabled,
   onWebNfcEnabledChange,
   allowNotifications,
@@ -327,6 +334,19 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
                   {t('security.lockMode.allowNfcTagsWarning')}
                 </Text>
               </SettingsInfoBox>
+            )}
+            {/* Recents in Multi-App mode (#378): only meaningful with several apps to switch between */}
+            {displayMode === 'external_app' && externalAppMode === 'multi' && (
+              <>
+                <View style={styles.divider} />
+                <SettingsSwitch
+                  label={t('security.lockMode.allowOverview')}
+                  icon="apps"
+                  hint={t('security.lockMode.allowOverviewHint')}
+                  value={allowOverview}
+                  onValueChange={onAllowOverviewChange}
+                />
+              </>
             )}
           </>
         )}

@@ -93,7 +93,11 @@ class AppLauncherModule(reactContext: ReactApplicationContext) : ReactContextBas
                                         if (screenLockCompat) {
                                             lockTaskFeatures = lockTaskFeatures or android.app.admin.DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD
                                         }
-                                        DebugLog.d("AppLauncherModule", "Lock task features: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat (flags=$lockTaskFeatures)")
+                                        // #378: keep Recents when re-applying the features to open an app
+                                        // from the Multi-App home screen (same opt-in as MainActivity/KioskModule)
+                                        val allowOverview = LockTaskOverview.isAllowed(reactApplicationContext)
+                                        lockTaskFeatures = LockTaskOverview.applyTo(lockTaskFeatures, allowOverview)
+                                        DebugLog.d("AppLauncherModule", "Lock task features: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat, overview=$allowOverview (flags=$lockTaskFeatures)")
                                     } catch (e: Exception) {
                                         DebugLog.d("AppLauncherModule", "Could not read settings, using GLOBAL_ACTIONS default: ${e.message}")
                                     }

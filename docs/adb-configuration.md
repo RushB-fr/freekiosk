@@ -164,6 +164,8 @@ adb shell am start -n com.freekiosk/.MainActivity [OPTIONS]
 |-----------|------|-------------|
 | `--es external_app_mode "multi"` | String | App mode: `single` (default, classic) or `multi` (home screen grid) |
 | `--es managed_apps '[...]'` | String (JSON) | JSON array of managed apps (see format below) |
+| `--ez multi_app_home_button true` | Boolean | Show a floating Home button over the managed app in front; one tap goes back to the home screen grid, no PIN (off by default, Multi-App mode only, needs the permission to draw over other apps, applies the next time an app is opened from the home screen) |
+| `--es multi_app_home_button_position "bottom-left"` | String | Corner of that Home button: `top-left`, `top-right`, `bottom-left` (default), `bottom-right` |
 
 **Managed Apps JSON Format:**
 
@@ -177,6 +179,8 @@ Each app in the array supports these fields:
 | `launchOnBoot` | Boolean | `false` | Auto-launch on device boot |
 | `keepAlive` | Boolean | `false` | Monitor and restart if app crashes |
 | `allowAccessibility` | Boolean | `false` | Whitelist app's accessibility services |
+| `customLabel` | String | Android label | Name under the app on the multi-app home grid, up to 40 characters |
+| `customIcon` | String | Android icon | Image on the multi-app home grid: an `https://` (or `http://`) address, or a `file:///` path readable by FreeKiosk |
 
 > **Note**: Uninstalled packages in the list are silently skipped with a warning in logcat.
 
@@ -250,6 +254,7 @@ Every key below is a straight passthrough: the value you pass is stored as-is.
 | `--ez allow_usb_debug_dialog true` | Let the "Allow USB debugging?" prompt appear while Lock Mode is on (Device Owner only, off by default, applies the next time Lock Mode starts; see [the troubleshooting entry](#-the-allow-usb-debugging-prompt-does-not-appear-in-lock-mode)) |
 | `--ez web_nfc_enabled true` | Let the configured HTTPS site request Web NFC access. The dialog offers one-page or persistent approval per origin. This flag does not grant permission. Off by default and independent of Lock Mode |
 | `--ez allow_nfc_tags true` | Let the system NFC service relay a scanned NFC tag to its app while Lock Mode is on, for example a Home Assistant tag (Device Owner only, off by default, applies the next time Lock Mode starts). The app the tag opens must be allowed too, as a managed app. Every screen of the NFC service can then appear over the kiosk |
+| `--ez allow_overview true` | Show Android's Recents (Overview) button in Multi-App mode while Lock Mode is on, to switch between the managed apps (Device Owner only, off by default, applies the next time Lock Mode starts or an app is opened from the home screen). Android only allows it with the Home button, so the Home button appears too. Ignored in single-app and web modes |
 | `--ez keep_screen_on true` | Keep the display awake |
 | `--ez auto_wake_on_screen_off true` | Wake the screen again by itself when something turns it off (Settings > Display > Auto Wake on Screen Off); off by default |
 | `--ez pause_page_screen_off true` | Pause the page's own activity (timers, image fetching) while the screen is really off; off by default. A screen-off command, a lock, the power button or a schedule counts, a dimmed screensaver does not |
@@ -327,6 +332,11 @@ adb shell "am start -n com.freekiosk/.MainActivity --es pin YOUR_PIN --ez url_pl
 | `--es screen_scheduler_wake_duration "10"` | After a touch wakes it, the screen stays on until untouched this many **minutes** (default `10`) |
 | `--es screensaver_delay "300000"` | Inactivity before the screensaver, in **milliseconds** (`300000` = 5 minutes; `300` would be 0.3 s) |
 | `--es screensaver_brightness "0"` | Brightness while the screensaver is showing |
+| `--ez screensaver_motion_enabled true` | Wake from the screensaver when the camera sees motion (the camera permission is still granted on the device) |
+| `--es screensaver_motion_sensitivity "medium"` | Motion sensitivity: `low`, `medium` or `high` |
+| `--ez screensaver_motion_require_face true` | Only wake when a face is seen, not on any motion |
+| `--es motion_camera_position "front"` | Camera used for motion detection: `front` or `back` |
+| `--ez screensaver_proximity_enabled true` | Wake from the screensaver when the proximity sensor detects an approach |
 
 **Screen scheduler rule format**
 

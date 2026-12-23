@@ -163,6 +163,9 @@ class MainActivity : ReactActivity() {
       "allow_hardware_screenshot" to "@kiosk_allow_hardware_screenshot",
       "allow_usb_debug_dialog" to "@kiosk_allow_usb_debug_dialog",
       "allow_nfc_tags" to "@kiosk_allow_nfc_tags",
+      "multi_app_home_button" to "@kiosk_multi_app_home_button",
+      "multi_app_home_button_position" to "@kiosk_multi_app_home_button_position",
+      "allow_overview" to "@kiosk_allow_overview",
       "web_nfc_enabled" to "@kiosk_web_nfc_enabled",
       "url_rotation_enabled" to "@kiosk_url_rotation_enabled",
       "url_rotation_list" to "@kiosk_url_rotation_list",
@@ -199,6 +202,11 @@ class MainActivity : ReactActivity() {
       "screensaver_enabled" to "@screensaver_enabled",
       "screensaver_delay" to "@screensaver_inactivity_delay",
       "screensaver_brightness" to "@screensaver_brightness",
+      "screensaver_motion_enabled" to "@screensaver_motion_enabled",
+      "screensaver_motion_sensitivity" to "@screensaver_motion_sensitivity",
+      "screensaver_motion_require_face" to "@screensaver_motion_require_face",
+      "screensaver_proximity_enabled" to "@screensaver_proximity_enabled",
+      "motion_camera_position" to "@motion_camera_position",
       "rest_api_enabled" to "@kiosk_rest_api_enabled",
       "rest_api_port" to "@kiosk_rest_api_port",
       "rest_api_key" to "@kiosk_rest_api_key",
@@ -819,8 +827,12 @@ class MainActivity : ReactActivity() {
           lockTaskFeatures = lockTaskFeatures or DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD
         }
 
+        // #378: Recents in Multi-App mode (opt-in), with the HOME Android requires
+        val allowOverview = LockTaskOverview.isAllowed(this)
+        lockTaskFeatures = LockTaskOverview.applyTo(lockTaskFeatures, allowOverview)
+
         devicePolicyManager.setLockTaskFeatures(adminComponent, lockTaskFeatures)
-        DebugLog.d("MainActivity", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat (flags=$lockTaskFeatures)")
+        DebugLog.d("MainActivity", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat, overview=$allowOverview (flags=$lockTaskFeatures)")
       }
       
       // Safety net: force unmute audio streams after configuring lock task
@@ -897,6 +909,8 @@ class MainActivity : ReactActivity() {
 
   override fun onPause() {
     super.onPause()
+    // #380: another activity (a managed app) takes the front: the Multi-App Home button may show
+    OverlayService.setFreeKioskInFront(false)
     cookieFlushHandler.removeCallbacks(cookieFlushRunnable)
     flushCookies()
     // Still visible here, so still allowed to start the camera service: this is the moment an
@@ -906,6 +920,8 @@ class MainActivity : ReactActivity() {
 
   override fun onResume() {
     super.onResume()
+    // #380: FreeKiosk is in front: no Multi-App Home button over its own screens
+    OverlayService.setFreeKioskInFront(true)
     // #215: never leave the page frozen if the screen-on broadcast was missed.
     if (pageTimersPaused) setPageTimersPaused(false)
     // A wake interrupted by a restart never cancelled its notification.
@@ -1817,6 +1833,26 @@ class MainActivity : ReactActivity() {
   }
 
   /**
+   * Keep the optional grid name and icon of a managed app given over ADB (#343). Same rules
+   * as normalizeCustomLabel / normalizeCustomIcon in src/types/managedApps.ts, which the app
+   * applies again when it reads the list: name trimmed and cut to 40 characters, icon a
+   * file://, http:// or https:// address. Anything else is left out.
+   */
+  private fun copyManagedAppCustomization(from: org.json.JSONObject, to: org.json.JSONObject) {
+    if (from.has("customLabel") && !from.isNull("customLabel")) {
+      val label = from.optString("customLabel", "").trim().take(40).trim()
+      if (label.isNotEmpty()) to.put("customLabel", label)
+    }
+    if (from.has("customIcon") && !from.isNull("customIcon")) {
+      val icon = from.optString("customIcon", "").trim()
+      val scheme = icon.substringBefore("://", "").lowercase()
+      if (icon.length <= 2048 && scheme in setOf("file", "http", "https") && icon.none { it.isWhitespace() }) {
+        to.put("customIcon", icon)
+      }
+    }
+  }
+
+  /**
    * Read all managed app package names from AsyncStorage.
    * Used to add them to the lock task whitelist.
    */
@@ -2230,6 +2266,7 @@ class MainActivity : ReactActivity() {
             validApp.put("launchOnBoot", appObj.optBoolean("launchOnBoot", false))
             validApp.put("keepAlive", appObj.optBoolean("keepAlive", false))
             validApp.put("allowAccessibility", appObj.optBoolean("allowAccessibility", false))
+            copyManagedAppCustomization(appObj, validApp)
             validatedApps.put(validApp)
             android.util.Log.i("FreeKiosk-ADB", "Managed app added: $pkg ($displayName)")
           } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
@@ -2559,6 +2596,7 @@ class MainActivity : ReactActivity() {
             validApp.put("launchOnBoot", appObj.optBoolean("launchOnBoot", false))
             validApp.put("keepAlive", appObj.optBoolean("keepAlive", false))
             validApp.put("allowAccessibility", appObj.optBoolean("allowAccessibility", false))
+            copyManagedAppCustomization(appObj, validApp)
             validatedApps.put(validApp)
           } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
             android.util.Log.w("FreeKiosk-ADB", "JSON config: managed app not installed, skipping: $pkg")
