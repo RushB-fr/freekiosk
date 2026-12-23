@@ -1135,6 +1135,8 @@
       "removeAppMessage": "„{{name}}“ aus den Verwalteten Apps entfernen?",
       "cancel": "Abbrechen",
       "remove": "Entfernen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
       "showOnHomeScreen": "Auf dem Startbildschirm anzeigen",
       "showOnHomeScreenHint": "Diese App auf dem Startbildschirm des Kiosks anzeigen",
       "launchOnBoot": "Beim Start öffnen",

@@ -1135,6 +1135,8 @@
       "removeAppMessage": "Xóa \"{{name}}\" khỏi danh sách ứng dụng được quản lý?",
       "cancel": "Hủy",
       "remove": "Xóa",
+      "moveUp": "Di chuyển lên",
+      "moveDown": "Di chuyển xuống",
       "showOnHomeScreen": "Hiển thị trên màn hình chính",
       "showOnHomeScreenHint": "Hiển thị ứng dụng này trên màn hình chính của kiosk",
       "launchOnBoot": "Khởi chạy khi khởi động máy",

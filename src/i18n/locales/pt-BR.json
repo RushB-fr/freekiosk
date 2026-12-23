@@ -1135,6 +1135,8 @@
       "removeAppMessage": "Remover \"{{name}}\" dos apps gerenciados?",
       "cancel": "Cancelar",
       "remove": "Remover",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
       "showOnHomeScreen": "Mostrar na tela inicial",
       "showOnHomeScreenHint": "Exibir este app na tela inicial do quiosque",
       "launchOnBoot": "Abrir ao ligar",

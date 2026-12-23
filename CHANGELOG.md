@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- 📷 **Screensaver motion and proximity wake can be set over ADB** (#496): five new keys for the config intent and the `--es config` JSON, `screensaver_motion_enabled`, `screensaver_motion_sensitivity` (`low`, `medium`, `high`), `screensaver_motion_require_face`, `motion_camera_position` (`front`, `back`) and `screensaver_proximity_enabled`. They were the only screensaver settings that still had to be set by hand on each tablet. The camera permission is still granted on the device, as before. **Not verified on a device**: the keys join the same table as the other passthrough keys, but no provisioning run has checked each one in the UI. Requested by @jujules55.
+- ↕️ **Choose the order of the apps on the multi-app home screen (#513).** In Settings > General, External App in Multi App mode, each managed app has move up / move down arrows; the home grid shows the apps in that order (until now, the order they were added). FreeKiosk Cloud's config editor gets the same arrows (freekiosk-cloud#470) and the order it sends is the one the grid uses. Tried on an Android 15 emulator (arrows in the settings, grid order); not yet on a tablet.
+- 📷 **Screensaver motion and proximity wake can be set over ADB** (#496): five new keys for the config intent and the `--es config` JSON, `screensaver_motion_enabled`, `screensaver_motion_sensitivity` (`low`, `medium`, `high`), `screensaver_motion_require_face`, `motion_camera_position` (`front`, `back`) and `screensaver_proximity_enabled`. They were the only screensaver settings that still had to be set by hand on each tablet. The camera permission is still granted on the device, as before. Checked on an Android 15 emulator (each key stored as expected); not yet on a tablet. Requested by @jujules55.
 
 ***
 

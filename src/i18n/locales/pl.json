@@ -1135,6 +1135,8 @@
       "removeAppMessage": "Usunąć „{{name}}” z zarządzanych aplikacji?",
       "cancel": "Anuluj",
       "remove": "Usuń",
+      "moveUp": "Przenieś w górę",
+      "moveDown": "Przenieś w dół",
       "showOnHomeScreen": "Pokaż na ekranie głównym",
       "showOnHomeScreenHint": "Wyświetlaj tę aplikację na ekranie głównym kiosku",
       "launchOnBoot": "Uruchamiaj przy starcie",

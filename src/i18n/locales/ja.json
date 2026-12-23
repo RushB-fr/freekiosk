@@ -1135,6 +1135,8 @@
       "removeAppMessage": "「{{name}}」を管理対象アプリから削除しますか？",
       "cancel": "キャンセル",
       "remove": "削除",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
       "showOnHomeScreen": "ホーム画面に表示",
       "showOnHomeScreenHint": "このアプリをキオスクのホーム画面に表示します",
       "launchOnBoot": "起動時に開始",

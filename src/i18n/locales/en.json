@@ -1135,6 +1135,8 @@
       "removeAppMessage": "Remove \"{{name}}\" from managed apps?",
       "cancel": "Cancel",
       "remove": "Remove",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
       "showOnHomeScreen": "Show on Home Screen",
       "showOnHomeScreenHint": "Display this app on the kiosk home screen",
       "launchOnBoot": "Launch on Boot",
