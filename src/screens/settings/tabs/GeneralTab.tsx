@@ -924,6 +924,8 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
                 managedApps={managedApps}
                 onManagedAppsChange={onManagedAppsChange}
                 isDeviceOwner={isDeviceOwner}
+                showReorder
+                showCustomize
               />
             </SettingsSection>
           )}

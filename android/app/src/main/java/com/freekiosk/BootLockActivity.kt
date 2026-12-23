@@ -237,8 +237,11 @@ class BootLockActivity : Activity() {
                     // Android requires HOME when NOTIFICATIONS is enabled.
                     features = features or DevicePolicyManager.LOCK_TASK_FEATURE_HOME
                 }
+                // #378: Recents in Multi-App mode (opt-in), with the HOME Android requires
+                val allowOverview = LockTaskOverview.isAllowed(this)
+                features = LockTaskOverview.applyTo(features, allowOverview)
                 dpm.setLockTaskFeatures(admin, features)
-                DebugLog.d(TAG, "Lock-task features at boot: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo (flags=$features)")
+                DebugLog.d(TAG, "Lock-task features at boot: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, overview=$allowOverview (flags=$features)")
             }
 
             startLockTask()
