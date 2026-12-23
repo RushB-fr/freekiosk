@@ -25,6 +25,8 @@
     <string name="channel_overlay_name">Superposición de FreeKiosk</string>
     <string name="channel_overlay_description">Servicio de superposición para el modo de app externa</string>
     <string name="notification_overlay">Modo de app externa activo</string>
+    <!-- Multi-App Home button over the managed apps (#380), read by accessibility services -->
+    <string name="overlay_home_button">Volver a la pantalla de inicio</string>
 
     <string name="channel_wake_name">Activación de pantalla</string>
     <string name="notification_wake">Activando la pantalla</string>

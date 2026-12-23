@@ -59,6 +59,7 @@ import { ScreenScheduleRule, DEFAULT_WAKE_DURATION_MINUTES, parseWakeDurationMin
 import { useScheduleInteractionWhileMounted } from '../../utils/scheduleInteraction';
 import { ManagedApp } from '../../types/managedApps';
 import { DEFAULT_MULTI_APP_APPEARANCE, MultiAppAppearance, isHexColor } from '../../types/multiAppAppearance';
+import { DEFAULT_HOME_BUTTON_POSITION, HomeButtonPosition } from '../../utils/multiAppHomeButton';
 import { MediaItem, MediaFitMode, generateMediaItemId, detectMediaType } from '../../types/mediaPlayer';
 import FilePickerModule from '../../utils/FilePickerModule';
 import { normalizeLocalFileInput, isLocalDocumentUrl, needsAllFilesAccess } from '../../utils/localFileUrl';
@@ -155,6 +156,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [managedApps, setManagedApps] = useState<ManagedApp[]>([]);
   const [externalAppMode, setExternalAppMode] = useState<'single' | 'multi'>('single');
   const [multiAppAppearance, setMultiAppAppearance] = useState<MultiAppAppearance>({ ...DEFAULT_MULTI_APP_APPEARANCE });
+  const [multiAppHomeButton, setMultiAppHomeButton] = useState<boolean>(false);
+  const [multiAppHomeButtonPosition, setMultiAppHomeButtonPosition] = useState<HomeButtonPosition>(DEFAULT_HOME_BUTTON_POSITION);
   const [statusBarEnabled, setStatusBarEnabled] = useState<boolean>(false);
   const [statusBarOnOverlay, setStatusBarOnOverlay] = useState<boolean>(true);
   const [statusBarOnReturn, setStatusBarOnReturn] = useState<boolean>(true);
@@ -173,7 +176,9 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [allowHardwareScreenshot, setAllowHardwareScreenshot] = useState<boolean>(false);
   const [allowUsbDebugDialog, setAllowUsbDebugDialog] = useState<boolean>(false);
   const [allowNfcTags, setAllowNfcTags] = useState<boolean>(false);
+  const [allowOverview, setAllowOverview] = useState<boolean>(false);
   const [webNfcEnabled, setWebNfcEnabled] = useState(false);
+  const [allowIntentLinks, setAllowIntentLinks] = useState(false); // #149
   const [allowNotifications, setAllowNotifications] = useState<boolean>(false);
   const [allowSystemInfo, setAllowSystemInfo] = useState<boolean>(false);
   const [returnMode, setReturnMode] = useState<string>('tap_anywhere');
@@ -667,7 +672,9 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedAllowHardwareScreenshot = await StorageService.getAllowHardwareScreenshot();
     const savedAllowUsbDebugDialog = await StorageService.getAllowUsbDebugDialog();
     const savedAllowNfcTags = await StorageService.getAllowNfcTags();
+    const savedAllowOverview = await StorageService.getAllowOverview();
     const savedWebNfcEnabled = await StorageService.getWebNfcEnabled();
+    const savedAllowIntentLinks = await StorageService.getAllowIntentLinks();
     const savedAllowNotifications = await StorageService.getAllowNotifications();
     const savedAllowSystemInfo = await StorageService.getAllowSystemInfo();
     const savedReturnMode = await StorageService.getReturnMode();
@@ -725,6 +732,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedExternalAppMode = await StorageService.getExternalAppMode();
     setExternalAppMode(savedExternalAppMode);
     setMultiAppAppearance(await StorageService.getMultiAppAppearance());
+    setMultiAppHomeButton(await StorageService.getMultiAppHomeButton());
+    setMultiAppHomeButtonPosition(await StorageService.getMultiAppHomeButtonPosition());
 
     setOverlayButtonVisible(savedOverlayButtonVisible);
     setPinMaxAttempts(savedPinMaxAttempts);
@@ -753,7 +762,9 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setAllowHardwareScreenshot(savedAllowHardwareScreenshot);
     setAllowUsbDebugDialog(savedAllowUsbDebugDialog);
     setAllowNfcTags(savedAllowNfcTags);
+    setAllowOverview(savedAllowOverview);
     setWebNfcEnabled(savedWebNfcEnabled);
+    setAllowIntentLinks(savedAllowIntentLinks);
     setAllowNotifications(savedAllowNotifications);
     setAllowSystemInfo(savedAllowSystemInfo);
     setReturnMode(savedReturnMode);
@@ -1740,6 +1751,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveExternalAppPackage(externalAppPackage);
     await StorageService.saveExternalAppMode(externalAppMode);
     await StorageService.saveMultiAppAppearance(multiAppAppearance);
+    await StorageService.saveMultiAppHomeButton(multiAppHomeButton);
+    await StorageService.saveMultiAppHomeButtonPosition(multiAppHomeButtonPosition);
     await StorageService.saveAutoRelaunchApp(autoRelaunchApp);
     await StorageService.saveManagedApps(managedApps);
     await StorageService.saveOverlayButtonVisible(overlayButtonVisible);
@@ -1786,7 +1799,9 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveAllowHardwareScreenshot(allowHardwareScreenshot);
     await StorageService.saveAllowUsbDebugDialog(allowUsbDebugDialog);
     await StorageService.saveAllowNfcTags(allowNfcTags);
+    await StorageService.saveAllowOverview(allowOverview);
     await StorageService.saveWebNfcEnabled(webNfcEnabled);
+    await StorageService.saveAllowIntentLinks(allowIntentLinks);
     await StorageService.saveAllowNotifications(allowNotifications);
     await StorageService.saveAllowSystemInfo(allowSystemInfo);
     await StorageService.saveReturnMode(returnMode);
@@ -2018,6 +2033,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               setExternalAppPackage('');
               setExternalAppMode('single');
               setMultiAppAppearance({ ...DEFAULT_MULTI_APP_APPEARANCE });
+              setMultiAppHomeButton(false);
+              setMultiAppHomeButtonPosition(DEFAULT_HOME_BUTTON_POSITION);
               setAutoRelaunchApp(true);
               setOverlayButtonVisible(false);
               setStatusBarEnabled(false);
@@ -2192,6 +2209,10 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onManagedAppsChange={setManagedApps}
             multiAppAppearance={multiAppAppearance}
             onMultiAppAppearanceChange={setMultiAppAppearance}
+            multiAppHomeButton={multiAppHomeButton}
+            onMultiAppHomeButtonChange={setMultiAppHomeButton}
+            multiAppHomeButtonPosition={multiAppHomeButtonPosition}
+            onMultiAppHomeButtonPositionChange={setMultiAppHomeButtonPosition}
             externalAppMode={externalAppMode}
             onExternalAppModeChange={setExternalAppMode}
             hasOverlayPermission={hasOverlayPermission}
@@ -2500,8 +2521,13 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onAllowUsbDebugDialogChange={setAllowUsbDebugDialog}
             allowNfcTags={allowNfcTags}
             onAllowNfcTagsChange={setAllowNfcTags}
+            externalAppMode={externalAppMode}
+            allowOverview={allowOverview}
+            onAllowOverviewChange={setAllowOverview}
             webNfcEnabled={webNfcEnabled}
             onWebNfcEnabledChange={setWebNfcEnabled}
+            allowIntentLinks={allowIntentLinks}
+            onAllowIntentLinksChange={setAllowIntentLinks}
             allowNotifications={allowNotifications}
             onAllowNotificationsChange={setAllowNotifications}
             allowSystemInfo={allowSystemInfo}

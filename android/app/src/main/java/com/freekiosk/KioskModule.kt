@@ -778,8 +778,13 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                                     lockTaskFeatures = lockTaskFeatures or DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD
                                 }
 
+                                // #378: Recents in Multi-App mode (opt-in), with the HOME Android requires.
+                                // Read from storage here: the settings screen saves before it calls this.
+                                val allowOverview = LockTaskOverview.isAllowed(reactApplicationContext)
+                                lockTaskFeatures = LockTaskOverview.applyTo(lockTaskFeatures, allowOverview)
+
                                 dpm.setLockTaskFeatures(adminComponent, lockTaskFeatures)
-                                android.util.Log.d("KioskModule", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat (flags=$lockTaskFeatures)")
+                                android.util.Log.d("KioskModule", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat, overview=$allowOverview (flags=$lockTaskFeatures)")
                             }
 
                             dpm.setLockTaskPackages(adminComponent, uniqueWhitelist.toTypedArray())
@@ -1711,6 +1716,16 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     /**
      * Cancel all scheduled screen wake/sleep alarms.
      */
+    /**
+     * #149: opens an intent: URI (see IntentUriLauncher). [fromWebPage] is true for a link in
+     * the kiosk page, which may not name an exact activity. Resolves the answer as a JSON string.
+     */
+    @ReactMethod
+    fun openIntentUri(uri: String, fromWebPage: Boolean, promise: Promise) {
+        val source = if (fromWebPage) IntentUriLauncher.Source.WEB_PAGE else IntentUriLauncher.Source.REMOTE
+        promise.resolve(IntentUriLauncher.open(reactApplicationContext, uri, source).toString())
+    }
+
     @ReactMethod
     fun cancelScheduledScreenAlarms(promise: Promise) {
         try {
@@ -1743,6 +1758,15 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             android.util.Log.e("KioskModule", "Failed to cancel alarms: ${e.message}")
             promise.reject("ERROR", "Failed to cancel alarms: ${e.message}")
         }
+    }
+
+    /**
+     * #312: re-reads the scheduled reboot settings from storage and arms or cancels the alarm.
+     * Resolves with the armed time in ms, 0 when nothing is armed. See ScheduledReboot.
+     */
+    @ReactMethod
+    fun armScheduledReboot(promise: Promise) {
+        promise.resolve(ScheduledReboot.arm(reactApplicationContext).toDouble())
     }
 
     /**
@@ -2167,6 +2191,9 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             @Suppress("DEPRECATION") (android.os.Build.SERIAL ?: ""))
         map.putLong("uptimeSeconds", android.os.SystemClock.elapsedRealtime() / 1000)
         map.putString("androidId", androidId(reactApplicationContext) ?: "")
+        // #442: Device Owner only, "" when unavailable (see DeviceIdentifiers)
+        map.putString("serialNumber", DeviceIdentifiers.serialNumber(reactApplicationContext) ?: "")
+        map.putString("imei", DeviceIdentifiers.imei(reactApplicationContext) ?: "")
         promise.resolve(map)
     }
 

@@ -38,8 +38,19 @@ import type { RootStackParamList } from '../navigation/AppNavigator';
 import { useTranslation } from 'react-i18next';
 import { cloudSignupLink } from '../utils/cloudLinks';
 import { onDefaultNetworkChange } from '../utils/NetworkWatch';
+import { isIntentUri, openIntentUri } from '../utils/intentUri';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+/**
+ * The schemes the WebView itself may navigate to. Anything else is handed by react-native-webview
+ * to Linking.openURL and never reaches onShouldStartLoadWithRequest, so intent: (#149) is only
+ * added when links to apps are allowed, to be caught there and opened natively.
+ */
+export function webViewOriginWhitelist(pdfViewerEnabled: boolean, allowIntentLinks: boolean): string[] {
+  const list = pdfViewerEnabled ? ['http://*', 'https://*', 'file://*', 'content://*'] : ['http://*', 'https://*'];
+  return allowIntentLinks ? [...list, 'intent:*'] : list;
+}
 
 interface WebViewComponentProps {
   url: string;
@@ -78,6 +89,7 @@ interface WebViewComponentProps {
   onRenderProcessGone?: (didCrash: boolean) => void; // #198 — renderer process died, ask parent to remount
   inactive?: boolean; // Kept loaded but hidden (dashboard): no speech, no print
   webNfcEnabled?: boolean;
+  allowIntentLinks?: boolean; // #149: a link to an intent: URI starts the app (opt-in)
   webNfcPaused?: boolean;
   initialMediaPaused?: boolean; // #177: mounted while media is paused (behind the screensaver)
   mediaGuard?: boolean; // #177: install the media guard in the page (only when "Pause audio/video when hidden" is on)
@@ -161,6 +173,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   onRenderProcessGone,
   inactive = false,
   webNfcEnabled = false,
+  allowIntentLinks = false,
   webNfcPaused = false,
   initialMediaPaused = false,
   mediaGuard = false,
@@ -249,6 +262,20 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
       }
     }).filter(Boolean) as RegExp[];
   }, [urlFilterPatterns]);
+
+  // #149: a link to an intent: URI (setting on). Started natively with Chrome's restrictions
+  // (no explicit activity, no selector, browsable only); when no app can open it, its http(s)
+  // fallback loads in the page instead, through the URL filter like any navigation.
+  const openIntentLink = useCallback((intentUrl: string) => {
+    openIntentUri(intentUrl, true).then((opened) => {
+      if (opened.executed) return;
+      if (opened.fallbackUrl && webViewRef.current) {
+        webViewRef.current.injectJavaScript(`window.location.href = ${JSON.stringify(opened.fallbackUrl)}; true;`);
+        return;
+      }
+      console.warn('[FreeKiosk] Intent link not opened:', opened.error);
+    });
+  }, []);
 
   // Check if a URL should be blocked by the filter
   const isUrlBlocked = useCallback((targetUrl: string): boolean => {
@@ -1633,7 +1660,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         // Custom UA takes precedence if set, otherwise use a recent Chrome stable UA
         userAgent={customUserAgent?.trim() || defaultUserAgent()}
         
-        originWhitelist={pdfViewerEnabled ? ['http://*', 'https://*', 'file://*', 'content://*'] : ['http://*', 'https://*']}
+        originWhitelist={webViewOriginWhitelist(pdfViewerEnabled, allowIntentLinks)}
         mixedContentMode={nfcOrigin ? 'never' : 'always'}
         // Left undefined when off, so the library default ('always') applies as before.
         overScrollMode={disableOverscroll ? 'never' : undefined}
@@ -1734,6 +1761,13 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
             return true;
           }
           
+          // #149: a link to an intent: URI. Only reaches here when the setting is on (the
+          // origin whitelist lets it through); the app is started natively, and the page stays.
+          if (isIntentUri(request.url)) {
+            if (allowIntentLinks) openIntentLink(request.url);
+            return false;
+          }
+
           // content:// (#385) is the page picked with "Choose a local HTML file": a page may not
           // navigate to one, as it may not to file://.
           if (urlLower.startsWith('file://') ||

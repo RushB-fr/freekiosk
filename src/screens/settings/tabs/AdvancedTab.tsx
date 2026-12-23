@@ -11,6 +11,7 @@ import {
   SettingsInfoBox,
   SettingsInput,
   BackupRestoreSection,
+  ScheduledRebootSection,
 } from '../../../components/settings';
 import { ApiSettingsSection } from '../../../components/ApiSettingsSection';
 import { MqttSettingsSection } from '../../../components/MqttSettingsSection';
@@ -467,6 +468,9 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
 
       {/* MQTT - Home Assistant Integration */}
       <MqttSettingsSection />
+
+      {/* Scheduled reboot (#312) - Device Owner only, shown disabled otherwise */}
+      <ScheduledRebootSection isDeviceOwner={isDeviceOwner} />
 
       {/* Accessibility Service - Hidden in Play Store builds (BIND_ACCESSIBILITY_SERVICE policy) */}
       {enableSelfUpdate && (

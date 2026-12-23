@@ -96,7 +96,7 @@ Returns complete device status in one call.
     "screen": { "on": true, "brightness": 75, "screensaverActive": false },
     "webview": { "currentUrl": "http://...", "canGoBack": false, "loading": false },
     "displayMode": "webview",
-    "device": { "ip": "192.168.1.50", "hostname": "freekiosk", "version": "2.1.0", "isDeviceOwner": true, "kioskMode": true, "manufacturer": "samsung", "model": "SM-T510", "androidVersion": "11", "apiLevel": 30, "processor": "qcom", "deviceName": "gta3xl", "product": "gta3xlwifixx", "uptime": 86400, "androidId": "a1b2c3d4e5f60718" },
+    "device": { "ip": "192.168.1.50", "hostname": "freekiosk", "version": "2.1.0", "isDeviceOwner": true, "kioskMode": true, "manufacturer": "samsung", "model": "SM-T510", "androidVersion": "11", "apiLevel": 30, "processor": "qcom", "deviceName": "gta3xl", "product": "gta3xlwifixx", "uptime": 86400, "androidId": "a1b2c3d4e5f60718", "serialNumber": "R52N1234567" },
     "wifi": { "connected": true, "ssid": "Home", "rssi": -45, "ip": "192.168.1.50" },
     "sensors": { "light": 150.5, "proximity": 5, "accelerometer": {...} },
     "autoBrightness": { "enabled": true, "min": 10, "max": 100, "currentLightLevel": 150.5 },
@@ -318,7 +318,9 @@ Device information.
     "deviceName": "gta3xl",
     "product": "gta3xlwifixx",
     "uptime": 86400,
-    "androidId": "a1b2c3d4e5f60718"
+    "androidId": "a1b2c3d4e5f60718",
+    "serialNumber": "R52N1234567",
+    "imei": "356938035643809"
   }
 }
 ```
@@ -340,6 +342,8 @@ Device information.
 | **apiLevel** | number | Android API level, for example `30` |
 | **uptime** | number | Seconds since the device booted |
 | **androidId** | string | `Settings.Secure.ANDROID_ID`: a stable identifier per tablet, to match it with its entry in FreeKiosk Cloud (the cloud receives it as `android_id`). On Android 8+ it is scoped to FreeKiosk's signing key and the user: it survives reboots and updates and changes after a factory reset. Left out when Android does not give it |
+| **serialNumber** | string | The hardware serial number (`Build.getSerial()`), the one printed on the device and its box, for an asset register. It survives a factory reset. **Device Owner only**: FreeKiosk then grants itself `READ_PHONE_STATE` without a prompt (Android 10+ gives the serial to no other app). Left out without Device Owner, in Play Store builds (which do not declare `READ_PHONE_STATE`), and when Android refuses it |
+| **imei** | string | The IMEI of the first SIM slot (the MEID on a CDMA-only device), same conditions as `serialNumber`, and only on a device with telephony: a Wi-Fi-only tablet has none |
 
 
 
@@ -598,6 +602,25 @@ Navigate to a new URL.
 ```json
 { "url": "https://example.com" }
 ```
+
+**Android intent URIs.** An `intent:` URI starts an Android app instead of loading a page, with the action, data, extras, flags and even the exact activity it names, like a link in Chrome or Fully Kiosk. For example, open an RTSP camera stream in VLC:
+```json
+{ "url": "intent://192.168.1.20:554/stream_01#Intent;action=android.intent.action.VIEW;scheme=rtsp;component=org.videolan.vlc/org.videolan.vlc.StartActivity;end" }
+```
+The URI is read with Android's `Intent.parseUri()`, then made safe the way Chrome does it: any selector is dropped, `android.intent.category.BROWSABLE` is added, the URI-permission flags (`FLAG_GRANT_*`) are removed and `FLAG_ACTIVITY_NEW_TASK` is set. `component=` is kept here, since the caller holds the API key (a link in a web page cannot name one, see below). An intent aimed at FreeKiosk itself is refused.
+
+| Answer | When |
+|---|---|
+| `200`, `data.executed: true`, `data.package` | The app was started |
+| `200`, `data.fallback: true`, `data.url` | No app can open it, and its `S.browser_fallback_url` (http or https only) was loaded in the kiosk instead |
+| `400` | The URI cannot be read |
+| `403` | Lock Mode is on and the app is not allowed in it (add it to the managed apps first), screen pinning is on (no other app can start), or the intent targets FreeKiosk |
+| `404` | No installed app can open it and it has no fallback |
+| `500` | Android refused to start the activity (not exported, or it needs a permission) |
+
+`POST /api/navigate` and the MQTT `url` command accept the same URIs (over MQTT the answer is not returned; the app log says what happened). Starting an app from the background needs FreeKiosk in front, Device Owner, or the "display over other apps" permission (Android 10+).
+
+**Links in the page.** A link to an `intent:` URI in the kiosk page does nothing by default. **Settings > Security > Links to apps (intent://)** (ADB `allow_intent_links`, off by default) lets the page open them, with Chrome's restrictions: no exact activity (`component=` is ignored, so only apps that accept web links answer) and the same Lock Mode rules; the fallback, if any, loads in the page. Any page shown in the kiosk can then start those apps, so turn it on only for pages you trust.
 
 #### `POST /api/mode`
 Switch display mode at runtime, without rebooting the device. Supports all three display modes: WebView, External App, and Media Player. The switch is applied through the same setup path used when you change the mode in Settings, so it also persists across an app restart.

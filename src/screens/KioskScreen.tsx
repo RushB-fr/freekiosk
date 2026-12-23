@@ -45,6 +45,7 @@ import { revokeSettingsAccess } from '../utils/authState';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { CloudSyncService, CONFIG_UPDATED_EVENT, FORCE_UNENROLL_EVENT } from '../utils/CloudSyncService';
 import { CLOUD_ENABLED } from '../config/features';
+import { armScheduledReboot } from '../utils/scheduledReboot';
 
 const { HttpServerModule } = NativeModules;
 
@@ -339,6 +340,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [zoomMode, setZoomMode] = useState<string>('standard');
   const [disableUserZoom, setDisableUserZoom] = useState<boolean>(false);
   const [webNfcEnabled, setWebNfcEnabled] = useState(false);
+  const [allowIntentLinks, setAllowIntentLinks] = useState(false); // #149
   const [disableOverscroll, setDisableOverscroll] = useState<boolean>(false);
   const [darkWebViewBackground, setDarkWebViewBackground] = useState<boolean>(false);
   const [pullToRefresh, setPullToRefresh] = useState<boolean>(false);
@@ -2033,6 +2035,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       // Check for pending ADB config FIRST - apply to AsyncStorage before reading
       await applyPendingAdbConfig();
 
+      // #312: the scheduled reboot alarm is native and reads storage itself. Re-arm it on
+      // every load (start, back from the settings, cloud push, ADB config, mode switch) so
+      // any change of the schedule, wherever it came from, reaches the alarm. Not awaited.
+      armScheduledReboot();
+
       // Batch load ALL settings in a single multiGet call (1 bridge crossing instead of 50+)
       const settings = await StorageService.getAllSettings();
       const K = StorageService.KEYS;
@@ -2111,6 +2118,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       pdfViewerEnabledRef.current = savedPdfViewerEnabled;
       setPdfViewerEnabled(savedPdfViewerEnabled);
       setWebNfcEnabled(bool(K.WEB_NFC_ENABLED, false));
+      setAllowIntentLinks(bool(K.ALLOW_INTENT_LINKS, false));
 
       if (savedUrl) setUrl(savedUrl);
       setAutoReload(savedAutoReload);
@@ -3641,13 +3649,14 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     onRenderProcessGone: handleWebViewRenderProcessGone,
     mediaGuard: pauseWebMediaWhenHidden,
     webNfcEnabled,
+    allowIntentLinks,
     webNfcPaused: !isFocused || isScreensaverActive || isScheduledSleep,
   }), [autoReload, hideErrorUrl, alwaysLoadFromNetwork, disableOverscroll, darkWebViewBackground, pullToRefresh, silentPrintWindowPrint,
     keyboardMode, onJsExecuted, webViewBackButtonEnabled, urlFilterEnabled, urlFilterMode,
     urlFilterList, urlFilterShowFeedback, pdfViewerEnabled, windowPrintEnabled, printPaperSize,
     silentPrintEnabled, escPosWidthDots, escPosCut, escPosFeedLines, printOrigins, zoomLevel, zoomMode,
     disableUserZoom, customUserAgent, basicAuthCredential, handleWebViewRenderProcessGone, pauseWebMediaWhenHidden,
-    webNfcEnabled, isFocused, isScreensaverActive, isScheduledSleep]);
+    webNfcEnabled, allowIntentLinks, isFocused, isScreensaverActive, isScheduledSleep]);
 
   // Latest callbacks for the kept tiles' handlers, which are created once per tile.
   const keptTileCallbacksRef = useRef({ onUserInteraction, markUserInteraction });
