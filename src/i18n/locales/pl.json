@@ -137,6 +137,13 @@
       "enableHint": "Wyświetlaj określone adresy URL w zaplanowanych godzinach",
       "priorityInfo": "Zaplanowane wydarzenia mają pierwszeństwo przed rotacją URL.\nWydarzenia jednorazowe mają pierwszeństwo przed cyklicznymi."
     },
+    "homeButton": {
+      "title": "Przycisk Ekran główny",
+      "enable": "Pokazuj przycisk Ekran główny nad aplikacjami",
+      "enableHint": "Gdy otwarta jest aplikacja z ekranu startowego, mały pływający przycisk jednym dotknięciem przywraca ekran startowy trybu wielu aplikacji, bez PIN-u. Przydatne przy aplikacjach, które zatrzymują przycisk Wstecz dla siebie. Nie otwiera ustawień: dotknięcia powrotu do ustawień działają jak dotąd. Wymaga uprawnienia do wyświetlania nad innymi aplikacjami. Działa od następnej aplikacji otwartej z ekranu startowego.",
+      "needsOverlay": "FreeKiosk nie może jeszcze wyświetlać się nad innymi aplikacjami, więc przycisk nie może się pojawić. Przyznaj poniżej uprawnienie nakładki.",
+      "positionHint": "Róg ekranu, w którym pojawia się przycisk Ekran główny. Wybierz inny róg niż przycisk powrotu do ustawień, jeśli jest widoczny."
+    },
     "appMode": {
       "title": "Tryb aplikacji",
       "single": "Jedna aplikacja",
@@ -516,7 +523,9 @@
       "allowUsbDebugDialogWarning": "Gdy ta opcja jest włączona, każdy, kto może podłączyć komputer do urządzenia, zobaczy monit i może dotknąć Zezwól, co daje temu komputerowi dostęp ADB. Inne ekrany interfejsu systemu również nie są już blokowane. Wyłącz ją po zakończeniu.",
       "allowNfcTags": "Zezwalaj na tagi NFC w trybie blokady",
       "allowNfcTagsHint": "Android przekazuje zeskanowany tag NFC do jego aplikacji przez ekran systemowej usługi NFC, który tryb blokady zatrzymuje: tag otwierający aplikację (na przykład tag Home Assistant) nic wtedy nie robi. Włącz tę opcję, aby przepuścić ten ekran. Aplikacja otwierana przez tag również musi być dozwolona, jako aplikacja zarządzana. Działa od następnego uruchomienia trybu blokady.",
-      "allowNfcTagsWarning": "Gdy ta opcja jest włączona, systemowa usługa NFC może po zeskanowaniu tagu wyświetlać własne ekrany nad kioskiem (na przykład listę aplikacji lub prośbę o połączenie z Wi-Fi). Włączaj ją tylko wtedy, gdy kontrolujesz tagi i to, kto ma dostęp do urządzenia."
+      "allowNfcTagsWarning": "Gdy ta opcja jest włączona, systemowa usługa NFC może po zeskanowaniu tagu wyświetlać własne ekrany nad kioskiem (na przykład listę aplikacji lub prośbę o połączenie z Wi-Fi). Włączaj ją tylko wtedy, gdy kontrolujesz tagi i to, kto ma dostęp do urządzenia.",
+      "allowOverview": "Zezwalaj na ostatnie aplikacje w trybie wielu aplikacji",
+      "allowOverviewHint": "Pokazuje przycisk Ostatnie aplikacje (Przegląd) Androida podczas korzystania z aplikacji ekranu startowego trybu wielu aplikacji, aby można było przełączać się między dozwolonymi aplikacjami bez wracania przez ekran startowy. Android pozwala na Ostatnie aplikacje tylko razem z przyciskiem Ekran główny, więc ten przycisk także się pojawi. Niedozwolonych aplikacji nadal nie można otworzyć. Tylko Device Owner. Działa od następnego uruchomienia trybu blokady lub następnej aplikacji otwartej z ekranu startowego."
     },
     "volumeControl": {
       "volumeControl": "Sterowanie głośnością",
@@ -768,7 +777,16 @@
       "rate": "Oceń FreeKiosk w Google Play",
       "contact": "Skontaktuj się z pomocą techniczną"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Zaplanowany restart",
+      "enable": "Restartuj urządzenie według harmonogramu",
+      "enableHint": "Restartuje całe urządzenie o ustawionej godzinie, niezależnie od aplikacji na ekranie. Przydatne na tablecie, który działa tygodniami i z czasem zwalnia.",
+      "deviceOwnerRequired": "Wymaga trybu Device Owner: tylko aplikacja Device Owner może zrestartować urządzenie.",
+      "time": "Godzina (czas urządzenia)",
+      "next": "Następny restart: {{date}}",
+      "guard": "Aby uniknąć pętli restartów, urządzenie uruchomione mniej niż 10 minut temu nigdy nie jest restartowane, a każda zaplanowana godzina powoduje najwyżej jeden restart."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1135,6 +1153,26 @@
       "removeAppMessage": "Usunąć „{{name}}” z zarządzanych aplikacji?",
       "cancel": "Anuluj",
       "remove": "Usuń",
+      "moveUp": "Przenieś w górę",
+      "moveDown": "Przenieś w dół",
+      "customize": "Edytuj nazwę i ikonę",
+      "customizeTitle": "Nazwa i ikona na ekranie głównym",
+      "customLabel": "Nazwa na ekranie głównym",
+      "customLabelHint": "Do {{max}} znaków. Pozostaw puste, aby użyć nazwy aplikacji.",
+      "customIcon": "Ikona",
+      "iconDefault": "Ikona aplikacji",
+      "iconFromDevice": "Obraz wybrany na tym urządzeniu",
+      "iconFromUrl": "Obraz z adresu poniżej",
+      "iconLoadFailed": "Nie można wyświetlić tego obrazu: zostanie użyta ikona aplikacji.",
+      "chooseIcon": "Wybierz obraz",
+      "iconUrl": "Lub adres obrazu",
+      "iconHint": "Adres internetowy (https://) obrazu PNG lub JPEG. Wybrany obraz jest kopiowany na to urządzenie, maksymalnie {{size}} MB.",
+      "iconReset": "Użyj ikony aplikacji",
+      "iconUrlInvalid": "Wpisz adres zaczynający się od https://",
+      "iconErrorTitle": "Ikona",
+      "iconPickError": "Nie udało się otworzyć obrazu.",
+      "iconTooLarge": "Ten obraz jest większy niż {{size}} MB. Wybierz mniejszy.",
+      "save": "Zapisz",
       "showOnHomeScreen": "Pokaż na ekranie głównym",
       "showOnHomeScreenHint": "Wyświetlaj tę aplikację na ekranie głównym kiosku",
       "launchOnBoot": "Uruchamiaj przy starcie",

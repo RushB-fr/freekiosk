@@ -778,8 +778,13 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                                     lockTaskFeatures = lockTaskFeatures or DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD
                                 }
 
+                                // #378: Recents in Multi-App mode (opt-in), with the HOME Android requires.
+                                // Read from storage here: the settings screen saves before it calls this.
+                                val allowOverview = LockTaskOverview.isAllowed(reactApplicationContext)
+                                lockTaskFeatures = LockTaskOverview.applyTo(lockTaskFeatures, allowOverview)
+
                                 dpm.setLockTaskFeatures(adminComponent, lockTaskFeatures)
-                                android.util.Log.d("KioskModule", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat (flags=$lockTaskFeatures)")
+                                android.util.Log.d("KioskModule", "Lock task features set: blockPowerButton=${!allowPowerButton}, notifications=$allowNotifications, systemInfo=$allowSystemInfo, keyguard=$screenLockCompat, overview=$allowOverview (flags=$lockTaskFeatures)")
                             }
 
                             dpm.setLockTaskPackages(adminComponent, uniqueWhitelist.toTypedArray())
@@ -1743,6 +1748,15 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             android.util.Log.e("KioskModule", "Failed to cancel alarms: ${e.message}")
             promise.reject("ERROR", "Failed to cancel alarms: ${e.message}")
         }
+    }
+
+    /**
+     * #312: re-reads the scheduled reboot settings from storage and arms or cancels the alarm.
+     * Resolves with the armed time in ms, 0 when nothing is armed. See ScheduledReboot.
+     */
+    @ReactMethod
+    fun armScheduledReboot(promise: Promise) {
+        promise.resolve(ScheduledReboot.arm(reactApplicationContext).toDouble())
     }
 
     /**

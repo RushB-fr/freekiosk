@@ -137,6 +137,13 @@
       "enableHint": "Display specific URLs at scheduled times",
       "priorityInfo": "Scheduled events take priority over URL Rotation.\nOne-time events take priority over recurring events."
     },
+    "homeButton": {
+      "title": "Home Button",
+      "enable": "Show a Home Button Over the Apps",
+      "enableHint": "While an app of the home screen is open, a small floating button brings back the Multi-App home screen in one tap, with no PIN. Useful with apps that keep the Back button to themselves. It does not open the settings: the return-to-settings taps work as before. Needs the permission to draw over other apps. Applies the next time an app is opened from the home screen.",
+      "needsOverlay": "FreeKiosk is not allowed to draw over other apps yet, so the button cannot be shown. Grant the overlay permission below.",
+      "positionHint": "Corner of the screen where the Home button appears. Pick another corner than the return-to-settings button if that one is visible."
+    },
     "appMode": {
       "title": "App Mode",
       "single": "Single App",
@@ -516,7 +523,9 @@
       "allowUsbDebugDialogWarning": "While this is on, anyone who can plug a computer into the device can see the prompt and tap Allow, which gives that computer ADB access. Other screens of the system interface are no longer blocked either. Turn it off when you are done.",
       "allowNfcTags": "Allow NFC Tags In Lock Mode",
       "allowNfcTagsHint": "Android hands a scanned NFC tag to its app through a screen of the system NFC service, which Lock Mode blocks: a tag that opens an app (a Home Assistant tag, for example) then does nothing. Turn this on to let that screen through. The app the tag opens must be allowed too, as a managed app. Applies the next time Lock Mode starts.",
-      "allowNfcTagsWarning": "While this is on, the system NFC service can show its own screens over the kiosk when a tag is scanned (for example a list of apps or a Wi-Fi connection request). Only turn it on if you control the tags and who can reach the device."
+      "allowNfcTagsWarning": "While this is on, the system NFC service can show its own screens over the kiosk when a tag is scanned (for example a list of apps or a Wi-Fi connection request). Only turn it on if you control the tags and who can reach the device.",
+      "allowOverview": "Allow Recents In Multi-App Mode",
+      "allowOverviewHint": "Shows Android's Recents (Overview) button while the apps of the Multi-App home screen are in use, so users can switch between the allowed apps without going back through the home screen. Android only allows Recents together with the Home button, so the Home button appears too. Apps that are not allowed still cannot be opened. Device Owner only. Applies the next time Lock Mode starts or an app is opened from the home screen."
     },
     "volumeControl": {
       "volumeControl": "Volume Control",
@@ -768,7 +777,16 @@
       "rate": "Rate FreeKiosk on Google Play",
       "contact": "Contact support"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Scheduled reboot",
+      "enable": "Reboot the device on a schedule",
+      "enableHint": "Restarts the whole device at the set time, whatever app is on screen. Useful on a tablet that runs for weeks and slows down over time.",
+      "deviceOwnerRequired": "Requires Device Owner mode: only the Device Owner app can reboot the device.",
+      "time": "Time (device time)",
+      "next": "Next reboot: {{date}}",
+      "guard": "To avoid a reboot loop, a device that started less than 10 minutes ago is never rebooted, and each scheduled time reboots at most once."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1135,6 +1153,26 @@
       "removeAppMessage": "Remove \"{{name}}\" from managed apps?",
       "cancel": "Cancel",
       "remove": "Remove",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "customize": "Edit name and icon",
+      "customizeTitle": "Name and icon on the home screen",
+      "customLabel": "Name on the home screen",
+      "customLabelHint": "Up to {{max}} characters. Leave empty to use the app's own name.",
+      "customIcon": "Icon",
+      "iconDefault": "The app's own icon",
+      "iconFromDevice": "Image chosen on this device",
+      "iconFromUrl": "Image from the address below",
+      "iconLoadFailed": "This image cannot be shown: the app's own icon will be used.",
+      "chooseIcon": "Choose an image",
+      "iconUrl": "Or image address",
+      "iconHint": "Web address (https://) of a PNG or JPEG image. A chosen image is copied to this device, up to {{size}} MB.",
+      "iconReset": "Use the app's own icon",
+      "iconUrlInvalid": "Enter an address starting with https://",
+      "iconErrorTitle": "Icon",
+      "iconPickError": "The image could not be opened.",
+      "iconTooLarge": "This image is larger than {{size}} MB. Choose a smaller one.",
+      "save": "Save",
       "showOnHomeScreen": "Show on Home Screen",
       "showOnHomeScreenHint": "Display this app on the kiosk home screen",
       "launchOnBoot": "Launch on Boot",

@@ -137,6 +137,13 @@
       "enableHint": "Afficher des URL spécifiques à des horaires programmés",
       "priorityInfo": "Les événements planifiés sont prioritaires sur la rotation d'URL.\nLes événements ponctuels sont prioritaires sur les événements récurrents."
     },
+    "homeButton": {
+      "title": "Bouton Accueil",
+      "enable": "Afficher un bouton Accueil par-dessus les apps",
+      "enableHint": "Tant qu'une app de l'écran d'accueil est ouverte, un petit bouton flottant ramène à l'écran d'accueil multi-app en un appui, sans code PIN. Utile avec les apps qui gardent le bouton Retour pour elles. Il n'ouvre pas les paramètres : les appuis de retour aux paramètres fonctionnent comme avant. Nécessite l'autorisation de superposition aux autres apps. S'applique à la prochaine app ouverte depuis l'écran d'accueil.",
+      "needsOverlay": "FreeKiosk n'a pas encore le droit de s'afficher par-dessus les autres apps, le bouton ne peut donc pas apparaître. Accordez l'autorisation de superposition ci-dessous.",
+      "positionHint": "Coin de l'écran où apparaît le bouton Accueil. Choisissez un autre coin que le bouton de retour aux paramètres si celui-ci est visible."
+    },
     "appMode": {
       "title": "Mode d'application",
       "single": "Application unique",
@@ -516,7 +523,9 @@
       "allowUsbDebugDialogWarning": "Tant que cette option est activée, toute personne pouvant brancher un ordinateur sur l'appareil peut voir l'invite et appuyer sur Autoriser, ce qui donne à cet ordinateur un accès ADB. Les autres écrans de l'interface système ne sont plus bloqués non plus. Désactivez-la une fois l'opération terminée.",
       "allowNfcTags": "Autoriser les tags NFC en mode verrouillé",
       "allowNfcTagsHint": "Android transmet un tag NFC lu à son appli par un écran du service NFC du système, que le mode verrouillé bloque : un tag qui ouvre une appli (un tag Home Assistant, par exemple) ne fait alors rien. Activez cette option pour laisser passer cet écran. L'appli ouverte par le tag doit aussi être autorisée, comme appli gérée. S'applique au prochain démarrage du mode verrouillé.",
-      "allowNfcTagsWarning": "Tant que cette option est activée, le service NFC du système peut afficher ses propres écrans par-dessus le kiosque quand un tag est lu (par exemple une liste d'applis ou une demande de connexion Wi-Fi). Ne l'activez que si vous maîtrisez les tags et qui peut accéder à l'appareil."
+      "allowNfcTagsWarning": "Tant que cette option est activée, le service NFC du système peut afficher ses propres écrans par-dessus le kiosque quand un tag est lu (par exemple une liste d'applis ou une demande de connexion Wi-Fi). Ne l'activez que si vous maîtrisez les tags et qui peut accéder à l'appareil.",
+      "allowOverview": "Autoriser les apps récentes en mode multi-app",
+      "allowOverviewHint": "Affiche le bouton Apps récentes (Aperçu) d'Android pendant l'utilisation des apps de l'écran d'accueil multi-app, pour passer d'une app autorisée à l'autre sans repasser par l'écran d'accueil. Android n'autorise les apps récentes qu'avec le bouton Accueil : le bouton Accueil apparaît donc aussi. Les apps non autorisées ne peuvent toujours pas être ouvertes. Device Owner uniquement. S'applique au prochain démarrage du mode verrouillé ou à la prochaine app ouverte depuis l'écran d'accueil."
     },
     "volumeControl": {
       "volumeControl": "Contrôle du volume",
@@ -768,7 +777,16 @@
       "rate": "Noter FreeKiosk sur Google Play",
       "contact": "Contacter le support"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Redémarrage programmé",
+      "enable": "Redémarrer l'appareil selon un horaire",
+      "enableHint": "Redémarre tout l'appareil à l'heure choisie, quelle que soit l'application à l'écran. Utile sur une tablette qui tourne pendant des semaines et ralentit avec le temps.",
+      "deviceOwnerRequired": "Nécessite le mode Device Owner : seule l'application Device Owner peut redémarrer l'appareil.",
+      "time": "Heure (heure de l'appareil)",
+      "next": "Prochain redémarrage : {{date}}",
+      "guard": "Pour éviter une boucle de redémarrages, un appareil démarré depuis moins de 10 minutes n'est jamais redémarré, et chaque heure programmée ne redémarre qu'une fois au plus."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1135,6 +1153,26 @@
       "removeAppMessage": "Retirer « {{name}} » des applications gérées ?",
       "cancel": "Annuler",
       "remove": "Supprimer",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "customize": "Modifier le nom et l'icône",
+      "customizeTitle": "Nom et icône sur l'écran d'accueil",
+      "customLabel": "Nom sur l'écran d'accueil",
+      "customLabelHint": "{{max}} caractères au plus. Laissez vide pour garder le nom de l'application.",
+      "customIcon": "Icône",
+      "iconDefault": "L'icône de l'application",
+      "iconFromDevice": "Image choisie sur cet appareil",
+      "iconFromUrl": "Image de l'adresse ci-dessous",
+      "iconLoadFailed": "Cette image ne peut pas être affichée : l'icône de l'application sera utilisée.",
+      "chooseIcon": "Choisir une image",
+      "iconUrl": "Ou adresse de l'image",
+      "iconHint": "Adresse web (https://) d'une image PNG ou JPEG. Une image choisie est copiée sur cet appareil, {{size}} Mo au plus.",
+      "iconReset": "Utiliser l'icône de l'application",
+      "iconUrlInvalid": "Saisissez une adresse qui commence par https://",
+      "iconErrorTitle": "Icône",
+      "iconPickError": "L'image n'a pas pu être ouverte.",
+      "iconTooLarge": "Cette image dépasse {{size}} Mo. Choisissez-en une plus petite.",
+      "save": "Enregistrer",
       "showOnHomeScreen": "Afficher sur l'écran d'accueil",
       "showOnHomeScreenHint": "Afficher cette application sur l'écran d'accueil du kiosque",
       "launchOnBoot": "Lancer au démarrage",

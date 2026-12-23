@@ -30,6 +30,8 @@ const BACKUP_KEYS = [
   '@kiosk_external_app_package',
   '@kiosk_external_app_mode',
   '@kiosk_multi_app_appearance',
+  '@kiosk_multi_app_home_button',
+  '@kiosk_multi_app_home_button_position',
   '@kiosk_auto_relaunch_app',
   '@kiosk_overlay_button_visible',
   '@kiosk_overlay_button_position',
@@ -104,6 +106,10 @@ const BACKUP_KEYS = [
   '@kiosk_screen_scheduler_rules',
   '@kiosk_screen_scheduler_wake_on_touch',
   '@kiosk_screen_scheduler_wake_duration',
+  // Scheduled reboot (#312)
+  '@kiosk_scheduled_reboot_enabled',
+  '@kiosk_scheduled_reboot_time',
+  '@kiosk_scheduled_reboot_days',
   // Keep Screen On
   '@kiosk_keep_screen_on',
   // Inactivity Return to Home
@@ -212,6 +218,7 @@ const BACKUP_KEYS = [
   '@kiosk_allow_hardware_screenshot',
   '@kiosk_allow_usb_debug_dialog',
   '@kiosk_allow_nfc_tags',
+  '@kiosk_allow_overview',
   '@kiosk_web_nfc_enabled',
   '@screensaver_proximity_enabled',
   '@screensaver_motion_require_face',

@@ -137,6 +137,13 @@
       "enableHint": "Toon specifieke URL's op geplande tijden",
       "priorityInfo": "Geplande gebeurtenissen hebben voorrang op URL-rotatie.\nEenmalige gebeurtenissen hebben voorrang op terugkerende gebeurtenissen."
     },
+    "homeButton": {
+      "title": "Home-knop",
+      "enable": "Home-knop boven de apps tonen",
+      "enableHint": "Zolang een app van het startscherm open is, brengt een kleine zwevende knop met één tik terug naar het multi-app-startscherm, zonder pincode. Handig bij apps die de Terug-knop voor zichzelf houden. De knop opent de instellingen niet: het tikken om naar de instellingen terug te keren werkt zoals voorheen. Vereist de toestemming om boven andere apps te tonen. Geldt vanaf de volgende app die vanaf het startscherm wordt geopend.",
+      "needsOverlay": "FreeKiosk mag nog niet boven andere apps tonen, dus de knop kan niet verschijnen. Geef hieronder de overlay-toestemming.",
+      "positionHint": "Hoek van het scherm waar de Home-knop verschijnt. Kies een andere hoek dan die van de knop om naar de instellingen terug te keren als die zichtbaar is."
+    },
     "appMode": {
       "title": "App-modus",
       "single": "Eén app",
@@ -516,7 +523,9 @@
       "allowUsbDebugDialogWarning": "Zolang dit aanstaat, kan iedereen die een computer op het apparaat kan aansluiten de melding zien en op Toestaan tikken, waarmee die computer ADB-toegang krijgt. Ook andere schermen van de systeeminterface worden niet meer geblokkeerd. Schakel het uit als je klaar bent.",
       "allowNfcTags": "NFC-tags toestaan in vergrendelmodus",
       "allowNfcTagsHint": "Android geeft een gescande NFC-tag via een scherm van de NFC-systeemservice door aan de bijbehorende app, en de vergrendelmodus blokkeert dat scherm: een tag die een app opent (bijvoorbeeld een Home Assistant-tag) doet dan niets. Zet dit aan om dat scherm door te laten. De app die de tag opent moet ook zijn toegestaan, als beheerde app. Geldt vanaf de volgende start van de vergrendelmodus.",
-      "allowNfcTagsWarning": "Zolang dit aanstaat, kan de NFC-systeemservice bij het scannen van een tag eigen schermen boven de kiosk tonen (bijvoorbeeld een lijst met apps of een Wi-Fi-verbindingsverzoek). Zet het alleen aan als je de tags en de toegang tot het apparaat beheert."
+      "allowNfcTagsWarning": "Zolang dit aanstaat, kan de NFC-systeemservice bij het scannen van een tag eigen schermen boven de kiosk tonen (bijvoorbeeld een lijst met apps of een Wi-Fi-verbindingsverzoek). Zet het alleen aan als je de tags en de toegang tot het apparaat beheert.",
+      "allowOverview": "Recente apps toestaan in multi-app-modus",
+      "allowOverviewHint": "Toont de Android-knop Recente apps (Overzicht) terwijl de apps van het multi-app-startscherm in gebruik zijn, zodat gebruikers tussen de toegestane apps kunnen wisselen zonder via het startscherm terug te gaan. Android staat Recente apps alleen samen met de Home-knop toe, dus de Home-knop verschijnt ook. Niet-toegestane apps kunnen nog steeds niet worden geopend. Alleen met Device Owner. Geldt vanaf de volgende start van de vergrendelmodus of de volgende app die vanaf het startscherm wordt geopend."
     },
     "volumeControl": {
       "volumeControl": "Volumeregeling",
@@ -768,7 +777,16 @@
       "rate": "FreeKiosk beoordelen op Google Play",
       "contact": "Contact met support"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Geplande herstart",
+      "enable": "Apparaat volgens schema herstarten",
+      "enableHint": "Herstart het hele apparaat op het ingestelde tijdstip, welke app er ook in beeld is. Handig voor een tablet die wekenlang draait en na verloop van tijd trager wordt.",
+      "deviceOwnerRequired": "Vereist de Device Owner-modus: alleen de Device Owner-app kan het apparaat herstarten.",
+      "time": "Tijd (apparaattijd)",
+      "next": "Volgende herstart: {{date}}",
+      "guard": "Om een herstartlus te voorkomen, wordt een apparaat dat minder dan 10 minuten geleden is opgestart nooit herstart, en elk gepland tijdstip herstart hooguit één keer."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1135,6 +1153,26 @@
       "removeAppMessage": "\"{{name}}\" verwijderen uit de beheerde apps?",
       "cancel": "Annuleren",
       "remove": "Verwijderen",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "customize": "Naam en pictogram bewerken",
+      "customizeTitle": "Naam en pictogram op het startscherm",
+      "customLabel": "Naam op het startscherm",
+      "customLabelHint": "Maximaal {{max}} tekens. Laat leeg om de naam van de app te gebruiken.",
+      "customIcon": "Pictogram",
+      "iconDefault": "Het pictogram van de app",
+      "iconFromDevice": "Afbeelding gekozen op dit apparaat",
+      "iconFromUrl": "Afbeelding van het adres hieronder",
+      "iconLoadFailed": "Deze afbeelding kan niet worden getoond: het pictogram van de app wordt gebruikt.",
+      "chooseIcon": "Afbeelding kiezen",
+      "iconUrl": "Of adres van de afbeelding",
+      "iconHint": "Webadres (https://) van een PNG- of JPEG-afbeelding. Een gekozen afbeelding wordt naar dit apparaat gekopieerd, tot {{size}} MB.",
+      "iconReset": "Pictogram van de app gebruiken",
+      "iconUrlInvalid": "Voer een adres in dat begint met https://",
+      "iconErrorTitle": "Pictogram",
+      "iconPickError": "De afbeelding kon niet worden geopend.",
+      "iconTooLarge": "Deze afbeelding is groter dan {{size}} MB. Kies een kleinere.",
+      "save": "Opslaan",
       "showOnHomeScreen": "Tonen op startscherm",
       "showOnHomeScreenHint": "Deze app tonen op het startscherm van de kiosk",
       "launchOnBoot": "Starten bij opstarten",

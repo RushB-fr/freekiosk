@@ -25,6 +25,8 @@
     <string name="channel_overlay_name">FreeKiosk-Overlay</string>
     <string name="channel_overlay_description">Overlay-Dienst für den Modus „Externe App“</string>
     <string name="notification_overlay">Modus „Externe App“ aktiv</string>
+    <!-- Multi-App Home button over the managed apps (#380), read by accessibility services -->
+    <string name="overlay_home_button">Zurück zum Startbildschirm</string>
 
     <string name="channel_wake_name">Bildschirm aufwecken</string>
     <string name="notification_wake">Bildschirm wird aufgeweckt</string>

@@ -137,6 +137,13 @@
       "enableHint": "Exibir URLs específicas em horários agendados",
       "priorityInfo": "Os eventos agendados têm prioridade sobre a rotação de URLs.\nOs eventos únicos têm prioridade sobre os eventos recorrentes."
     },
+    "homeButton": {
+      "title": "Botão Início",
+      "enable": "Mostrar um botão Início sobre os apps",
+      "enableHint": "Enquanto um app da tela inicial está aberto, um pequeno botão flutuante volta para a tela inicial multiapp com um toque, sem PIN. Útil com apps que ficam com o botão Voltar para si. Ele não abre as configurações: os toques para voltar às configurações funcionam como antes. Precisa da permissão para aparecer sobre outros apps. Vale a partir do próximo app aberto pela tela inicial.",
+      "needsOverlay": "O FreeKiosk ainda não pode aparecer sobre outros apps, então o botão não pode ser mostrado. Conceda a permissão de sobreposição abaixo.",
+      "positionHint": "Canto da tela onde o botão Início aparece. Escolha um canto diferente do botão de voltar às configurações se ele estiver visível."
+    },
     "appMode": {
       "title": "Modo do aplicativo",
       "single": "App único",
@@ -516,7 +523,9 @@
       "allowUsbDebugDialogWarning": "Enquanto isto estiver ligado, qualquer pessoa que conectar um computador ao dispositivo pode ver o aviso e tocar em Permitir, o que dá a esse computador acesso ADB. As outras telas da interface do sistema também deixam de ser bloqueadas. Desligue quando terminar.",
       "allowNfcTags": "Permitir tags NFC no Modo Bloqueio",
       "allowNfcTagsHint": "O Android entrega uma tag NFC lida ao seu app por uma tela do serviço NFC do sistema, que o Modo Bloqueio impede: uma tag que abre um app (por exemplo uma tag do Home Assistant) então não faz nada. Ative para deixar essa tela passar. O app aberto pela tag também precisa estar permitido, como app gerenciado. Vale a partir da próxima vez que o Modo Bloqueio iniciar.",
-      "allowNfcTagsWarning": "Enquanto isto estiver ligado, o serviço NFC do sistema pode mostrar telas próprias sobre o quiosque quando uma tag é lida (por exemplo uma lista de apps ou um pedido de conexão Wi-Fi). Ative só se você controla as tags e quem pode acessar o dispositivo."
+      "allowNfcTagsWarning": "Enquanto isto estiver ligado, o serviço NFC do sistema pode mostrar telas próprias sobre o quiosque quando uma tag é lida (por exemplo uma lista de apps ou um pedido de conexão Wi-Fi). Ative só se você controla as tags e quem pode acessar o dispositivo.",
+      "allowOverview": "Permitir apps recentes no modo multiapp",
+      "allowOverviewHint": "Mostra o botão Recentes (Visão geral) do Android enquanto os apps da tela inicial multiapp estão em uso, para alternar entre os apps permitidos sem voltar pela tela inicial. O Android só permite Recentes junto com o botão Início, então o botão Início também aparece. Apps não permitidos continuam sem poder ser abertos. Somente Device Owner. Vale a partir do próximo início do modo de bloqueio ou do próximo app aberto pela tela inicial."
     },
     "volumeControl": {
       "volumeControl": "Controle de volume",
@@ -768,7 +777,16 @@
       "rate": "Avaliar o FreeKiosk no Google Play",
       "contact": "Falar com o suporte"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Reinicialização programada",
+      "enable": "Reiniciar o dispositivo em um horário",
+      "enableHint": "Reinicia o dispositivo inteiro no horário definido, seja qual for o app na tela. Útil em um tablet que fica ligado por semanas e fica lento com o tempo.",
+      "deviceOwnerRequired": "Requer o modo Device Owner: só o app Device Owner pode reiniciar o dispositivo.",
+      "time": "Horário (hora do dispositivo)",
+      "next": "Próxima reinicialização: {{date}}",
+      "guard": "Para evitar um ciclo de reinicializações, um dispositivo ligado há menos de 10 minutos nunca é reiniciado, e cada horário programado reinicia no máximo uma vez."
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1135,6 +1153,26 @@
       "removeAppMessage": "Remover \"{{name}}\" dos apps gerenciados?",
       "cancel": "Cancelar",
       "remove": "Remover",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "customize": "Editar nome e ícone",
+      "customizeTitle": "Nome e ícone na tela inicial",
+      "customLabel": "Nome na tela inicial",
+      "customLabelHint": "Até {{max}} caracteres. Deixe vazio para usar o nome do aplicativo.",
+      "customIcon": "Ícone",
+      "iconDefault": "O ícone do aplicativo",
+      "iconFromDevice": "Imagem escolhida neste dispositivo",
+      "iconFromUrl": "Imagem do endereço abaixo",
+      "iconLoadFailed": "Esta imagem não pode ser exibida: o ícone do aplicativo será usado.",
+      "chooseIcon": "Escolher uma imagem",
+      "iconUrl": "Ou endereço da imagem",
+      "iconHint": "Endereço web (https://) de uma imagem PNG ou JPEG. Uma imagem escolhida é copiada para este dispositivo, até {{size}} MB.",
+      "iconReset": "Usar o ícone do aplicativo",
+      "iconUrlInvalid": "Digite um endereço que comece com https://",
+      "iconErrorTitle": "Ícone",
+      "iconPickError": "Não foi possível abrir a imagem.",
+      "iconTooLarge": "Esta imagem tem mais de {{size}} MB. Escolha uma menor.",
+      "save": "Salvar",
       "showOnHomeScreen": "Mostrar na tela inicial",
       "showOnHomeScreenHint": "Exibir este app na tela inicial do quiosque",
       "launchOnBoot": "Abrir ao ligar",
