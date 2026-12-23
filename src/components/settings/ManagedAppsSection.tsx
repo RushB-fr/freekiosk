@@ -68,6 +68,8 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
   const [draft, setDraft] = useState<CustomizeDraft | null>(null);
   const [draftIconError, setDraftIconError] = useState<string | undefined>(undefined);
   const [draftPreviewFailed, setDraftPreviewFailed] = useState(false);
+  // Custom icon URLs that failed to load: their card falls back to the initials, like the grid.
+  const [brokenIcons, setBrokenIcons] = useState<ReadonlySet<string>>(() => new Set());
   const [pickingIcon, setPickingIcon] = useState(false);
   const [canPickIcon, setCanPickIcon] = useState(false);
 
@@ -210,7 +212,8 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
     const isFirst = index === 0;
     const isLast = index === managedApps.length - 1;
     const shownName = (showCustomize && app.customLabel) || app.displayName;
-    const customIcon = showCustomize ? normalizeCustomIcon(app.customIcon) : undefined;
+    const normalizedIcon = showCustomize ? normalizeCustomIcon(app.customIcon) : undefined;
+    const customIcon = normalizedIcon && !brokenIcons.has(normalizedIcon) ? normalizedIcon : undefined;
     const initials = shownName
       .split(/[\s.]+/)
       .filter(Boolean)
@@ -223,7 +226,12 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
         {/* App header */}
         <View style={styles.appHeader}>
           {customIcon ? (
-            <Image source={{ uri: customIcon }} style={styles.appIconImage} resizeMode="contain" />
+            <Image
+              source={{ uri: customIcon }}
+              style={styles.appIconImage}
+              resizeMode="contain"
+              onError={() => setBrokenIcons(prev => new Set(prev).add(customIcon))}
+            />
           ) : (
             <View style={styles.appIconCircle}>
               <Text style={styles.appIconText}>{initials || '?'}</Text>
