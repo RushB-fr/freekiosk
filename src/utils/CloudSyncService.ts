@@ -279,6 +279,9 @@ class CloudSyncServiceClass {
             android_version: status.device.androidVersion,
             // #300: lets the cloud match a tablet with the identifier its local REST API shows
             ...(status.device.androidId ? { android_id: status.device.androidId } : {}),
+            // #442: Device Owner only, for an asset register; no key when unavailable
+            ...(status.device.serialNumber ? { serial_number: status.device.serialNumber } : {}),
+            ...(status.device.imei ? { imei: status.device.imei } : {}),
             form_factor: formFactor(),
             free_storage_mb: status.device.freeStorageMb,
             free_memory_mb: status.device.freeMemoryMb,
@@ -380,9 +383,13 @@ class CloudSyncServiceClass {
       // actions from the start (refreshed later on every heartbeat).
       const capabilities = await getCapabilities().catch(() => [] as string[]);
       // #300: the tablet's stable identifier, when it can be read; an older cloud ignores the field
-      const androidId = await NativeModules.KioskModule?.getSystemInfo?.()
-        .then((info: { androidId?: string }) => info?.androidId || '')
-        .catch(() => '');
+      // #442: and its hardware serial number, Device Owner only (fills serial_number, which the
+      // callers send empty)
+      const sysInfo: { androidId?: string; serialNumber?: string } = await Promise.resolve(
+        NativeModules.KioskModule?.getSystemInfo?.(),
+      ).catch(() => undefined) || {};
+      const androidId = sysInfo.androidId || '';
+      const serialNumber = sysInfo.serialNumber || '';
       const response = await fetch(`${url}/api/v1/devices/enroll/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -393,6 +400,7 @@ class CloudSyncServiceClass {
             capabilities,
             form_factor: formFactor(),
             ...(androidId ? { android_id: androidId } : {}),
+            ...(serialNumber ? { serial_number: serialNumber } : {}),
           },
         }),
       });

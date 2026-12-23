@@ -486,6 +486,9 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
             put("uptime", android.os.SystemClock.elapsedRealtime() / 1000)
             // #300: a stable identifier per tablet (see KioskModule.androidId), left out when unreadable
             com.freekiosk.KioskModule.androidId(reactContext)?.let { put("androidId", it) }
+            // #442: hardware serial number and IMEI, Device Owner only, left out when unavailable
+            com.freekiosk.DeviceIdentifiers.serialNumber(reactContext)?.let { put("serialNumber", it) }
+            com.freekiosk.DeviceIdentifiers.imei(reactContext)?.let { put("imei", it) }
         }
         status.put("device", deviceStatus)
         

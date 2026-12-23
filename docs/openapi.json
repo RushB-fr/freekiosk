@@ -3599,6 +3599,14 @@
           "androidId": {
             "type": "string",
             "description": "Settings.Secure.ANDROID_ID, stable per tablet"
+          },
+          "serialNumber": {
+            "type": "string",
+            "description": "Hardware serial number (Build.getSerial()). Device Owner only; omitted when unavailable"
+          },
+          "imei": {
+            "type": "string",
+            "description": "IMEI of the first SIM slot (MEID on a CDMA-only device). Device Owner and telephony only; omitted when unavailable"
           }
         },
         "additionalProperties": true

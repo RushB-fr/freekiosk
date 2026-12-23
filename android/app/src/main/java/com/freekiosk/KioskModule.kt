@@ -2181,6 +2181,9 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             @Suppress("DEPRECATION") (android.os.Build.SERIAL ?: ""))
         map.putLong("uptimeSeconds", android.os.SystemClock.elapsedRealtime() / 1000)
         map.putString("androidId", androidId(reactApplicationContext) ?: "")
+        // #442: Device Owner only, "" when unavailable (see DeviceIdentifiers)
+        map.putString("serialNumber", DeviceIdentifiers.serialNumber(reactApplicationContext) ?: "")
+        map.putString("imei", DeviceIdentifiers.imei(reactApplicationContext) ?: "")
         promise.resolve(map)
     }
 
