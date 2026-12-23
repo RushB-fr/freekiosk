@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🔁 **Scheduled reboot (#312).** **Settings > Advanced > Scheduled reboot** restarts the whole device at a set time (device local time, `03:00` by default) on the chosen days (every day by default), whatever app is in front. It runs natively: an AlarmManager alarm allowed in Doze, re-armed at boot, after an update and after a clock or time zone change, and the reboot is the same Device Owner call as `POST /api/reboot`. Device Owner only: without it the section is shown greyed out with the reason. A device that started less than 10 minutes before is never rebooted, and each scheduled time reboots at most once, so a wrong clock cannot loop it. Off by default. ADB keys `scheduled_reboot_enabled`, `scheduled_reboot_time` (`HH:MM`), `scheduled_reboot_days` (`0` = Sunday ... `6`, comma-separated); in the cloud config as `advanced.scheduledReboot`. Play Store builds have no exact alarm permission, so there the reboot can come up to an hour late. **Not verified on a device**: only the unit tests and the type check were run; the alarm, the boot re-arm and the reboot itself are untested. Requested by @Topaze77.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22

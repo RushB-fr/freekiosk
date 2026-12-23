@@ -174,6 +174,10 @@ class BootReceiver : BroadcastReceiver() {
             // Re-enable accessibility service if Device Owner (includes managed apps whitelist)
             reEnableAccessibilityIfDeviceOwner(context)
 
+            // #312: alarms do not survive a reboot. Before the auto-launch check below, so the
+            // schedule runs even on a device that does not start FreeKiosk at boot.
+            ScheduledReboot.arm(context)
+
             // Check if auto-launch is enabled before doing anything else
             if (!isAutoLaunchEnabled(context)) {
                 DebugLog.d("BootReceiver", "Auto-launch is disabled, not starting app")
@@ -271,6 +275,8 @@ class BootReceiver : BroadcastReceiver() {
     private fun handlePackageReplaced(context: Context) {
         DebugLog.d("BootReceiver", "Package replaced - restoring kiosk services")
         startKioskWatchdogIfNeeded(context)
+        // #312: re-arm the scheduled reboot, whatever the update did to the app's alarms
+        ScheduledReboot.arm(context)
 
         if (!shouldRunUnattended(context)) {
             DebugLog.d("BootReceiver", "Package replaced - not an unattended device, leaving it alone")

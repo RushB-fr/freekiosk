@@ -181,6 +181,10 @@ class MainActivity : ReactActivity() {
       "screen_scheduler_rules" to "@kiosk_screen_scheduler_rules",
       "screen_scheduler_wake_on_touch" to "@kiosk_screen_scheduler_wake_on_touch",
       "screen_scheduler_wake_duration" to "@kiosk_screen_scheduler_wake_duration",
+      // #312: read natively by ScheduledReboot; days as "1,2,3" or "[1,2,3]", 0 = Sunday
+      "scheduled_reboot_enabled" to "@kiosk_scheduled_reboot_enabled",
+      "scheduled_reboot_time" to "@kiosk_scheduled_reboot_time",
+      "scheduled_reboot_days" to "@kiosk_scheduled_reboot_days",
       "brightness_management_enabled" to "@brightness_management_enabled",
       "auto_brightness_enabled" to "@kiosk_auto_brightness_enabled",
       "default_brightness" to "@default_brightness",
