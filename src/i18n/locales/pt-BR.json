@@ -24,6 +24,14 @@
       "title": "Idioma",
       "label": "Idioma do aplicativo"
     },
+    "theme": {
+      "title": "Aparência",
+      "hint": "Cores das configurações e da tela do PIN. A página, o player de mídia e a tela inicial multiapp mantêm suas próprias cores.",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Igual ao dispositivo",
+      "systemHint": "Segue o tema escuro do dispositivo"
+    },
     "displayMode": {
       "title": "Modo de exibição",
       "website": "Site",

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon, { IconName } from '../Icon';
 
 interface SettingsInfoBoxProps {
@@ -30,6 +30,8 @@ const SettingsInfoBox: React.FC<SettingsInfoBoxProps> = ({
   variant = 'info',
   style,
 }) => {
+  const { Colors, pick } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const getColors = () => {
     switch (variant) {
       case 'warning':
@@ -37,7 +39,7 @@ const SettingsInfoBox: React.FC<SettingsInfoBoxProps> = ({
           background: Colors.warningLight,
           border: Colors.warning,
           title: Colors.warningDark,
-          text: '#856404',
+          text: pick('#856404', Colors.warningDark),
         };
       case 'error':
         return {
@@ -91,7 +93,7 @@ const SettingsInfoBox: React.FC<SettingsInfoBoxProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     padding: Spacing.cardPadding,
     borderRadius: Spacing.inputRadius,

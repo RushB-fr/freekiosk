@@ -5,7 +5,7 @@
 
 import React from 'react';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import Colors from '../theme/colors';
+import { useTheme } from '../theme/ThemeContext';
 
 export type IconName =
   // Navigation & General
@@ -36,6 +36,7 @@ export type IconName =
   | 'eye'
   | 'eye-off'
   | 'palette'
+  | 'theme-light-dark'
   // Web & URL
   | 'web'
   | 'earth'
@@ -236,14 +237,16 @@ interface IconProps {
 const Icon: React.FC<IconProps> = ({
   name,
   size = 24,
-  color = Colors.textPrimary,
+  color,
   style,
 }) => {
+  // Without a colour of its own, an icon takes the text colour of the theme it is drawn in
+  const { Colors } = useTheme();
   return (
     <MaterialCommunityIcons
       name={name}
       size={size}
-      color={color}
+      color={color ?? Colors.textPrimary}
       style={style}
     />
   );

@@ -6,11 +6,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useThemedStyles, type ThemeTokens } from '../../theme';
 import MediaCacheModule, { formatBytes } from '../../utils/MediaCache';
 import type { MediaCacheStats } from '../../utils/MediaCache';
 
 const MediaCacheStatus: React.FC = () => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [stats, setStats] = useState<MediaCacheStats | null>(null);
   const [clearing, setClearing] = useState(false);
@@ -68,7 +69,7 @@ const MediaCacheStatus: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     marginTop: Spacing.sm,
     marginBottom: Spacing.md,

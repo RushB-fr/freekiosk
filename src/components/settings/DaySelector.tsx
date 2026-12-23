@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useThemedStyles, type ThemeTokens } from '../../theme';
 import { useTranslation } from 'react-i18next';
 
 interface DaySelectorProps {
@@ -19,6 +19,7 @@ const DaySelector: React.FC<DaySelectorProps> = ({
   onDaysChange,
   disabled = false,
 }) => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
 
   const DAYS = [
@@ -122,7 +123,7 @@ const DaySelector: React.FC<DaySelectorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     marginVertical: Spacing.sm,
   },

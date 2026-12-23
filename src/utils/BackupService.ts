@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform, PermissionsAndroid, Alert } from 'react-native';
 import RNFS from 'react-native-fs';
 import UpdateModule from './UpdateModule';
+import { publishAppThemeSetting } from '../theme/appTheme';
 import { hasSecurePin, getSecureApiKey, saveSecureApiKey, getSecureMqttPassword, saveSecureMqttPassword } from './secureStorage';
 
 // All storage keys to backup
@@ -170,6 +171,7 @@ const BACKUP_KEYS = [
   '@kiosk_default_launcher',
   '@kiosk_disable_overscroll',
   '@kiosk_dark_webview_background',
+  '@kiosk_app_theme',
   '@kiosk_pull_to_refresh',
   '@kiosk_disable_user_zoom',
   '@kiosk_http_basic_auth_username',
@@ -506,12 +508,19 @@ export async function importBackup(filePath: string): Promise<{ success: boolean
         console.warn(`Failed to import key ${key}:`, e);
       }
     }
+    applyRestoredAppTheme(backupData.settings);
 
     return { success: true, warning };
   } catch (error) {
     console.error('Import backup error:', error);
     return { success: false, error: String(error) };
   }
+}
+
+/** The restored Appearance shows at once, as when it is changed in the settings (#164). */
+function applyRestoredAppTheme(settings: Record<string, unknown>): void {
+  const value = settings['@kiosk_app_theme'];
+  if (value !== null && value !== undefined) publishAppThemeSetting(value);
 }
 
 /**
@@ -560,6 +569,7 @@ export async function importBackupFromContent(jsonContent: string, fileName?: st
         console.warn(`Failed to import key ${key}:`, e);
       }
     }
+    applyRestoredAppTheme(data.settings);
 
     return { success: true, warning };
   } catch (error) {

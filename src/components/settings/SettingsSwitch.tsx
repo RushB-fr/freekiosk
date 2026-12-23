@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, Switch, StyleSheet, ViewStyle, Platform, TouchableOpacity } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon, { IconName } from '../Icon';
 
 interface SettingsSwitchProps {
@@ -27,6 +27,8 @@ const SettingsSwitch: React.FC<SettingsSwitchProps> = ({
   disabled = false,
   style,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   // On a TV the whole row is the focus target: OK toggles it and the outline shows where
   // the focus is. The native switch inside would be a second, invisible focus stop.
   const Container: React.ElementType = Platform.isTV ? TouchableOpacity : View;
@@ -55,7 +57,7 @@ const SettingsSwitch: React.FC<SettingsSwitchProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   // Room for the focus outline, which is drawn over the row's own edge
   tvRow: {
     paddingHorizontal: Spacing.sm,

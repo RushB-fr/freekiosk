@@ -4,7 +4,7 @@
  */
 
 import { TextStyle } from 'react-native';
-import Colors from './colors';
+import LightColors, { type Palette } from './colors';
 
 export const FontSizes = {
   xs: 10,
@@ -24,7 +24,8 @@ export const FontWeights = {
   bold: '700' as TextStyle['fontWeight'],
 };
 
-export const Typography = {
+/** Text styles drawn with a palette: the light one by default, the dark one for the dark theme. */
+export const makeTypography = (Colors: Palette) => ({
   // Titles
   title: {
     fontSize: FontSizes.title,
@@ -115,6 +116,9 @@ export const Typography = {
     fontFamily: 'monospace',
     color: Colors.textSecondary,
   } as TextStyle,
-};
+});
+
+export const Typography = makeTypography(LightColors);
+export type TypographySet = ReturnType<typeof makeTypography>;
 
 export default Typography;

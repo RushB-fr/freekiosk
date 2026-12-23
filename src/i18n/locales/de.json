@@ -24,6 +24,14 @@
       "title": "Sprache",
       "label": "App-Sprache"
     },
+    "theme": {
+      "title": "Erscheinungsbild",
+      "hint": "Farben der Einstellungen und des PIN-Bildschirms. Die Seite, der Mediaplayer und der Multi-App-Startbildschirm behalten ihre eigenen Farben.",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "Wie das Gerät",
+      "systemHint": "Folgt dem dunklen Design des Geräts"
+    },
     "displayMode": {
       "title": "Anzeigemodus",
       "website": "Website",

@@ -7,7 +7,7 @@ import BluetoothDialog from './BluetoothDialog';
 import AudioOutputDialog from './AudioOutputDialog';
 import BrightnessDialog from './BrightnessDialog';
 import Icon from './Icon';
-import { Colors } from '../theme';
+import { useTheme, useThemedStyles, type ThemeTokens } from '../theme';
 import { useTranslation } from 'react-i18next';
 
 const { KioskModule, AudioControlModule, FlashlightModule, RotationControlModule } = NativeModules;
@@ -18,6 +18,8 @@ interface PinInputProps {
 }
 
 const PinInput: React.FC<PinInputProps> = ({ onSuccess }) => {
+  const { Colors, pick } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [pin, setPin] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -309,7 +311,7 @@ const PinInput: React.FC<PinInputProps> = ({ onSuccess }) => {
             keyboardType={pinMode === 'alphanumeric' ? 'default' : 'numeric'}
             maxLength={pinMode === 'alphanumeric' ? undefined : 6}
             placeholder={pinMode === 'alphanumeric' ? t('components.pinInput.passwordPlaceholder') : '••••'}
-            placeholderTextColor="#999999"
+            placeholderTextColor={pick('#999999', Colors.textHint)}
             autoCapitalize={pinMode === 'alphanumeric' ? 'none' : undefined}
             autoCorrect={false}
             autoComplete="off"
@@ -403,23 +405,23 @@ const PinInput: React.FC<PinInputProps> = ({ onSuccess }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, pick }: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: pick('#f5f5f5', Colors.background),
     padding: 20,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
-    color: '#333',
+    color: pick('#333', Colors.textPrimary),
   },
   subtitle: {
     fontSize: 14,
-    color: '#666',
+    color: pick('#666', Colors.textSecondary),
     marginBottom: 30,
   },
   input: {
@@ -430,15 +432,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 20,
     fontSize: 24,
-    color: '#333333',
-    backgroundColor: '#fff',
+    color: pick('#333333', Colors.textPrimary),
+    backgroundColor: pick('#fff', Colors.surface),
     marginBottom: 20,
     textAlign: 'center',
     letterSpacing: 10,
   },
   inputDisabled: {
-    backgroundColor: '#e0e0e0',
-    borderColor: '#999',
+    backgroundColor: pick('#e0e0e0', Colors.surfaceVariant),
+    borderColor: pick('#999', Colors.textDisabled),
     opacity: 0.6,
   },
   button: {
@@ -450,7 +452,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonDisabled: {
-    backgroundColor: '#999',
+    backgroundColor: pick('#999', Colors.textDisabled),
     opacity: 0.6,
   },
   buttonText: {
@@ -459,7 +461,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   warningContainer: {
-    backgroundColor: '#fff3cd',
+    backgroundColor: pick('#fff3cd', Colors.warningLight),
     borderWidth: 1,
     borderColor: '#ffc107',
     borderRadius: 8,
@@ -468,7 +470,7 @@ const styles = StyleSheet.create({
     width: '80%',
   },
   warningText: {
-    color: '#856404',
+    color: pick('#856404', Colors.warningDark),
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
@@ -476,7 +478,7 @@ const styles = StyleSheet.create({
   lockoutContainer: {
     alignItems: 'center',
     padding: 30,
-    backgroundColor: '#fff',
+    backgroundColor: pick('#fff', Colors.surface),
     borderRadius: 12,
     width: '80%',
     borderWidth: 2,
@@ -489,19 +491,19 @@ const styles = StyleSheet.create({
   lockoutTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#dc3545',
+    color: pick('#dc3545', Colors.errorDark),
     marginBottom: 10,
   },
   lockoutText: {
     fontSize: 16,
-    color: '#666',
+    color: pick('#666', Colors.textSecondary),
     marginBottom: 20,
     textAlign: 'center',
   },
   lockoutTimer: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#dc3545',
+    color: pick('#dc3545', Colors.errorDark),
     fontFamily: 'monospace',
   },
   quickControls: {
@@ -517,7 +519,7 @@ const styles = StyleSheet.create({
   quickBtn: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: pick('#fff', Colors.surface),
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 8,
@@ -525,11 +527,11 @@ const styles = StyleSheet.create({
     width: '31%',
     minHeight: 72,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: pick('#e0e0e0', Colors.border),
   },
   quickBtnActive: {
     borderColor: '#f0b400',
-    backgroundColor: '#fff7d6',
+    backgroundColor: pick('#fff7d6', Colors.warningLight),
   },
   quickBtnIcon: {
     fontSize: 28,
@@ -538,7 +540,7 @@ const styles = StyleSheet.create({
   quickBtnLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#444',
+    color: pick('#444', Colors.textSecondary),
     textAlign: 'center',
   },
   emergencyBtn: {
@@ -546,7 +548,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   emergencyLabel: {
-    color: '#dc3545',
+    color: pick('#dc3545', Colors.errorDark),
   },
 });
 

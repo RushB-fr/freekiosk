@@ -41,8 +41,8 @@ import { hasSettingsAccess, revokeSettingsAccess } from '../../utils/authState';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
 
-import { Colors, Spacing, Typography } from '../../theme';
-import { settingsStyles } from './styles/settingsStyles';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
+import { makeSettingsStyles } from './styles/settingsStyles';
 import {
   GeneralTab,
   DisplayTab,
@@ -88,6 +88,9 @@ const TABS: { id: string; label: string; icon: IconName }[] = [
 ];
 
 const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  const settingsStyles = useThemedStyles(makeSettingsStyles);
   // Keeps a scheduled-sleep screen on for the person at it (Wake on Touch)
   useScheduleInteractionWhileMounted();
   const { t } = useTranslation();
@@ -2841,7 +2844,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   saveButton: {
     backgroundColor: Colors.primary,
     paddingVertical: 16,

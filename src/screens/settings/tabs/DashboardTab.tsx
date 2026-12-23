@@ -8,7 +8,7 @@ import {
   SettingsSwitch,
   SettingsSlider,
 } from '../../../components/settings';
-import { Colors, Spacing, Typography } from '../../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../../theme';
 import {
   DashboardTile,
   DashboardIconSize,
@@ -26,6 +26,8 @@ interface DashboardTabProps {
 }
 
 const DashboardTab: React.FC<DashboardTabProps> = ({ dashboardModeEnabled }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
 
   const ICON_MODES = [
@@ -513,7 +515,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ dashboardModeEnabled }) => 
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   infoText: {
     ...Typography.body,
     lineHeight: 22,

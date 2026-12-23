@@ -30,10 +30,10 @@ import {
   withCustomization,
 } from '../../types/managedApps';
 import AppLauncherModule, { AppInfoAll } from '../../utils/AppLauncherModule';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import FilePickerModule from '../../utils/FilePickerModule';
 import SettingsInput from './SettingsInput';
 import SettingsButton from './SettingsButton';
-import { Colors, Spacing, Typography } from '../../theme';
 import Icon from '../Icon';
 import { useTranslation } from 'react-i18next';
 
@@ -64,6 +64,8 @@ const ManagedAppsSection: React.FC<ManagedAppsSectionProps> = ({
   showReorder = false,
   showCustomize = false,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [draft, setDraft] = useState<CustomizeDraft | null>(null);
   const [draftIconError, setDraftIconError] = useState<string | undefined>(undefined);
@@ -542,20 +544,24 @@ interface ToggleRowProps {
   onToggle: () => void;
 }
 
-const ToggleRow: React.FC<ToggleRowProps> = ({ label, hint, icon, value, onToggle }) => (
-  <TouchableOpacity style={styles.toggleRow} onPress={onToggle} activeOpacity={0.7}>
-    <Icon name={icon as any} size={16} color={value ? Colors.primary : Colors.textDisabled} style={{ marginRight: 8 }} />
-    <View style={styles.toggleTextContainer}>
-      <Text style={[styles.toggleLabel, value && styles.toggleLabelActive]}>{label}</Text>
-      <Text style={styles.toggleHint}>{hint}</Text>
-    </View>
-    <View style={[styles.toggleIndicator, value && styles.toggleIndicatorActive]}>
-      <Icon name={value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={value ? Colors.primary : Colors.textDisabled} />
-    </View>
-  </TouchableOpacity>
-);
+const ToggleRow: React.FC<ToggleRowProps> = ({ label, hint, icon, value, onToggle }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <TouchableOpacity style={styles.toggleRow} onPress={onToggle} activeOpacity={0.7}>
+      <Icon name={icon as any} size={16} color={value ? Colors.primary : Colors.textDisabled} style={{ marginRight: 8 }} />
+      <View style={styles.toggleTextContainer}>
+        <Text style={[styles.toggleLabel, value && styles.toggleLabelActive]}>{label}</Text>
+        <Text style={styles.toggleHint}>{hint}</Text>
+      </View>
+      <View style={[styles.toggleIndicator, value && styles.toggleIndicatorActive]}>
+        <Icon name={value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={value ? Colors.primary : Colors.textDisabled} />
+      </View>
+    </TouchableOpacity>
+  );
+};
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   sectionInfo: {
     flexDirection: 'row',
     alignItems: 'flex-start',

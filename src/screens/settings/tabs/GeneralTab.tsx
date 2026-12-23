@@ -24,7 +24,9 @@ import { MultiAppAppearance } from '../../../types/multiAppAppearance';
 import MultiAppAppearanceSection from '../../../components/settings/MultiAppAppearanceSection';
 import type { HomeButtonPosition } from '../../../utils/multiAppHomeButton';
 import Icon from '../../../components/Icon';
-import { Colors, Spacing, Typography } from '../../../theme';
+import { Spacing, useTheme, useThemedStyles, useAppThemeSetting, type ThemeTokens } from '../../../theme';
+import { StorageService } from '../../../utils/storage';
+import type { AppThemeSetting } from '../../../theme/appTheme';
 import AppLauncherModule, { AppInfo } from '../../../utils/AppLauncherModule';
 import { ScheduledEvent } from '../../../types/planner';
 import type { MediaItem, MediaFitMode } from '../../../types/mediaPlayer';
@@ -356,6 +358,9 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   onBasicAuthPasswordChange,
   onBackToKiosk,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  const appTheme = useAppThemeSetting();
   const { t } = useTranslation();
   const filePickerAvailable = useFilePickerAvailable();
 
@@ -1403,6 +1408,20 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
         />
       </SettingsSection>
 
+      {/* Appearance of the settings and PIN screens (#164), saved and applied at once like the language */}
+      <SettingsSection title={t('general.theme.title')} icon="theme-light-dark">
+        <SettingsRadioGroup
+          hint={t('general.theme.hint')}
+          options={[
+            { value: 'light', label: t('general.theme.light'), icon: 'white-balance-sunny' },
+            { value: 'dark', label: t('general.theme.dark'), icon: 'weather-night' },
+            { value: 'system', label: t('general.theme.system'), hint: t('general.theme.systemHint'), icon: 'theme-light-dark' },
+          ]}
+          value={appTheme}
+          onValueChange={(v) => { StorageService.saveAppTheme(v as AppThemeSetting); }}
+        />
+      </SettingsSection>
+
       {/* Back to Kiosk Button */}
       <SettingsButton
         title={t('general.backToKiosk')}
@@ -1414,7 +1433,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   infoText: {
     ...Typography.body,
     lineHeight: 22,

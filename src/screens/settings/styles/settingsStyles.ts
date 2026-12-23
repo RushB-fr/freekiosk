@@ -4,9 +4,10 @@
  */
 
 import { StyleSheet } from 'react-native';
-import { Colors, Spacing, Typography } from '../../../theme';
+import { Spacing, type ThemeTokens } from '../../../theme';
 
-export const settingsStyles = StyleSheet.create({
+/** Built per theme: use it through useThemedStyles(makeSettingsStyles). */
+export const makeSettingsStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   // Main container
   container: {
     flex: 1,
@@ -239,4 +240,4 @@ export const settingsStyles = StyleSheet.create({
   },
 });
 
-export default settingsStyles;
+export default makeSettingsStyles;

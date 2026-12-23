@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import Slider from '@react-native-community/slider';
 import Icon, { IconName } from '../Icon';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import {
   BlockingRegion,
   OverlayDisplayMode,
@@ -41,6 +41,8 @@ const BlockingOverlayEditor: React.FC<BlockingOverlayEditorProps> = ({
   onDelete,
   onClose,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [enabled, setEnabled] = useState(true);
@@ -334,7 +336,7 @@ const BlockingOverlayEditor: React.FC<BlockingOverlayEditorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',

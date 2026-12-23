@@ -8,7 +8,7 @@ import { View, Text, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '../Icon';
-import { Colors, FontSizes, Spacing } from '../../theme';
+import { FontSizes, Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import SilentPrintModule, {
   DEFAULT_ESC_POS_WIDTH_DOTS,
   type PrinterStatus,
@@ -60,6 +60,8 @@ const EscPosPrinterSection: React.FC<EscPosPrinterSectionProps> = ({
   origins,
   onOriginsChange,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [status, setStatus] = useState<PrinterStatus | null>(null);
   const [checking, setChecking] = useState(false);
@@ -232,7 +234,7 @@ const EscPosPrinterSection: React.FC<EscPosPrinterSectionProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
     borderColor: Colors.border,

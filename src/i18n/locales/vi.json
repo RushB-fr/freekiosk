@@ -24,6 +24,14 @@
       "title": "Ngôn ngữ",
       "label": "Ngôn ngữ ứng dụng"
     },
+    "theme": {
+      "title": "Giao diện",
+      "hint": "Màu của phần cài đặt và màn hình mã PIN. Trang web, trình phát đa phương tiện và màn hình chính nhiều ứng dụng giữ màu riêng.",
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Giống thiết bị",
+      "systemHint": "Theo chủ đề tối của thiết bị"
+    },
     "displayMode": {
       "title": "Chế độ hiển thị",
       "website": "Trang web",

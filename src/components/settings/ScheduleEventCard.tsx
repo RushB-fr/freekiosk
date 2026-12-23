@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import { ScheduledEvent, getDaysDisplayString, formatDateDisplay, isEventActive } from '../../types/planner';
 import Icon from '../Icon';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +23,8 @@ const ScheduleEventCard: React.FC<ScheduleEventCardProps> = ({
   onToggle,
   onDelete,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const isActive = isEventActive(event);
 
@@ -116,7 +118,7 @@ const ScheduleEventCard: React.FC<ScheduleEventCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
     borderRadius: 12,

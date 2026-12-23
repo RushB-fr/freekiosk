@@ -12,7 +12,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon from '../Icon';
 import { useTranslation } from 'react-i18next';
 import { hasUsableHost } from '../../utils/urlInput';
@@ -37,6 +37,8 @@ const UrlListEditor: React.FC<UrlListEditorProps> = ({
   emptyTitle,
   emptyHint,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [newUrl, setNewUrl] = useState('');
 
@@ -214,7 +216,7 @@ const UrlListEditor: React.FC<UrlListEditorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     marginTop: Spacing.sm,
   },

@@ -199,6 +199,7 @@ class MainActivity : ReactActivity() {
       "disable_user_zoom" to "@kiosk_disable_user_zoom",
       "disable_overscroll" to "@kiosk_disable_overscroll",
       "dark_webview_background" to "@kiosk_dark_webview_background",
+      "app_theme" to "@kiosk_app_theme",
       "pull_to_refresh" to "@kiosk_pull_to_refresh",
       "session_reset_button_enabled" to "@kiosk_session_reset_button_enabled",
       "screensaver_enabled" to "@screensaver_enabled",

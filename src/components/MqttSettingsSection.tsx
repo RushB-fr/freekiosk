@@ -18,6 +18,7 @@ import SettingsSection from './settings/SettingsSection';
 import SettingsSwitch from './settings/SettingsSwitch';
 import SettingsInput from './settings/SettingsInput';
 import Icon from './Icon';
+import { useThemedStyles, type ThemeTokens } from '../theme';
 import { StorageService } from '../utils/storage';
 import { mqttClient } from '../utils/MqttModule';
 import { getSecureMqttPassword, saveSecureMqttPassword } from '../utils/secureStorage';
@@ -33,6 +34,7 @@ interface MqttSettingsSectionProps {
 export const MqttSettingsSection: React.FC<MqttSettingsSectionProps> = ({
   onSettingsChanged,
 }) => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [mqttEnabled, setMqttEnabled] = useState(false);
   const [brokerUrl, setBrokerUrl] = useState('');
@@ -841,9 +843,9 @@ export const MqttSettingsSection: React.FC<MqttSettingsSectionProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, pick }: ThemeTokens) => StyleSheet.create({
   statusContainer: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: pick('#F8F9FA', Colors.surfaceVariant),
     borderRadius: 8,
     padding: 12,
     marginVertical: 8,
@@ -861,7 +863,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#333',
+    color: pick('#333', Colors.textPrimary),
   },
   loader: {
     marginLeft: 8,
@@ -889,11 +891,11 @@ const styles = StyleSheet.create({
   },
   connectHint: {
     fontSize: 13,
-    color: '#999',
+    color: pick('#999', Colors.textHint),
     fontStyle: 'italic',
   },
   dozeWarning: {
-    backgroundColor: '#FFF3E0',
+    backgroundColor: pick('#FFF3E0', Colors.warningLight),
     borderRadius: 8,
     padding: 12,
     marginVertical: 8,
@@ -906,16 +908,16 @@ const styles = StyleSheet.create({
   dozeTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#E65100',
+    color: pick('#E65100', Colors.warningDark),
   },
   dozeText: {
     fontSize: 13,
-    color: '#5D4037',
+    color: pick('#5D4037', Colors.textPrimary),
     marginTop: 6,
   },
   dozeCommand: {
     fontSize: 12,
-    color: '#5D4037',
+    color: pick('#5D4037', Colors.textPrimary),
     fontFamily: 'monospace',
     marginTop: 2,
   },
@@ -939,7 +941,7 @@ const styles = StyleSheet.create({
   hintContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#E3F2FD',
+    backgroundColor: pick('#E3F2FD', Colors.infoLight),
     borderRadius: 8,
     padding: 12,
     marginTop: 8,
@@ -948,7 +950,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 8,
     fontSize: 13,
-    color: '#1e63d6',
+    color: pick('#1e63d6', Colors.infoDark),
     lineHeight: 18,
   },
 });

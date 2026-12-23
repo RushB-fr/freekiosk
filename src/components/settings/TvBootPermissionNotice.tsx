@@ -9,13 +9,14 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Colors, Spacing } from '../../theme';
+import { Spacing, useThemedStyles, type ThemeTokens } from '../../theme';
 import OverlayPermissionModule from '../../utils/OverlayPermissionModule';
 import SettingsInfoBox from './SettingsInfoBox';
 
 export const OVERLAY_GRANT_COMMAND = 'adb shell appops set com.freekiosk SYSTEM_ALERT_WINDOW allow';
 
 const TvBootPermissionNotice: React.FC = () => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [granted, setGranted] = useState<boolean | null>(null);
 
@@ -52,7 +53,7 @@ const TvBootPermissionNotice: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   text: {
     color: Colors.textPrimary,
     fontSize: 14,

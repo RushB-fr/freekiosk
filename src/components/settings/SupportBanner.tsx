@@ -9,7 +9,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Colors, Spacing } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon from '../Icon';
 import { SUPPORT_ADDRESS } from '../../utils/InAppReview';
 
@@ -19,6 +19,8 @@ interface SupportBannerProps {
 }
 
 const SupportBanner: React.FC<SupportBannerProps> = ({ onContact, onDismiss }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
 
   return (
@@ -43,7 +45,7 @@ const SupportBanner: React.FC<SupportBannerProps> = ({ onContact, onDismiss }) =
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',

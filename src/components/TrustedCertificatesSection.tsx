@@ -14,9 +14,11 @@ import { SettingsButton, SettingsInput, SettingsSection } from './settings';
 import Icon from './Icon';
 import CertificateModule, { TrustedFingerprint } from '../utils/CertificateModule';
 import { formatFingerprint, normalizeFingerprint } from '../utils/certificateFingerprint';
-import { Colors, Spacing, Typography } from '../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../theme';
 
 export const TrustedCertificatesSection: React.FC = () => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [items, setItems] = useState<TrustedFingerprint[]>([]);
   const [fingerprint, setFingerprint] = useState('');
@@ -144,7 +146,7 @@ export const TrustedCertificatesSection: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   hint: {
     ...Typography.hint,
     marginBottom: Spacing.md,

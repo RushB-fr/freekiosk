@@ -15,7 +15,7 @@ import {
   SettingsModeSelector,
   UrlListEditor,
 } from '../../../components/settings';
-import { Colors, Spacing, Typography } from '../../../theme';
+import { Spacing, useThemedStyles, type ThemeTokens } from '../../../theme';
 import { useTranslation } from 'react-i18next';
 import TvBootPermissionNotice from '../../../components/settings/TvBootPermissionNotice';
 
@@ -218,6 +218,7 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   onLockscreenRotationLockEnabledChange,
   lockscreenRotationLockAvailable,
 }) => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   // The corner sequence is detected over FreeKiosk's own screen only: over an external app
   // the overlay counts N taps instead
@@ -936,7 +937,7 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   infoText: {
     ...Typography.body,
     lineHeight: 22,

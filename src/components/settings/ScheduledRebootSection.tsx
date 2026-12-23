@@ -19,7 +19,7 @@ import {
   DEFAULT_REBOOT_TIME,
   nextRebootOccurrence,
 } from '../../types/scheduledReboot';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useThemedStyles, type ThemeTokens } from '../../theme';
 
 interface ScheduledRebootSectionProps {
   isDeviceOwner: boolean;
@@ -37,6 +37,7 @@ export const formatNextReboot = (date: Date, language: string): string => {
 };
 
 const ScheduledRebootSection: React.FC<ScheduledRebootSectionProps> = ({ isDeviceOwner }) => {
+  const styles = useThemedStyles(makeStyles);
   const { t, i18n } = useTranslation();
   const [enabled, setEnabled] = useState(false);
   const [time, setTime] = useState(DEFAULT_REBOOT_TIME);
@@ -124,7 +125,7 @@ const ScheduledRebootSection: React.FC<ScheduledRebootSectionProps> = ({ isDevic
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   timeRow: {
     flexDirection: 'row',
     marginVertical: Spacing.sm,

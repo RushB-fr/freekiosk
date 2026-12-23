@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ViewStyle, KeyboardTypeOptions, Platform } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon, { IconName } from '../Icon';
 import { TV_FOCUS_COLOR } from '../tv/tvFocus';
 
@@ -56,6 +56,8 @@ const SettingsInput: React.FC<SettingsInputProps> = ({
   onFocus,
   autoFocus = false,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   // On a TV the remote moves the focus between fields; without this outline there is no
   // way to tell which field a key press will type into.
   const [focused, setFocused] = useState(false);
@@ -105,7 +107,7 @@ const SettingsInput: React.FC<SettingsInputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     marginBottom: Spacing.md,
   },

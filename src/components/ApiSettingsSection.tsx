@@ -18,6 +18,7 @@ import SettingsSection from './settings/SettingsSection';
 import SettingsSwitch from './settings/SettingsSwitch';
 import SettingsInput from './settings/SettingsInput';
 import Icon from './Icon';
+import { useThemedStyles, type ThemeTokens } from '../theme';
 import { StorageService } from '../utils/storage';
 import { httpServer } from '../utils/HttpServerModule';
 import { askPermissions } from '../utils/runtimePermissions';
@@ -30,6 +31,7 @@ interface ApiSettingsSectionProps {
 export const ApiSettingsSection: React.FC<ApiSettingsSectionProps> = ({
   onSettingsChanged,
 }) => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [apiEnabled, setApiEnabled] = useState(false);
   const [apiPort, setApiPort] = useState('8080');
@@ -502,9 +504,9 @@ export const ApiSettingsSection: React.FC<ApiSettingsSectionProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, pick }: ThemeTokens) => StyleSheet.create({
   statusContainer: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: pick('#F8F9FA', Colors.surfaceVariant),
     borderRadius: 8,
     padding: 12,
     marginVertical: 8,
@@ -522,7 +524,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#333',
+    color: pick('#333', Colors.textPrimary),
   },
   loader: {
     marginLeft: 8,
@@ -532,16 +534,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
     padding: 8,
-    backgroundColor: '#FFF',
+    backgroundColor: pick('#FFF', Colors.surface),
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: pick('#E0E0E0', Colors.border),
   },
   urlText: {
     flex: 1,
     marginHorizontal: 8,
     fontSize: 14,
-    color: '#007AFF',
+    color: pick('#007AFF', Colors.primaryDark),
     fontFamily: 'monospace',
   },
   apiKeyContainer: {
@@ -557,16 +559,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#F0F0F0',
+    backgroundColor: pick('#F0F0F0', Colors.surfaceVariant),
     borderRadius: 6,
   },
   smallButtonText: {
     fontSize: 12,
-    color: '#007AFF',
+    color: pick('#007AFF', Colors.primaryDark),
     marginLeft: 4,
   },
   endpointsContainer: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: pick('#F8F9FA', Colors.surfaceVariant),
     borderRadius: 8,
     padding: 12,
     marginVertical: 8,
@@ -574,7 +576,7 @@ const styles = StyleSheet.create({
   endpointsTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: pick('#333', Colors.textPrimary),
     marginBottom: 8,
   },
   endpointCategory: {
@@ -583,20 +585,20 @@ const styles = StyleSheet.create({
   categoryLabel: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#666',
+    color: pick('#666', Colors.textSecondary),
     marginBottom: 4,
     textTransform: 'uppercase',
   },
   endpoint: {
     fontSize: 12,
-    color: '#555',
+    color: pick('#555', Colors.textSecondary),
     fontFamily: 'monospace',
     paddingVertical: 2,
   },
   hintContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#E3F2FD',
+    backgroundColor: pick('#E3F2FD', Colors.infoLight),
     borderRadius: 8,
     padding: 12,
     marginTop: 8,
@@ -605,7 +607,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 8,
     fontSize: 13,
-    color: '#1e63d6',
+    color: pick('#1e63d6', Colors.infoDark),
     lineHeight: 18,
   },
 });

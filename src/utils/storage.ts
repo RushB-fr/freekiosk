@@ -13,6 +13,7 @@ import { ManagedApp, parseManagedApps } from '../types/managedApps';
 import { MultiAppAppearance, normalizeMultiAppAppearance, parseMultiAppAppearance } from '../types/multiAppAppearance';
 import { HomeButtonPosition, normalizeHomeButtonPosition } from './multiAppHomeButton';
 import { MediaItem, MediaFitMode } from '../types/mediaPlayer';
+import { AppThemeSetting, normalizeAppTheme, publishAppThemeSetting } from '../theme/appTheme';
 import { saveSecureApiKey, getSecureApiKey, clearSecureApiKey, clearSecureMqttPassword } from './secureStorage';
 
 export const KEYS = {
@@ -137,6 +138,8 @@ export const KEYS = {
   DISABLE_OVERSCROLL: '@kiosk_disable_overscroll',
   // Black instead of white behind the page while it loads or redraws (#472)
   DARK_WEBVIEW_BACKGROUND: '@kiosk_dark_webview_background',
+  // Appearance of the settings and PIN screens: light, dark or system (#164)
+  APP_THEME: '@kiosk_app_theme',
   // Drag down from the top of the page to reload it, as in a browser
   PULL_TO_REFRESH: '@kiosk_pull_to_refresh',
   // Floating "Reset session" button: wipes cookies and web storage, back to the start URL (#156)
@@ -766,6 +769,7 @@ export const StorageService = {
         KEYS.RESTART_BUTTON_LONG_PRESS_SECONDS,
         KEYS.DISABLE_OVERSCROLL,
         KEYS.DARK_WEBVIEW_BACKGROUND,
+        KEYS.APP_THEME,
         KEYS.PULL_TO_REFRESH,
         KEYS.SESSION_RESET_BUTTON_ENABLED,
         // Auto-Brightness
@@ -872,6 +876,8 @@ export const StorageService = {
     } catch (error) {
       console.error('Error clearing all storage keys:', error);
     }
+    // Back to the default Appearance on screen too
+    publishAppThemeSetting(null);
   },
 
   //SCREENSAVER
@@ -2543,6 +2549,32 @@ export const StorageService = {
       console.error('Error getting dark WebView background:', error);
       return false;
     }
+  },
+
+  // Appearance of FreeKiosk's own screens (#164): 'light' (the default, as before), 'dark' or
+  // 'system'. Stored as a plain string, like the value ADB writes; saving applies it at once.
+  saveAppTheme: async (value: AppThemeSetting): Promise<void> => {
+    const normalized = normalizeAppTheme(value);
+    try {
+      await AsyncStorage.setItem(KEYS.APP_THEME, normalized);
+    } catch (error) {
+      console.error('Error saving app theme:', error);
+    }
+    publishAppThemeSetting(normalized);
+  },
+
+  getAppTheme: async (): Promise<AppThemeSetting> => {
+    try {
+      return normalizeAppTheme(await AsyncStorage.getItem(KEYS.APP_THEME));
+    } catch (error) {
+      console.error('Error getting app theme:', error);
+      return normalizeAppTheme(null);
+    }
+  },
+
+  /** Reads the stored Appearance and hands it to the themed screens (start-up, restore). */
+  loadAppTheme: async (): Promise<void> => {
+    publishAppThemeSetting(await StorageService.getAppTheme());
   },
 
   // Pull to refresh. Off by default: in a kiosk a reload should not happen by accident.
@@ -4439,6 +4471,7 @@ export const StorageService = {
         },
         disableOverscroll: bool(KEYS.DISABLE_OVERSCROLL),
         darkWebViewBackground: bool(KEYS.DARK_WEBVIEW_BACKGROUND),
+        appTheme: normalizeAppTheme(s.get(KEYS.APP_THEME)),
         pullToRefresh: bool(KEYS.PULL_TO_REFRESH),
         customUserAgent: str(KEYS.CUSTOM_USER_AGENT),
         screensaver: {
@@ -4751,6 +4784,9 @@ export const StorageService = {
       }
       set(KEYS.DISABLE_OVERSCROLL, d.disableOverscroll);
       set(KEYS.DARK_WEBVIEW_BACKGROUND, d.darkWebViewBackground);
+      if (d.appTheme !== undefined && d.appTheme !== null) {
+        set(KEYS.APP_THEME, normalizeAppTheme(d.appTheme));
+      }
       set(KEYS.PULL_TO_REFRESH, d.pullToRefresh);
       set(KEYS.CUSTOM_USER_AGENT, d.customUserAgent);
       const ss = d.screensaver as Record<string, unknown> | undefined;
@@ -4919,6 +4955,9 @@ export const StorageService = {
 
     if (pairs.length > 0) {
       await AsyncStorage.multiSet(pairs);
+    }
+    if (d && d.appTheme !== undefined && d.appTheme !== null) {
+      publishAppThemeSetting(d.appTheme);
     }
   },
 

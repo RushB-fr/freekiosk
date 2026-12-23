@@ -9,7 +9,7 @@ import { SettingsScreen } from '../screens/settings';
 import BlockingOverlaysScreen from '../screens/settings/BlockingOverlaysScreen';
 import SetupWizardScreen from '../screens/SetupWizardScreen';
 import { isFreshInstall } from '../utils/setupWizard';
-import { Colors } from '../theme';
+import { Colors, withAppTheme } from '../theme';
 
 export type RootStackParamList = {
   Kiosk: undefined;
@@ -23,6 +23,13 @@ export type RootStackParamList = {
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// The PIN and settings screens follow Settings > General > Appearance (#164). The kiosk screen
+// and the setup wizard stay as they are: the page, the media and the Multi-App home screen have
+// colours of their own.
+const ThemedPinScreen = withAppTheme(PinScreen);
+const ThemedSettingsScreen = withAppTheme(SettingsScreen);
+const ThemedBlockingOverlaysScreen = withAppTheme(BlockingOverlaysScreen);
 
 const styles = StyleSheet.create({
   placeholder: { flex: 1, backgroundColor: Colors.background },
@@ -71,7 +78,7 @@ const AppNavigator: React.FC = () => {
         />
         <Stack.Screen 
           name="Pin" 
-          component={PinScreen}
+          component={ThemedPinScreen}
           options={{
             headerShown: false,
             gestureEnabled: false,
@@ -79,7 +86,7 @@ const AppNavigator: React.FC = () => {
         />
         <Stack.Screen 
           name="Settings" 
-          component={SettingsScreen}
+          component={ThemedSettingsScreen}
           options={{
             headerShown: false, // v1.2: Custom header with tabs
             gestureEnabled: false,
@@ -87,7 +94,7 @@ const AppNavigator: React.FC = () => {
         />
         <Stack.Screen 
           name="BlockingOverlays" 
-          component={BlockingOverlaysScreen}
+          component={ThemedBlockingOverlaysScreen}
           options={{
             headerShown: false,
           }}

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import { ScheduledEvent } from '../../types/planner';
 import ScheduleEventCard from './ScheduleEventCard';
 import Icon from '../Icon';
@@ -30,6 +30,8 @@ const ScheduleEventList: React.FC<ScheduleEventListProps> = ({
   disabled = false,
   maxEvents = 20,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const handleToggle = (event: ScheduledEvent) => {
     const updatedEvents = events.map(e => 
@@ -151,7 +153,7 @@ const ScheduleEventList: React.FC<ScheduleEventListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     marginTop: Spacing.sm,
   },

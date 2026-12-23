@@ -24,6 +24,14 @@
       "title": "Langue",
       "label": "Langue de l'application"
     },
+    "theme": {
+      "title": "Apparence",
+      "hint": "Couleurs des réglages et de l'écran du code PIN. La page, le lecteur multimédia et l'écran d'accueil multi-applications gardent leurs propres couleurs.",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Comme l'appareil",
+      "systemHint": "Suit le thème sombre de l'appareil"
+    },
     "displayMode": {
       "title": "Mode d'affichage",
       "website": "Site web",

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon, { IconName } from '../Icon';
 
 interface ModeOption {
@@ -33,6 +33,8 @@ const SettingsModeSelector: React.FC<SettingsModeSelectorProps> = ({
   onValueChange,
   style,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={[styles.container, style]}>
       {label && <Text style={styles.label}>{label}</Text>}
@@ -77,7 +79,7 @@ const SettingsModeSelector: React.FC<SettingsModeSelectorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     marginBottom: Spacing.md,
   },

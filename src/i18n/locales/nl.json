@@ -24,6 +24,14 @@
       "title": "Taal",
       "label": "App-taal"
     },
+    "theme": {
+      "title": "Weergave",
+      "hint": "Kleuren van de instellingen en het pincodescherm. De pagina, de mediaspeler en het multi-app-startscherm houden hun eigen kleuren.",
+      "light": "Licht",
+      "dark": "Donker",
+      "system": "Zoals het apparaat",
+      "systemHint": "Volgt het donkere thema van het apparaat"
+    },
     "displayMode": {
       "title": "Weergavemodus",
       "website": "Website",

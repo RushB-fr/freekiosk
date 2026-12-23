@@ -24,6 +24,14 @@
       "title": "语言",
       "label": "应用语言"
     },
+    "theme": {
+      "title": "外观",
+      "hint": "设置和 PIN 界面的颜色。网页、媒体播放器和多应用主屏幕保留各自的颜色。",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随设备",
+      "systemHint": "跟随设备的深色主题设置"
+    },
     "displayMode": {
       "title": "显示模式",
       "website": "网站",
