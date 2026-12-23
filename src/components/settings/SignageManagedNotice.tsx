@@ -7,11 +7,12 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Colors } from '../../theme';
+import { useThemedStyles, type ThemeTokens } from '../../theme';
 import { SignagePlaylist } from '../../utils/SignagePlaylist';
 import SettingsInfoBox from './SettingsInfoBox';
 
 const SignageManagedNotice: React.FC = () => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [name, setName] = useState<string | null>(null);
 
@@ -35,7 +36,7 @@ const SignageManagedNotice: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   text: {
     color: Colors.textPrimary,
     fontSize: 14,

@@ -370,6 +370,12 @@ editor writes, so a rule built on a tablet and read back from the cloud is a val
 | `--ez status_bar_show_time true` | Clock |
 | `--es status_bar_theme "dark"` | Status bar theme: `dark` or `light` |
 
+**Appearance**
+
+| Parameter | Description |
+|-----------|-------------|
+| `--es app_theme "dark"` | Colours of the settings and PIN screens (Settings > General > Appearance): `light` (the default), `dark` or `system` (follows the device's dark theme). The page, the media player and the Multi-App home screen keep their own colours. Any other value counts as `light` |
+
 ### Kiosk Mode Options
 
 | Parameter | Type | Default | Description |

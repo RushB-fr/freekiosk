@@ -80,7 +80,9 @@ Mode is determined by settings read from storage at startup.
 
 ### Settings UI
 
-`src/screens/settings/SettingsScreenNew.tsx` hosts a tabbed settings interface. Each tab is a separate component under `src/screens/settings/tabs/` and `src/components/settings/`. The settings UI uses React Native Paper (Material Design).
+`src/screens/settings/SettingsScreenNew.tsx` hosts a tabbed settings interface. Each tab is a separate component under `src/screens/settings/tabs/` and `src/components/settings/`. The components are plain React Native views styled from `src/theme` (React Native Paper is a dependency but is not used).
+
+The settings, Blocking Overlays and PIN screens follow **Settings > General > Appearance** (`light` by default, `dark`, `system`; `@kiosk_app_theme`, #164): `AppNavigator` wraps them in `withAppTheme`, and their components take colours from the theme, never from a static import: `const makeStyles = ({ Colors, Typography, pick }: ThemeTokens) => StyleSheet.create({...})` at module level, `const styles = useThemedStyles(makeStyles)` and `const { Colors } = useTheme()` in the component (`src/theme/ThemeContext.tsx`). `Colors` is the light palette and `DarkColors` its dark twin, key for key (`*Light` are tinted backgrounds, `*Dark` the text drawn on them); a colour with no palette entry goes through `pick(light, dark)` so the light theme stays exactly as it was. Give every `Text` and `TextInput` an explicit colour: without one Android uses the system theme, not this setting. Outside the scope (kiosk screen, setup wizard) `useTheme()` gives the light theme. `__tests__/SettingsDarkTheme.test.tsx` checks the text contrast of the shared components.
 
 ### First launch
 

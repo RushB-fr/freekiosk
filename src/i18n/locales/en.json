@@ -24,6 +24,14 @@
       "title": "Language",
       "label": "App Language"
     },
+    "theme": {
+      "title": "Appearance",
+      "hint": "Colours of the settings and of the PIN screen. The page, the media player and the Multi-App home screen keep their own colours.",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Same as the device",
+      "systemHint": "Follows the device's dark theme setting"
+    },
     "displayMode": {
       "title": "Display Mode",
       "website": "Website",

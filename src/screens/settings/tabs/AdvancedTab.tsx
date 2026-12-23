@@ -30,7 +30,7 @@ import Icon from '../../../components/Icon';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
-import { Colors, Spacing, Typography } from '../../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../../theme';
 import { useTranslation } from 'react-i18next';
 
 const DEFAULT_CLOUD_URL = 'https://cloud.freekiosk.app';
@@ -94,6 +94,8 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   onRestoreComplete,
   cloudPrefill,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
 
   // Play Store build: in Lock Mode Android refuses the mail app and the store, so the link is copied instead.
@@ -658,7 +660,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography, pick }: ThemeTokens) => StyleSheet.create({
   versionRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -821,8 +823,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   betaToggleActive: {
-    backgroundColor: '#E8F5E9',
-    borderColor: '#4CAF50',
+    backgroundColor: pick('#E8F5E9', Colors.successLight),
+    borderColor: pick('#4CAF50', Colors.success),
   },
   betaToggleText: {
     ...Typography.label,
@@ -830,7 +832,7 @@ const styles = StyleSheet.create({
     color: Colors.textHint,
   },
   betaToggleTextActive: {
-    color: '#2E7D32',
+    color: pick('#2E7D32', Colors.successDark),
   },
 });
 

@@ -24,6 +24,14 @@
       "title": "Lingua",
       "label": "Lingua dell'app"
     },
+    "theme": {
+      "title": "Aspetto",
+      "hint": "Colori delle impostazioni e della schermata del PIN. La pagina, il lettore multimediale e la schermata iniziale multi-app mantengono i propri colori.",
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "system": "Come il dispositivo",
+      "systemHint": "Segue il tema scuro del dispositivo"
+    },
     "displayMode": {
       "title": "Modalità di visualizzazione",
       "website": "Sito web",

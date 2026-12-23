@@ -9,6 +9,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { useTranslation } from 'react-i18next';
 import { useScheduleInteractionWhileMounted } from '../utils/scheduleInteraction';
+import { useThemedStyles, type ThemeTokens } from '../theme';
 
 type PinScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Pin'>;
 
@@ -18,6 +19,7 @@ interface PinScreenProps {
 }
 
 const PinScreen: React.FC<PinScreenProps> = ({ navigation, route }) => {
+  const styles = useThemedStyles(makeStyles);
   const initialTab = route?.params?.initialTab;
   const { t } = useTranslation();
   const [storedPin, setStoredPin] = useState<string>('1234');
@@ -133,21 +135,23 @@ const PinScreen: React.FC<PinScreenProps> = ({ navigation, route }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, pick }: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
+    // Dark theme: the PIN input's background behind it too, while it loads
+    backgroundColor: pick<string | undefined>(undefined, Colors.background),
   },
   backButton: {
     position: 'absolute',
     top: 40,
     left: 20,
     right: 20,
-    backgroundColor: '#fff',
+    backgroundColor: pick('#fff', Colors.surface),
     paddingVertical: 15,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#ddd',
+    borderColor: pick('#ddd', Colors.border),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -156,7 +160,7 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   backButtonText: {
-    color: '#666',
+    color: pick('#666', Colors.textSecondary),
     fontSize: 18,
     fontWeight: '600',
     textAlign: 'center',

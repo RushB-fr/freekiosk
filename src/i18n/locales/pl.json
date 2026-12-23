@@ -24,6 +24,14 @@
       "title": "Język",
       "label": "Język aplikacji"
     },
+    "theme": {
+      "title": "Wygląd",
+      "hint": "Kolory ustawień i ekranu PIN. Strona, odtwarzacz multimediów i ekran główny trybu Wiele aplikacji zachowują własne kolory.",
+      "light": "Jasny",
+      "dark": "Ciemny",
+      "system": "Jak urządzenie",
+      "systemHint": "Zgodnie z ciemnym motywem urządzenia"
+    },
     "displayMode": {
       "title": "Tryb wyświetlania",
       "website": "Strona WWW",

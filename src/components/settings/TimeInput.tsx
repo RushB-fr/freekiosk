@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 
 interface TimeInputProps {
   label: string;
@@ -24,6 +24,8 @@ const TimeInput: React.FC<TimeInputProps> = ({
   disabled = false,
   error,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [displayValue, setDisplayValue] = useState(value);
 
   useEffect(() => {
@@ -109,7 +111,7 @@ const TimeInput: React.FC<TimeInputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
   },

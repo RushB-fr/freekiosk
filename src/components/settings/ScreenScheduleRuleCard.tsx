@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon from '../Icon';
 import { ScreenScheduleRule, getDaysDisplayString } from '../../types/screenScheduler';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +23,8 @@ const ScreenScheduleRuleCard: React.FC<ScreenScheduleRuleCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const daysText = getDaysDisplayString(rule.days);
   
@@ -80,7 +82,7 @@ const ScreenScheduleRuleCard: React.FC<ScreenScheduleRuleCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
     borderRadius: 12,

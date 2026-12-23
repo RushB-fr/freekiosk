@@ -14,7 +14,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon from '../Icon';
 import DaySelector from './DaySelector';
 import TimeInput from './TimeInput';
@@ -39,6 +39,8 @@ const ScreenScheduleRuleEditor: React.FC<ScreenScheduleRuleEditorProps> = ({
   onSave,
   onCancel,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -214,7 +216,7 @@ const ScreenScheduleRuleEditor: React.FC<ScreenScheduleRuleEditorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,

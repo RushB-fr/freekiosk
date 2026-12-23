@@ -17,7 +17,7 @@ import {
   isHexColor,
   normalizeMultiAppAppearance,
 } from '../../types/multiAppAppearance';
-import { Colors } from '../../theme';
+import { useThemedStyles, type ThemeTokens } from '../../theme';
 
 interface Props {
   appearance: MultiAppAppearance;
@@ -37,6 +37,7 @@ const MultiAppAppearanceSection: React.FC<Props> = ({
   appearance,
   onChange,
 }) => {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [pickingLogo, setPickingLogo] = useState(false);
   const preview = normalizeMultiAppAppearance(appearance);
@@ -160,7 +161,7 @@ const MultiAppAppearanceSection: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   label: { color: Colors.textPrimary, fontWeight: '600', marginVertical: 8 },
   hint: { color: Colors.textSecondary, marginVertical: 8 },
   swatches: {

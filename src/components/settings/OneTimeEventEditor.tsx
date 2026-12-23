@@ -15,7 +15,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon from '../Icon';
 import { ScheduledEvent, generateEventId, isValidTime, isValidDate, PRIORITY_LEVELS } from '../../types/planner';
 import { SettingsInput, SettingsSwitch } from './index';
@@ -38,6 +38,8 @@ const OneTimeEventEditor: React.FC<OneTimeEventEditorProps> = ({
   onCancel,
   existingEvents,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
@@ -289,7 +291,7 @@ const OneTimeEventEditor: React.FC<OneTimeEventEditorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,

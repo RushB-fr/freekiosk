@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Platform } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 
 interface DateInputProps {
   label: string;
@@ -26,6 +26,8 @@ const DateInput: React.FC<DateInputProps> = ({
   error,
   minDate,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [displayValue, setDisplayValue] = useState(value);
 
   useEffect(() => {
@@ -143,7 +145,7 @@ const DateInput: React.FC<DateInputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
   },

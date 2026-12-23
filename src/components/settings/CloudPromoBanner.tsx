@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Colors, Spacing } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon from '../Icon';
 import { CLOUD_ENABLED } from '../../config/features';
 import { CloudSyncService } from '../../utils/CloudSyncService';
@@ -21,6 +21,8 @@ interface CloudPromoBannerProps {
 }
 
 const CloudPromoBanner: React.FC<CloudPromoBannerProps> = ({ onConnect, refreshKey }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
@@ -68,7 +70,7 @@ const CloudPromoBanner: React.FC<CloudPromoBannerProps> = ({ onConnect, refreshK
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',

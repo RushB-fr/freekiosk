@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from '../../components/Icon';
 import BlockingOverlayEditor from '../../components/settings/BlockingOverlayEditor';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import {
   BlockingRegion,
   MAX_BLOCKING_REGIONS,
@@ -31,6 +31,8 @@ import { useTranslation } from 'react-i18next';
 const MAX_REGIONS = MAX_BLOCKING_REGIONS;
 
 const BlockingOverlaysScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [enabled, setEnabled] = useState(false);
   const [regions, setRegions] = useState<BlockingRegion[]>([]);
@@ -365,7 +367,7 @@ const BlockingOverlaysScreen: React.FC<{ navigation: any }> = ({ navigation }) =
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,

@@ -71,5 +71,69 @@ export const Colors = {
 };
 
 export type ColorKey = keyof typeof Colors;
+export type Palette = { [K in ColorKey]: string };
+
+/**
+ * Dark counterpart of Colors (Settings > General > Appearance, #164), key for key.
+ * Same roles as the light palette: *Light are tinted backgrounds, *Dark the text and icons
+ * drawn on them, so on a dark surface the *Light shades are dark and the *Dark shades light.
+ * The brand blue and the status colours stay as they are: they carry white text on buttons.
+ * All values are #RRGGBB, as some components append an alpha byte to them.
+ */
+export const DarkColors: Palette = {
+  primary: '#2b7fff',
+  primaryLight: '#1d3a6e',
+  primaryDark: '#9cc2ff',
+
+  secondary: '#22c55e',
+  secondaryLight: '#123524',
+  secondaryDark: '#7ee2a8',
+
+  success: '#22c55e',
+  successLight: '#123524',
+  successDark: '#7ee2a8',
+
+  warning: '#f59e0b',
+  warningLight: '#3a2a0c',
+  warningDark: '#fcc66b',
+
+  error: '#ef4444',
+  errorLight: '#3d1a1d',
+  errorDark: '#fca5a5',
+
+  info: '#2b7fff',
+  infoLight: '#1d3a6e',
+  infoDark: '#9cc2ff',
+
+  background: '#0e1321',
+  surface: '#161d31',
+  surfaceVariant: '#1e2740',
+
+  textPrimary: '#e6ebf5',
+  textSecondary: '#a9b4cc',
+  textHint: '#8794b0',
+  textDisabled: '#56627e',
+  textOnPrimary: '#ffffff',
+
+  border: '#2c3754',
+  borderLight: '#232c46',
+  divider: '#2c3754',
+
+  switchTrackOff: '#56627e',
+  switchTrackOn: '#1e4f9e',
+  switchThumbOff: '#c2cbdd',
+
+  shadow: '#000000',
+
+  tabActive: '#5b9bff',
+  tabInactive: '#8794b0',
+  tabIndicator: '#2b7fff',
+
+  cardDefault: '#161d31',
+  cardInfo: '#1d3a6e',
+  cardWarning: '#3a2a0c',
+  cardError: '#3d1a1d',
+  cardSuccess: '#123524',
+};
 
 export default Colors;

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ViewStyle, ActivityIndicator, View } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon, { IconName } from '../Icon';
 
 interface SettingsButtonProps {
@@ -34,11 +34,14 @@ const SettingsButton: React.FC<SettingsButtonProps> = ({
   fullWidth = true,
   hasTVPreferredFocus = false,
 }) => {
+  const { Colors, pick } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const getBackgroundColor = () => {
     if (disabled) return Colors.textDisabled;
     switch (variant) {
       case 'primary': return Colors.primary;
-      case 'secondary': return Colors.textSecondary;
+      // Dark theme: the light grey-blue of the secondary text would leave the white label unreadable
+      case 'secondary': return pick(Colors.textSecondary, Colors.border);
       case 'success': return Colors.success;
       case 'warning': return Colors.warning;
       case 'danger': return Colors.error;
@@ -114,7 +117,7 @@ const SettingsButton: React.FC<SettingsButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors }: ThemeTokens) => StyleSheet.create({
   button: {
     borderRadius: Spacing.buttonRadius,
     borderWidth: 1,

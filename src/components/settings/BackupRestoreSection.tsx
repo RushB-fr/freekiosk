@@ -15,7 +15,7 @@ import {
   ActivityIndicator,
   Platform,
 } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon from '../Icon';
 import {
   buildBackupJson,
@@ -44,6 +44,8 @@ interface BackupRestoreSectionProps {
 const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({
   onRestoreComplete,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const filePickerAvailable = useFilePickerAvailable();
   const [isExporting, setIsExporting] = useState(false);
@@ -506,7 +508,7 @@ const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     backgroundColor: Colors.cardDefault,
     borderRadius: Spacing.cardRadius,

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon, { IconName } from '../Icon';
 
 interface SettingsSectionProps {
@@ -25,6 +25,8 @@ const SettingsSection: React.FC<SettingsSectionProps> = ({
   style,
   noPadding = false,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const getBackgroundColor = () => {
     switch (variant) {
       case 'info': return Colors.cardInfo;
@@ -78,7 +80,7 @@ const SettingsSection: React.FC<SettingsSectionProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     backgroundColor: Colors.surface,
     borderRadius: Spacing.cardRadius,

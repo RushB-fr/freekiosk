@@ -12,7 +12,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { Colors, Spacing, Typography } from '../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../theme';
 import Icon, { IconName } from '../Icon';
 
 /** How long the thumb must stay still before its value is handed to the parent without a touch. */
@@ -54,6 +54,8 @@ const SettingsSlider: React.FC<SettingsSliderProps> = ({
   disabled = false,
   style,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   // Local state to decouple slider from parent during drag.
   // This prevents the infinite native onProgressChanged loop on Android 8.x
   // where setProgress() triggers onProgressChanged which calls setProgress() again.
@@ -169,7 +171,7 @@ const SettingsSlider: React.FC<SettingsSliderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   container: {
     marginBottom: Spacing.md,
   },

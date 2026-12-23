@@ -16,7 +16,7 @@ import {
 } from '../../../components/settings';
 import ScreenScheduleRuleCard from '../../../components/settings/ScreenScheduleRuleCard';
 import ProximityDetectionModule from '../../../utils/ProximityDetectionModule';
-import { Colors, Spacing, Typography } from '../../../theme';
+import { Spacing, useTheme, useThemedStyles, type ThemeTokens } from '../../../theme';
 import { ScreenScheduleRule, DEFAULT_WAKE_DURATION_MINUTES } from '../../../types/screenScheduler';
 import type { MediaItem } from '../../../types/mediaPlayer';
 import { getMediaDisplayName } from '../../../types/mediaPlayer';
@@ -266,6 +266,8 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   onAddScheduleRule,
   onEditScheduleRule,
 }) => {
+  const { Colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
 
   const handleCameraPositionChange = (value: string) => {
@@ -1206,7 +1208,7 @@ const DisplayTab: React.FC<DisplayTabProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = ({ Colors, Typography }: ThemeTokens) => StyleSheet.create({
   subSection: {
     marginTop: Spacing.md,
     paddingTop: Spacing.md,

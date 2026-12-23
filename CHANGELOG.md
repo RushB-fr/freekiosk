@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🌗 **Dark theme for the settings and the PIN screen (#164).** **Settings > General > Appearance**: **Light**, **Dark** or **Same as the device** (follows the system dark theme, also `adb shell cmd uimode night yes` on a device without a switch for it). All five settings tabs, their sections (REST API, MQTT, backups, planner and schedule editors, managed apps), the Blocking Overlays screen and the PIN screen switch at once, without a restart. Light by default, so a tablet keeps the look it has until someone changes it: following the device by default would have turned the settings dark on every tablet already set to the system dark theme. Also `app_theme` (`light`, `dark` or `system`) in the ADB configuration, `display.appTheme` in the cloud configuration, and part of backups. Not changed: the page, the media player, the setup wizard, the Wi-Fi, Bluetooth, audio output and brightness dialogs of the PIN screen, Android's own dialogs (they follow the device), and the Multi-App home screen, whose background is already chosen in Settings > General > Multi-App appearance (black gives white labels). **Not verified on a device**: checked by the type check and unit tests only (the dark colours' contrast, and every text of the shared settings components readable on the dark cards); no screen has been looked at in the dark theme on a tablet or an emulator. Requested by @kotc.
+
 ***
 
 ## [2.2.1-beta.2] - 2026-12-22
