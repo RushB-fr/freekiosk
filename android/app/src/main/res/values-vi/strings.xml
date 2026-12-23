@@ -25,6 +25,8 @@
     <string name="channel_overlay_name">Lớp phủ FreeKiosk</string>
     <string name="channel_overlay_description">Dịch vụ lớp phủ cho chế độ ứng dụng ngoài</string>
     <string name="notification_overlay">Chế độ ứng dụng ngoài đang bật</string>
+    <!-- Multi-App Home button over the managed apps (#380), read by accessibility services -->
+    <string name="overlay_home_button">Quay lại màn hình chính</string>
 
     <string name="channel_wake_name">Đánh thức màn hình</string>
     <string name="notification_wake">Đang đánh thức màn hình</string>

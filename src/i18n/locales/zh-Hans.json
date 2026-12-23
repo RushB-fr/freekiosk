@@ -137,6 +137,13 @@
       "enableHint": "在计划时间显示特定 URL",
       "priorityInfo": "计划事件优先于 URL 轮换。\n一次性事件优先于重复事件。"
     },
+    "homeButton": {
+      "title": "主屏幕按钮",
+      "enable": "在应用上方显示主屏幕按钮",
+      "enableHint": "当主屏幕中的某个应用处于打开状态时，一个小的悬浮按钮可一键返回多应用主屏幕，无需 PIN。适用于自行处理返回键的应用。它不会打开设置：返回设置的点击方式照常可用。需要在其他应用上层显示的权限。从下一次在主屏幕打开应用时生效。",
+      "needsOverlay": "FreeKiosk 尚未获得在其他应用上层显示的权限，因此无法显示该按钮。请在下方授予悬浮窗权限。",
+      "positionHint": "主屏幕按钮显示在屏幕的哪个角。如果返回设置按钮可见，请选择与它不同的角。"
+    },
     "appMode": {
       "title": "应用模式",
       "single": "单应用",
@@ -516,7 +523,9 @@
       "allowUsbDebugDialogWarning": "开启此选项期间，任何能将电脑连接到设备的人都可以看到该提示并点按“允许”，从而使该电脑获得 ADB 访问权限。系统界面的其他屏幕也不再被屏蔽。使用完毕后请关闭此选项。",
       "allowNfcTags": "在锁定模式下允许 NFC 标签",
       "allowNfcTagsHint": "Android 会通过系统 NFC 服务的一个界面把扫描到的 NFC 标签交给对应的应用，而锁定模式会阻止这个界面：打开应用的标签（例如 Home Assistant 标签）因此没有任何反应。开启后可放行该界面。标签所打开的应用也必须被允许，作为受管理应用。下次锁定模式启动时生效。",
-      "allowNfcTagsWarning": "开启期间，扫描标签时系统 NFC 服务可以在自助终端之上显示它自己的界面（例如应用列表或 Wi-Fi 连接请求）。只有在你能控制标签以及谁能接触设备时才开启。"
+      "allowNfcTagsWarning": "开启期间，扫描标签时系统 NFC 服务可以在自助终端之上显示它自己的界面（例如应用列表或 Wi-Fi 连接请求）。只有在你能控制标签以及谁能接触设备时才开启。",
+      "allowOverview": "在多应用模式下允许最近任务",
+      "allowOverviewHint": "在使用多应用主屏幕中的应用时显示 Android 的最近任务（概览）按钮，用户无需返回主屏幕即可在允许的应用之间切换。Android 只允许最近任务与主屏幕按钮一同启用，因此主屏幕按钮也会出现。未被允许的应用仍然无法打开。仅限 Device Owner。在下次启动锁定模式或下次从主屏幕打开应用时生效。"
     },
     "volumeControl": {
       "volumeControl": "音量控制",
@@ -774,7 +783,16 @@
       "rate": "在 Google Play 上评价 FreeKiosk",
       "contact": "联系支持"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "定时重启",
+      "enable": "按计划重启设备",
+      "enableHint": "在设定的时间重启整台设备，无论屏幕上是哪个应用。适合连续运行数周、逐渐变慢的平板。",
+      "deviceOwnerRequired": "需要 Device Owner 模式：只有 Device Owner 应用才能重启设备。",
+      "time": "时间（设备时间）",
+      "next": "下次重启：{{date}}",
+      "guard": "为避免重启循环，开机不到 10 分钟的设备绝不会被重启，且每个计划时间最多只重启一次。"
+    }
   },
   "dashboard": {
     "iconModes": {
@@ -1141,6 +1159,26 @@
       "removeAppMessage": "从受管应用中移除“{{name}}”？",
       "cancel": "取消",
       "remove": "移除",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "customize": "编辑名称和图标",
+      "customizeTitle": "主屏幕上的名称和图标",
+      "customLabel": "主屏幕上的名称",
+      "customLabelHint": "最多 {{max}} 个字符。留空则使用应用自身的名称。",
+      "customIcon": "图标",
+      "iconDefault": "应用自身的图标",
+      "iconFromDevice": "在此设备上选择的图片",
+      "iconFromUrl": "来自下方地址的图片",
+      "iconLoadFailed": "无法显示此图片：将使用应用自身的图标。",
+      "chooseIcon": "选择图片",
+      "iconUrl": "或图片地址",
+      "iconHint": "PNG 或 JPEG 图片的网址（https://）。选择的图片会复制到此设备，最大 {{size}} MB。",
+      "iconReset": "使用应用自身的图标",
+      "iconUrlInvalid": "请输入以 https:// 开头的地址",
+      "iconErrorTitle": "图标",
+      "iconPickError": "无法打开该图片。",
+      "iconTooLarge": "此图片超过 {{size}} MB，请选择更小的图片。",
+      "save": "保存",
       "showOnHomeScreen": "在主屏幕上显示",
       "showOnHomeScreenHint": "在自助终端主屏幕上显示此应用",
       "launchOnBoot": "开机启动",

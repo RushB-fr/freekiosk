@@ -25,6 +25,8 @@
     <string name="channel_overlay_name">FreeKiosk オーバーレイ</string>
     <string name="channel_overlay_description">外部アプリモード用のオーバーレイサービス</string>
     <string name="notification_overlay">外部アプリモード有効</string>
+    <!-- Multi-App Home button over the managed apps (#380), read by accessibility services -->
+    <string name="overlay_home_button">ホーム画面に戻る</string>
 
     <string name="channel_wake_name">画面の復帰</string>
     <string name="notification_wake">画面を復帰しています</string>
