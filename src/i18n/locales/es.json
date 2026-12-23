@@ -777,7 +777,16 @@
       "rate": "Valorar FreeKiosk en Google Play",
       "contact": "Contactar con soporte"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Reinicio programado",
+      "enable": "Reiniciar el dispositivo según un horario",
+      "enableHint": "Reinicia todo el dispositivo a la hora indicada, sea cual sea la app en pantalla. Útil en una tableta que funciona durante semanas y se vuelve lenta con el tiempo.",
+      "deviceOwnerRequired": "Requiere el modo Device Owner: solo la app Device Owner puede reiniciar el dispositivo.",
+      "time": "Hora (hora del dispositivo)",
+      "next": "Próximo reinicio: {{date}}",
+      "guard": "Para evitar un bucle de reinicios, nunca se reinicia un dispositivo que arrancó hace menos de 10 minutos, y cada hora programada reinicia como máximo una vez."
+    }
   },
   "dashboard": {
     "iconModes": {

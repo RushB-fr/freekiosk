@@ -32,6 +32,9 @@ interface KioskModuleInterface {
   scheduleScreenWake(wakeTimeMs: number): Promise<boolean>;
   scheduleScreenSleep(sleepTimeMs: number): Promise<boolean>;
   cancelScheduledScreenAlarms(): Promise<boolean>;
+  // #312: scheduled reboot. Re-reads the schedule from storage and (re-)arms or cancels the
+  // native alarm. Resolves with the armed time in ms, 0 when nothing is armed.
+  armScheduledReboot(): Promise<number>;
   // ADB Config PIN sync
   saveAdbPinHash(pin: string): Promise<boolean>;
   clearAdbPinHash(): Promise<boolean>;

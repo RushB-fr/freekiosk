@@ -777,7 +777,16 @@
       "rate": "Google Play で FreeKiosk を評価",
       "contact": "サポートに連絡"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "定期再起動",
+      "enable": "スケジュールに従って端末を再起動する",
+      "enableHint": "表示中のアプリに関係なく、設定した時刻に端末全体を再起動します。何週間も動き続けて徐々に遅くなるタブレットに便利です。",
+      "deviceOwnerRequired": "Device Owner モードが必要です。端末を再起動できるのは Device Owner アプリだけです。",
+      "time": "時刻（端末の時刻）",
+      "next": "次回の再起動: {{date}}",
+      "guard": "再起動のループを防ぐため、起動から 10 分未満の端末は再起動せず、各スケジュール時刻での再起動は最大 1 回です。"
+    }
   },
   "dashboard": {
     "iconModes": {

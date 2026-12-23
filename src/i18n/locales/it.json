@@ -777,7 +777,16 @@
       "rate": "Valuta FreeKiosk su Google Play",
       "contact": "Contatta il supporto"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Riavvio programmato",
+      "enable": "Riavvia il dispositivo secondo un orario",
+      "enableHint": "Riavvia l'intero dispositivo all'ora impostata, qualunque app sia sullo schermo. Utile su un tablet che resta acceso per settimane e rallenta col tempo.",
+      "deviceOwnerRequired": "Richiede la modalità Device Owner: solo l'app Device Owner può riavviare il dispositivo.",
+      "time": "Ora (ora del dispositivo)",
+      "next": "Prossimo riavvio: {{date}}",
+      "guard": "Per evitare un ciclo di riavvii, un dispositivo avviato da meno di 10 minuti non viene mai riavviato, e ogni orario programmato riavvia al massimo una volta."
+    }
   },
   "dashboard": {
     "iconModes": {

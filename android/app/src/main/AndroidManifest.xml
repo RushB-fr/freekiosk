@@ -50,7 +50,8 @@
     <!-- Exact alarm for the screen schedule's wake (#307). USE_EXACT_ALARM (Android 13+) is granted
          at install and cannot be revoked; SCHEDULE_EXACT_ALARM covers Android 12, where it is granted
          by default. Without either the wake alarm is inexact and can be delivered up to an hour late.
-         Both are stripped from Play Store builds (see src/playstore), which keep the inexact alarm. -->
+         Both are stripped from Play Store builds (see src/playstore), which keep the inexact alarm.
+         The scheduled reboot (#312, ScheduledReboot.kt) uses the same permission for its alarm. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <!-- Exempt from Doze so the cloud heartbeat/poll loop survives screen-off on
@@ -348,6 +349,24 @@
         android:name=".ScreenSchedulerReceiver"
         android:enabled="true"
         android:exported="false" />
+
+      <!-- Scheduled reboot alarm (#312): only our own PendingIntent reaches it -->
+      <receiver
+        android:name=".ScheduledRebootReceiver"
+        android:enabled="true"
+        android:exported="false" />
+
+      <!-- Re-arms the scheduled reboot after a clock or time zone change (#312). Both are
+           system broadcasts still delivered to manifest receivers on Android 8+. -->
+      <receiver
+        android:name=".ScheduledRebootTimeChangeReceiver"
+        android:enabled="true"
+        android:exported="true">
+        <intent-filter>
+          <action android:name="android.intent.action.TIME_SET" />
+          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        </intent-filter>
+      </receiver>
 
       <!-- AccessibilityService pour injection clavier dans les apps externes
            Disabled in Play Store builds (-Pplaystore) to avoid BIND_ACCESSIBILITY_SERVICE policy violation -->

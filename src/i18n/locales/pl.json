@@ -777,7 +777,16 @@
       "rate": "Oceń FreeKiosk w Google Play",
       "contact": "Skontaktuj się z pomocą techniczną"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Zaplanowany restart",
+      "enable": "Restartuj urządzenie według harmonogramu",
+      "enableHint": "Restartuje całe urządzenie o ustawionej godzinie, niezależnie od aplikacji na ekranie. Przydatne na tablecie, który działa tygodniami i z czasem zwalnia.",
+      "deviceOwnerRequired": "Wymaga trybu Device Owner: tylko aplikacja Device Owner może zrestartować urządzenie.",
+      "time": "Godzina (czas urządzenia)",
+      "next": "Następny restart: {{date}}",
+      "guard": "Aby uniknąć pętli restartów, urządzenie uruchomione mniej niż 10 minut temu nigdy nie jest restartowane, a każda zaplanowana godzina powoduje najwyżej jeden restart."
+    }
   },
   "dashboard": {
     "iconModes": {

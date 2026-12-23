@@ -777,7 +777,16 @@
       "rate": "Rate FreeKiosk on Google Play",
       "contact": "Contact support"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Scheduled reboot",
+      "enable": "Reboot the device on a schedule",
+      "enableHint": "Restarts the whole device at the set time, whatever app is on screen. Useful on a tablet that runs for weeks and slows down over time.",
+      "deviceOwnerRequired": "Requires Device Owner mode: only the Device Owner app can reboot the device.",
+      "time": "Time (device time)",
+      "next": "Next reboot: {{date}}",
+      "guard": "To avoid a reboot loop, a device that started less than 10 minutes ago is never rebooted, and each scheduled time reboots at most once."
+    }
   },
   "dashboard": {
     "iconModes": {

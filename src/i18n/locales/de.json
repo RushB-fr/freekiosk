@@ -777,7 +777,16 @@
       "rate": "FreeKiosk bei Google Play bewerten",
       "contact": "Support kontaktieren"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Geplanter Neustart",
+      "enable": "Gerät nach Zeitplan neu starten",
+      "enableHint": "Startet das ganze Gerät zur eingestellten Zeit neu, egal welche App angezeigt wird. Nützlich bei einem Tablet, das wochenlang läuft und mit der Zeit langsamer wird.",
+      "deviceOwnerRequired": "Erfordert den Device-Owner-Modus: Nur die Device-Owner-App kann das Gerät neu starten.",
+      "time": "Uhrzeit (Gerätezeit)",
+      "next": "Nächster Neustart: {{date}}",
+      "guard": "Um eine Neustartschleife zu vermeiden, wird ein Gerät, das vor weniger als 10 Minuten gestartet ist, nie neu gestartet, und jede geplante Uhrzeit löst höchstens einen Neustart aus."
+    }
   },
   "dashboard": {
     "iconModes": {

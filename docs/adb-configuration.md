@@ -370,6 +370,22 @@ adb shell "am start -n com.freekiosk/.MainActivity --es pin 1234 --ez screen_sch
 This is the format `src/types/screenScheduler.ts` implements, and the one the app's own rule
 editor writes, so a rule built on a tablet and read back from the cloud is a valid example.
 
+**Scheduled reboot** (Device Owner only)
+
+| Parameter | Description |
+|-----------|-------------|
+| `--ez scheduled_reboot_enabled true` | Reboot the whole device at a set time on chosen days, whatever app is in front (off by default) |
+| `--es scheduled_reboot_time "03:00"` | 24-hour time, in the tablet's own time zone (default `03:00`) |
+| `--es scheduled_reboot_days "1,2,3,4,5"` | Days, `0` = Sunday … `6` = Saturday, comma-separated or as a JSON array (default: every day) |
+
+The reboot is the same Device Owner call as `POST /api/reboot`. A device that started less
+than 10 minutes before is never rebooted, and each scheduled time reboots at most once, so a
+wrong clock cannot make it loop. Without Device Owner the setting is stored but does nothing.
+
+```bash
+adb shell "am start -n com.freekiosk/.MainActivity --es pin 1234 --ez scheduled_reboot_enabled true --es scheduled_reboot_time 04:30 --es scheduled_reboot_days 0"
+```
+
 **Status bar**
 
 | Parameter | Description |

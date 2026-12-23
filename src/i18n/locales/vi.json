@@ -777,7 +777,16 @@
       "rate": "Đánh giá FreeKiosk trên Google Play",
       "contact": "Liên hệ hỗ trợ"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Khởi động lại theo lịch",
+      "enable": "Khởi động lại thiết bị theo lịch",
+      "enableHint": "Khởi động lại toàn bộ thiết bị vào giờ đã đặt, bất kể ứng dụng nào đang hiển thị. Hữu ích cho máy tính bảng chạy liên tục nhiều tuần và chậm dần theo thời gian.",
+      "deviceOwnerRequired": "Cần chế độ Device Owner: chỉ ứng dụng Device Owner mới có thể khởi động lại thiết bị.",
+      "time": "Giờ (giờ của thiết bị)",
+      "next": "Lần khởi động lại tiếp theo: {{date}}",
+      "guard": "Để tránh vòng lặp khởi động lại, thiết bị vừa khởi động chưa đến 10 phút sẽ không bao giờ bị khởi động lại, và mỗi giờ đã lên lịch chỉ khởi động lại tối đa một lần."
+    }
   },
   "dashboard": {
     "iconModes": {

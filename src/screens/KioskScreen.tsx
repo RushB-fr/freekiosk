@@ -45,6 +45,7 @@ import { revokeSettingsAccess } from '../utils/authState';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { CloudSyncService, CONFIG_UPDATED_EVENT, FORCE_UNENROLL_EVENT } from '../utils/CloudSyncService';
 import { CLOUD_ENABLED } from '../config/features';
+import { armScheduledReboot } from '../utils/scheduledReboot';
 
 const { HttpServerModule } = NativeModules;
 
@@ -2032,6 +2033,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     try {
       // Check for pending ADB config FIRST - apply to AsyncStorage before reading
       await applyPendingAdbConfig();
+
+      // #312: the scheduled reboot alarm is native and reads storage itself. Re-arm it on
+      // every load (start, back from the settings, cloud push, ADB config, mode switch) so
+      // any change of the schedule, wherever it came from, reaches the alarm. Not awaited.
+      armScheduledReboot();
 
       // Batch load ALL settings in a single multiGet call (1 bridge crossing instead of 50+)
       const settings = await StorageService.getAllSettings();

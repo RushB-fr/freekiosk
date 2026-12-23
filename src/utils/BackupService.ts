@@ -106,6 +106,10 @@ const BACKUP_KEYS = [
   '@kiosk_screen_scheduler_rules',
   '@kiosk_screen_scheduler_wake_on_touch',
   '@kiosk_screen_scheduler_wake_duration',
+  // Scheduled reboot (#312)
+  '@kiosk_scheduled_reboot_enabled',
+  '@kiosk_scheduled_reboot_time',
+  '@kiosk_scheduled_reboot_days',
   // Keep Screen On
   '@kiosk_keep_screen_on',
   // Inactivity Return to Home

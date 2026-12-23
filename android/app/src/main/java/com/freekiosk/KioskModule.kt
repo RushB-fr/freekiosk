@@ -1751,6 +1751,15 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     }
 
     /**
+     * #312: re-reads the scheduled reboot settings from storage and arms or cancels the alarm.
+     * Resolves with the armed time in ms, 0 when nothing is armed. See ScheduledReboot.
+     */
+    @ReactMethod
+    fun armScheduledReboot(promise: Promise) {
+        promise.resolve(ScheduledReboot.arm(reactApplicationContext).toDouble())
+    }
+
+    /**
      * Open Android system settings.
      * Handles Lock Task Mode: temporarily stops lock task to allow navigation
      * to Settings. When the user returns to FreeKiosk, MainActivity.onResume()

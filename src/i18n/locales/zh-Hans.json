@@ -777,7 +777,16 @@
       "rate": "在 Google Play 上评价 FreeKiosk",
       "contact": "联系支持"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "定时重启",
+      "enable": "按计划重启设备",
+      "enableHint": "在设定的时间重启整台设备，无论屏幕上是哪个应用。适合连续运行数周、逐渐变慢的平板。",
+      "deviceOwnerRequired": "需要 Device Owner 模式：只有 Device Owner 应用才能重启设备。",
+      "time": "时间（设备时间）",
+      "next": "下次重启：{{date}}",
+      "guard": "为避免重启循环，开机不到 10 分钟的设备绝不会被重启，且每个计划时间最多只重启一次。"
+    }
   },
   "dashboard": {
     "iconModes": {

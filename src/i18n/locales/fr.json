@@ -777,7 +777,16 @@
       "rate": "Noter FreeKiosk sur Google Play",
       "contact": "Contacter le support"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Redémarrage programmé",
+      "enable": "Redémarrer l'appareil selon un horaire",
+      "enableHint": "Redémarre tout l'appareil à l'heure choisie, quelle que soit l'application à l'écran. Utile sur une tablette qui tourne pendant des semaines et ralentit avec le temps.",
+      "deviceOwnerRequired": "Nécessite le mode Device Owner : seule l'application Device Owner peut redémarrer l'appareil.",
+      "time": "Heure (heure de l'appareil)",
+      "next": "Prochain redémarrage : {{date}}",
+      "guard": "Pour éviter une boucle de redémarrages, un appareil démarré depuis moins de 10 minutes n'est jamais redémarré, et chaque heure programmée ne redémarre qu'une fois au plus."
+    }
   },
   "dashboard": {
     "iconModes": {

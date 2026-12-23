@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { defaultMediaCacheEnabled, defaultMediaUnattended } from './MediaCache';
 import { BlockingRegion } from '../types/blockingOverlay';
 import { ScreenScheduleRule, DEFAULT_WAKE_DURATION_MINUTES, parseWakeDurationMinutes } from '../types/screenScheduler';
+import { ALL_REBOOT_DAYS, DEFAULT_REBOOT_TIME, normalizeRebootTime, parseRebootDays } from '../types/scheduledReboot';
 import {
   DashboardTile,
   DashboardIconSize,
@@ -152,6 +153,10 @@ export const KEYS = {
   SCREEN_SCHEDULER_RULES: '@kiosk_screen_scheduler_rules',
   SCREEN_SCHEDULER_WAKE_ON_TOUCH: '@kiosk_screen_scheduler_wake_on_touch',
   SCREEN_SCHEDULER_WAKE_DURATION: '@kiosk_screen_scheduler_wake_duration',
+  // Scheduled reboot (#312). Read natively too, by ScheduledReboot.kt: keep the names in step.
+  SCHEDULED_REBOOT_ENABLED: '@kiosk_scheduled_reboot_enabled',
+  SCHEDULED_REBOOT_TIME: '@kiosk_scheduled_reboot_time',
+  SCHEDULED_REBOOT_DAYS: '@kiosk_scheduled_reboot_days',
   // Keep Screen On (FLAG_KEEP_SCREEN_ON)
   KEEP_SCREEN_ON: '@kiosk_keep_screen_on',
   // Auto Wake on Screen Off
@@ -763,6 +768,10 @@ export const StorageService = {
         KEYS.SCREEN_SCHEDULER_RULES,
         KEYS.SCREEN_SCHEDULER_WAKE_ON_TOUCH,
         KEYS.SCREEN_SCHEDULER_WAKE_DURATION,
+        // Scheduled reboot (#312)
+        KEYS.SCHEDULED_REBOOT_ENABLED,
+        KEYS.SCHEDULED_REBOOT_TIME,
+        KEYS.SCHEDULED_REBOOT_DAYS,
         // Keep Screen On
         KEYS.KEEP_SCREEN_ON,
         // Auto Wake on Screen Off
@@ -2764,6 +2773,62 @@ export const StorageService = {
     }
   },
 
+  // ============ SCHEDULED REBOOT (#312) ============
+  // Stored as the native side reads them (ScheduledReboot.kt): the switch as JSON "true"/
+  // "false", the time as a plain "HH:MM" string, the days as a JSON array of 0 (Sunday) to 6.
+
+  saveScheduledRebootEnabled: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCHEDULED_REBOOT_ENABLED, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving scheduled reboot enabled:', error);
+    }
+  },
+
+  getScheduledRebootEnabled: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.SCHEDULED_REBOOT_ENABLED);
+      return value === 'true'; // Default: OFF
+    } catch (error) {
+      console.error('Error getting scheduled reboot enabled:', error);
+      return false;
+    }
+  },
+
+  saveScheduledRebootTime: async (time: string): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCHEDULED_REBOOT_TIME, normalizeRebootTime(time));
+    } catch (error) {
+      console.error('Error saving scheduled reboot time:', error);
+    }
+  },
+
+  getScheduledRebootTime: async (): Promise<string> => {
+    try {
+      return normalizeRebootTime(await AsyncStorage.getItem(KEYS.SCHEDULED_REBOOT_TIME));
+    } catch (error) {
+      console.error('Error getting scheduled reboot time:', error);
+      return DEFAULT_REBOOT_TIME;
+    }
+  },
+
+  saveScheduledRebootDays: async (days: number[]): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCHEDULED_REBOOT_DAYS, JSON.stringify(parseRebootDays(days)));
+    } catch (error) {
+      console.error('Error saving scheduled reboot days:', error);
+    }
+  },
+
+  getScheduledRebootDays: async (): Promise<number[]> => {
+    try {
+      return parseRebootDays(await AsyncStorage.getItem(KEYS.SCHEDULED_REBOOT_DAYS));
+    } catch (error) {
+      console.error('Error getting scheduled reboot days:', error);
+      return [...ALL_REBOOT_DAYS];
+    }
+  },
+
   // ============ KEEP SCREEN ON (FLAG_KEEP_SCREEN_ON) ============
 
   saveKeepScreenOn: async (value: boolean): Promise<void> => {
@@ -4424,6 +4489,11 @@ export const StorageService = {
         },
       },
       advanced: {
+        scheduledReboot: {
+          enabled: s.get(KEYS.SCHEDULED_REBOOT_ENABLED) === 'true',
+          time: normalizeRebootTime(s.get(KEYS.SCHEDULED_REBOOT_TIME)),
+          days: parseRebootDays(s.get(KEYS.SCHEDULED_REBOOT_DAYS)),
+        },
         restApi: {
           enabled: bool(KEYS.REST_API_ENABLED),
           port: num(KEYS.REST_API_PORT, 8080),
@@ -4758,6 +4828,12 @@ export const StorageService = {
     }
 
     if (adv) {
+      const sr = adv.scheduledReboot as Record<string, unknown> | undefined;
+      if (sr) {
+        if (typeof sr.enabled === 'boolean') set(KEYS.SCHEDULED_REBOOT_ENABLED, sr.enabled);
+        if (sr.time !== undefined) set(KEYS.SCHEDULED_REBOOT_TIME, normalizeRebootTime(sr.time));
+        if (sr.days !== undefined) set(KEYS.SCHEDULED_REBOOT_DAYS, parseRebootDays(sr.days));
+      }
       const ra = adv.restApi as Record<string, unknown> | undefined;
       if (ra) {
         set(KEYS.REST_API_ENABLED, ra.enabled);

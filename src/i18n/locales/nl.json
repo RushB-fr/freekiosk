@@ -777,7 +777,16 @@
       "rate": "FreeKiosk beoordelen op Google Play",
       "contact": "Contact met support"
     },
-    "versionFooter": "FreeKiosk v{{version}}"
+    "versionFooter": "FreeKiosk v{{version}}",
+    "scheduledReboot": {
+      "title": "Geplande herstart",
+      "enable": "Apparaat volgens schema herstarten",
+      "enableHint": "Herstart het hele apparaat op het ingestelde tijdstip, welke app er ook in beeld is. Handig voor een tablet die wekenlang draait en na verloop van tijd trager wordt.",
+      "deviceOwnerRequired": "Vereist de Device Owner-modus: alleen de Device Owner-app kan het apparaat herstarten.",
+      "time": "Tijd (apparaattijd)",
+      "next": "Volgende herstart: {{date}}",
+      "guard": "Om een herstartlus te voorkomen, wordt een apparaat dat minder dan 10 minuten geleden is opgestart nooit herstart, en elk gepland tijdstip herstart hooguit één keer."
+    }
   },
   "dashboard": {
     "iconModes": {
