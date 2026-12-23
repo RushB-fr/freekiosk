@@ -327,6 +327,11 @@ adb shell "am start -n com.freekiosk/.MainActivity --es pin YOUR_PIN --ez url_pl
 | `--es screen_scheduler_wake_duration "10"` | After a touch wakes it, the screen stays on until untouched this many **minutes** (default `10`) |
 | `--es screensaver_delay "300000"` | Inactivity before the screensaver, in **milliseconds** (`300000` = 5 minutes; `300` would be 0.3 s) |
 | `--es screensaver_brightness "0"` | Brightness while the screensaver is showing |
+| `--ez screensaver_motion_enabled true` | Wake from the screensaver when the camera sees motion (the camera permission is still granted on the device) |
+| `--es screensaver_motion_sensitivity "medium"` | Motion sensitivity: `low`, `medium` or `high` |
+| `--ez screensaver_motion_require_face true` | Only wake when a face is seen, not on any motion |
+| `--es motion_camera_position "front"` | Camera used for motion detection: `front` or `back` |
+| `--ez screensaver_proximity_enabled true` | Wake from the screensaver when the proximity sensor detects an approach |
 
 **Screen scheduler rule format**
 
