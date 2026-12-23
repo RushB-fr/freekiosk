@@ -128,6 +128,18 @@ class OverlayService : Service() {
             Handler(Looper.getMainLooper()).post { service.removeDimOverlay() }
         }
 
+        // #380: true while MainActivity is resumed. The Multi-App Home button is only for the
+        // managed apps: it hides as soon as FreeKiosk itself (the grid, the PIN, the settings)
+        // is the activity in front, and comes back when another app takes the front.
+        @Volatile
+        private var freeKioskInFront = false
+
+        fun setFreeKioskInFront(inFront: Boolean) {
+            freeKioskInFront = inFront
+            val service = instance ?: return
+            Handler(Looper.getMainLooper()).post { service.updateHomeButton() }
+        }
+
     }
 
     private var windowManager: WindowManager? = null
@@ -136,6 +148,8 @@ class OverlayService : Service() {
     private var returnButton: View? = null  // Changed from Button to View (now a FrameLayout)
     private var statusBarView: View? = null
     private var dimOverlayView: View? = null  // #266: screensaver over the external app
+    private var homeButtonView: View? = null  // #380: Multi-App Home button over the managed apps
+    private var homeButtonConfig = MultiAppHomeButton.Config(enabled = false, position = MultiAppHomeButton.DEFAULT_POSITION)
     private var batteryText: TextView? = null
     private var batteryChargingIcon: android.widget.ImageView? = null
     private var wifiStatusIcon: android.widget.ImageView? = null
@@ -206,6 +220,7 @@ class OverlayService : Service() {
                     if (overlayView == null) {
                         createOverlay()
                     }
+                    updateHomeButton()
                     // MQTT watchdog: check connection on screen wake
                     try {
                         com.freekiosk.mqtt.MqttModule.checkAndReconnect()
@@ -378,8 +393,12 @@ class OverlayService : Service() {
             if (lockedPackage != null) {
                 startOverlayRepinLoop()
             }
+            readHomeButtonConfig()
             return START_STICKY
         }
+
+        // #380: read on every start, so a saved change applies on the next app opened
+        readHomeButtonConfig()
 
         // Reload button opacity and status bar settings from SharedPreferences
         // This ensures we have the latest values when service is restarted
@@ -476,6 +495,124 @@ class OverlayService : Service() {
         } else {
             DebugLog.d("OverlayService", "Creating TAP_ANYWHERE mode overlay")
             createTapAnywhereModeOverlay()
+        }
+        // Added after the return overlay so it sits above it
+        updateHomeButton()
+    }
+
+    /** #380: re-reads the setting and the corner; a new corner moves the button. */
+    private fun readHomeButtonConfig() {
+        val config = MultiAppHomeButton.read(this)
+        if (config != homeButtonConfig) {
+            homeButtonConfig = config
+            removeHomeButton()
+            DebugLog.d("OverlayService", "Multi-App Home button: enabled=${config.enabled}, position=${config.position}")
+        }
+        updateHomeButton()
+    }
+
+    /** #380: shows or hides the Multi-App Home button to match the setting and what is in front. */
+    private fun updateHomeButton() {
+        val canDraw = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
+        // Not over the screensaver window (#266) either: a tap there only wakes the screen
+        if (dimOverlayView != null || !MultiAppHomeButton.shouldShow(homeButtonConfig.enabled, canDraw, freeKioskInFront)) {
+            removeHomeButton()
+            return
+        }
+        if (homeButtonView != null) return
+
+        val density = resources.displayMetrics.density
+        val sizePx = (48 * density).toInt()
+        val marginPx = (8 * density).toInt()
+        val paddingPx = (12 * density).toInt()
+        val view = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_home)
+            setColorFilter(Color.WHITE)
+            setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.parseColor("#CC2196F3"))
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                elevation = 8f
+            }
+            contentDescription = getString(R.string.overlay_home_button)
+            isClickable = true
+            setOnClickListener { returnToHomeScreen() }
+        }
+        val params = WindowManager.LayoutParams(
+            sizePx,
+            sizePx,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            else
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams.TYPE_SYSTEM_ALERT,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = when (homeButtonConfig.position) {
+                "top-left" -> Gravity.TOP or Gravity.START
+                "top-right" -> Gravity.TOP or Gravity.END
+                "bottom-right" -> Gravity.BOTTOM or Gravity.END
+                else -> Gravity.BOTTOM or Gravity.START
+            }
+            x = marginPx
+            y = marginPx
+        }
+        try {
+            windowManager?.addView(view, params)
+            homeButtonView = view
+            DebugLog.d("OverlayService", "Multi-App Home button shown at ${homeButtonConfig.position}")
+        } catch (e: Exception) {
+            DebugLog.errorProduction("OverlayService", "Failed to show the Multi-App Home button: ${e.message}")
+        }
+    }
+
+    private fun removeHomeButton() {
+        val view = homeButtonView ?: return
+        homeButtonView = null
+        try {
+            windowManager?.removeView(view)
+        } catch (e: Exception) {
+            DebugLog.d("OverlayService", "Home button already detached: ${e.message}")
+        }
+    }
+
+    /**
+     * #380: back to the Multi-App home grid, no PIN. FreeKiosk is only brought to the front, as
+     * when a managed app closes: MainActivity.onResume reports an involuntary return and the
+     * Multi-App branch of KioskScreen's AppState listener shows the grid. No voluntaryReturn /
+     * navigateToPin extra and no blockAutoRelaunch, which are what send the 5-tap to the PIN.
+     */
+    private fun returnToHomeScreen() {
+        removeHomeButton()
+        try { KioskModule.sendEventFromNative("screensaverActivity", null) } catch (e: Exception) {}
+        armInactivityTimer()
+        try {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            for (task in am.appTasks) {
+                if (task.taskInfo.baseActivity?.packageName == packageName) {
+                    task.moveToFront()
+                    DebugLog.d("OverlayService", "Home button: FreeKiosk task moved to front")
+                    return
+                }
+            }
+            DebugLog.w("OverlayService", "Home button: FreeKiosk task not found, starting MainActivity")
+        } catch (e: Exception) {
+            DebugLog.errorProduction("OverlayService", "Home button: moveToFront failed: ${e.message}")
+        }
+        try {
+            val intent = Intent(this, MainActivity::class.java)
+            intent.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            )
+            startActivity(intent)
+        } catch (e: Exception) {
+            DebugLog.errorProduction("OverlayService", "Home button: could not start MainActivity: ${e.message}")
         }
     }
     
@@ -1246,6 +1383,7 @@ class OverlayService : Service() {
         return try {
             wm.addView(view, params)
             dimOverlayView = view
+            removeHomeButton() // #380: back once the screensaver window is gone
             DebugLog.d("OverlayService", "Dim overlay shown over external app (level=$level)")
             true
         } catch (e: Exception) {
@@ -1263,6 +1401,7 @@ class OverlayService : Service() {
         } catch (e: Exception) {
             DebugLog.d("OverlayService", "Dim overlay already detached: ${e.message}")
         }
+        updateHomeButton()
     }
 
     /**
@@ -1294,6 +1433,8 @@ class OverlayService : Service() {
         }
         indicatorView = null
         returnButton = null
+        // #380: createOverlay() adds it back above the return overlay
+        removeHomeButton()
         try {
             createOverlay()
             DebugLog.d("OverlayService", "Overlay re-pinned (SurfaceView Z-order guard)")
@@ -1731,6 +1872,9 @@ class OverlayService : Service() {
             
             // Clear returnButton reference
             returnButton = null
+
+            // #380: the Multi-App Home button goes with the other overlay windows
+            removeHomeButton()
 
             DebugLog.d("OverlayService", "All overlay views destroyed")
         } catch (e: Exception) {

@@ -570,6 +570,9 @@ mosquitto_pub -h BROKER_IP -t "freekiosk/TOPIC_ID/set/screen" -m "ON"
 # Navigate to URL
 mosquitto_pub -h BROKER_IP -t "freekiosk/TOPIC_ID/set/url" -m "https://example.com"
 
+# Start an app with an Android intent URI (same rules as POST /api/url, see rest-api.md)
+mosquitto_pub -h BROKER_IP -t "freekiosk/TOPIC_ID/set/url" -m "intent://192.168.1.20:554/stream_01#Intent;scheme=rtsp;component=org.videolan.vlc/org.videolan.vlc.StartActivity;end"
+
 # Reload WebView
 mosquitto_pub -h BROKER_IP -t "freekiosk/TOPIC_ID/set/reload" -m "PRESS"
 

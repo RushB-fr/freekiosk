@@ -27,6 +27,8 @@
     <string name="channel_overlay_name">Nakładka FreeKiosk</string>
     <string name="channel_overlay_description">Usługa nakładki dla trybu aplikacji zewnętrznej</string>
     <string name="notification_overlay">Tryb aplikacji zewnętrznej aktywny</string>
+    <!-- Multi-App Home button over the managed apps (#380), read by accessibility services -->
+    <string name="overlay_home_button">Powrót do ekranu startowego</string>
 
     <string name="channel_wake_name">Wybudzanie ekranu</string>
     <string name="notification_wake">Wybudzanie ekranu</string>

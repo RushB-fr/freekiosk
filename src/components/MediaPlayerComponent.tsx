@@ -22,6 +22,8 @@ interface MediaPlayerComponentProps {
   showControls: boolean;
   fitMode: MediaFitMode;
   backgroundColor: string;
+  /** With the Contain fit mode, fill the bars around an image with a blurred copy of it (#270) */
+  blurFill?: boolean;
   transitionEnabled: boolean;
   transitionDuration: number;
   muteVideo: boolean;
@@ -47,6 +49,7 @@ const MediaPlayerComponent: React.FC<MediaPlayerComponentProps> = ({
   showControls,
   fitMode,
   backgroundColor,
+  blurFill = false,
   transitionEnabled,
   transitionDuration,
   muteVideo,
@@ -75,12 +78,13 @@ const MediaPlayerComponent: React.FC<MediaPlayerComponentProps> = ({
       showControls,
       fitMode,
       backgroundColor,
+      blurFill,
       transitionEnabled,
       transitionDuration,
       muteVideo,
       unattended,
     });
-  }, [items, autoPlay, loop, shuffle, imageDuration, showControls, fitMode, backgroundColor, transitionEnabled, transitionDuration, muteVideo, unattended]);
+  }, [items, autoPlay, loop, shuffle, imageDuration, showControls, fitMode, backgroundColor, blurFill, transitionEnabled, transitionDuration, muteVideo, unattended]);
 
   const handleMessage = useCallback((event: any) => {
     try {
@@ -149,6 +153,7 @@ export function generatePlayerHTML(settings: {
   showControls: boolean;
   fitMode: MediaFitMode;
   backgroundColor: string;
+  blurFill?: boolean;
   transitionEnabled: boolean;
   transitionDuration: number;
   muteVideo: boolean;
@@ -163,11 +168,14 @@ export function generatePlayerHTML(settings: {
     showControls,
     fitMode,
     backgroundColor,
+    blurFill = false,
     transitionEnabled,
     transitionDuration,
     muteVideo,
     unattended,
   } = settings;
+  // Only Contain leaves bars around an image; Cover and Fill use the whole screen
+  const blurFillOn = blurFill && fitMode === 'contain';
 
   // This goes inside a <script>: a title or an address holding "</script>" would end it and let its
   // author run code in the player, so "<" and the two line separators JavaScript reads as newlines
@@ -203,16 +211,26 @@ export function generatePlayerHTML(settings: {
     width: 100%; height: 100%; position: relative;
   }
   
+  /* Crossfade: the incoming slot, painted with the background colour, fades in on top of the
+     outgoing one, which stays fully visible underneath until the fade is over. Fading both at
+     once let the background show through halfway, a dip in brightness at every change. */
   .media-slot {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     display: flex; justify-content: center; align-items: center;
+    background: ${backgroundColor};
     opacity: 0;
+    z-index: 0;
     pointer-events: none;
     ${transitionEnabled ? `transition: opacity ${transitionDuration}ms ease-in-out;` : ''}
   }
   .media-slot.active {
     opacity: 1;
+    z-index: 2;
     pointer-events: auto;
+  }
+  .media-slot.leaving {
+    opacity: 1;
+    z-index: 1;
   }
   
   .media-slot video,
@@ -220,7 +238,13 @@ export function generatePlayerHTML(settings: {
     width: 100%; height: 100%;
     object-fit: ${fitMode};
     display: block;
+  }${blurFillOn ? `
+  /* Blurred copy of the image behind it, filling the bars (see addBlurFill) */
+  .media-slot canvas.blur-fill {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
   }
+  .media-slot img { position: relative; }` : ''}
   /* A page or a YouTube video: not interactive, so a tap reaches the player (secret gesture) */
   .media-slot iframe {
     width: 100%; height: 100%;
@@ -346,7 +370,8 @@ export function generatePlayerHTML(settings: {
     transitionEnabled: ${transitionEnabled},
     transitionDuration: ${transitionDuration},
     muteVideo: ${muteVideo},
-    unattended: ${unattended}
+    unattended: ${unattended},
+    blurFill: ${blurFillOn}
   };
   
   // DOM refs
@@ -374,6 +399,17 @@ export function generatePlayerHTML(settings: {
   var errorRetryTimer = null;
   var guardTimer = null;
   var GUARD_LIMIT_MS = 30000;
+  // The current item stays on screen while the next one loads: the spinner only shows for an
+  // item that takes longer than this (the first item shows it at once, the screen is empty then)
+  var SLOW_LOAD_MS = 1000;
+  var loadingTimer = null;
+  var cleanupTimer = null;
+  // Bumped by every move in the playlist, so a load that finishes late does not show its item
+  var loadSeq = 0;
+  // The next image, downloaded while the current item is on screen: { url, img }
+  var preloaded = null;
+  // The order of the next round of a shuffled playlist, drawn early so the next image can be preloaded
+  var nextShuffleOrder = null;
   
   // Unattended: an item that never loads, or whose video freezes, would hold the screen for
   // good (no error event fires for either), so it is skipped after 30 seconds.
@@ -401,27 +437,98 @@ export function generatePlayerHTML(settings: {
     }, 2000);
   }
   
-  // Build shuffle order
-  function buildShuffleOrder() {
-    shuffleOrder = [];
-    for (var i = 0; i < playlist.length; i++) shuffleOrder.push(i);
-    for (var j = shuffleOrder.length - 1; j > 0; j--) {
+  function makeShuffleOrder() {
+    var order = [];
+    for (var i = 0; i < playlist.length; i++) order.push(i);
+    for (var j = order.length - 1; j > 0; j--) {
       var k = Math.floor(Math.random() * (j + 1));
-      var tmp = shuffleOrder[j];
-      shuffleOrder[j] = shuffleOrder[k];
-      shuffleOrder[k] = tmp;
+      var tmp = order[j];
+      order[j] = order[k];
+      order[k] = tmp;
     }
+    return order;
   }
-  
+
   function getPlaylistIndex(idx) {
     if (SETTINGS.shuffle && shuffleOrder.length > 0) {
       return shuffleOrder[idx % shuffleOrder.length];
     }
     return idx % playlist.length;
   }
-  
-  function showLoading() { loadingEl.className = 'loading-overlay show'; }
-  function hideLoading() { loadingEl.className = 'loading-overlay'; }
+
+  // The playlist index of the item after the current one, or -1 at the end of a playlist that
+  // does not loop. Moving on uses the same answer (advanceToNext takes nextShuffleOrder).
+  function upcomingIndex() {
+    var nextIdx = currentIndex + 1;
+    if (nextIdx < playlist.length) return getPlaylistIndex(nextIdx);
+    if (!SETTINGS.loop) return -1;
+    if (SETTINGS.shuffle) {
+      if (!nextShuffleOrder) nextShuffleOrder = makeShuffleOrder();
+      return nextShuffleOrder[0];
+    }
+    return 0;
+  }
+
+  function showLoading(delayMs) {
+    if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+    if (!delayMs) { loadingEl.className = 'loading-overlay show'; return; }
+    loadingTimer = setTimeout(function() {
+      loadingTimer = null;
+      loadingEl.className = 'loading-overlay show';
+    }, delayMs);
+  }
+  function hideLoading() {
+    if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+    loadingEl.className = 'loading-overlay';
+  }
+
+  // Downloads the next item while the current one is on screen when it is an image, so that moving
+  // to it needs no spinner. Only the file is fetched here; it is decoded once it is put in its slot,
+  // before the fade (whenDecoded), so a small tablet never holds more than the current picture and
+  // the next one decoded. Nothing when the current item stays for good (a live stream with no end),
+  // nor when the next item is the same address (a single image or stream: no second connection).
+  function preloadNext() {
+    var current = playlist[getPlaylistIndex(currentIndex)];
+    var idx = upcomingIndex();
+    var item = idx >= 0 ? playlist[idx] : null;
+    var endless = current && current.type !== 'video' && current.type !== 'web' && current.type !== 'youtube' && !(imageSeconds(current) > 0);
+    if (!item || item.type !== 'image' || endless || (current && item.url === current.url)) {
+      dropPreloaded();
+      return;
+    }
+    if (preloaded && preloaded.url === item.url) return;
+    dropPreloaded();
+    var img = new Image();
+    img.draggable = false;
+    img.src = item.url;
+    preloaded = { url: item.url, img: img };
+  }
+
+  function dropPreloaded() {
+    if (!preloaded) return;
+    // Stops a download still running
+    preloaded.img.removeAttribute('src');
+    preloaded = null;
+  }
+
+  // The image preloaded for this address, unless it failed (then a fresh try, as before preloading)
+  function imageFor(url) {
+    var p = preloaded;
+    preloaded = null;
+    if (p && p.url === url && !(p.img.complete && !p.img.naturalWidth)) return p.img;
+    if (p) p.img.removeAttribute('src');
+    var img = new Image();
+    img.draggable = false;
+    img.src = url;
+    return img;
+  }
+
+  // Calls back once the image is decoded, so the fade does not start on an image still being drawn
+  function whenDecoded(img, cb) {
+    var done = false;
+    function go() { if (!done) { done = true; cb(); } }
+    if (typeof img.decode === 'function') img.decode().then(go, go); else go();
+  }
   // Unattended: nobody reads an error on a wall screen, and it carries the URL (and any token in it)
   function showError(msg) {
     if (SETTINGS.unattended) return;
@@ -491,20 +598,72 @@ export function generatePlayerHTML(settings: {
     stopProgress();
   }
   
+  // Fills the bars around an image that does not match the screen with a blurred, zoomed copy of
+  // it. The copy is drawn once, small (64 pixels wide) and blurred, into a canvas the page then
+  // stretches over the slot: the blur costs one small drawing per image, and showing or fading it
+  // afterwards costs no more than a plain image. A CSS blur over a full-screen layer would be
+  // computed again at every frame of a crossfade, too much for a low-end tablet.
+  // Images only: a video would need a new copy at every frame.
+  function addBlurFill(slot, img) {
+    if (!SETTINGS.blurFill) return;
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return;
+    var sw = slot.clientWidth || window.innerWidth;
+    var sh = slot.clientHeight || window.innerHeight;
+    // Same shape as the screen (within 1 %): no bars to fill
+    if (sw && sh && Math.abs(w / h - sw / sh) <= 0.01 * (sw / sh)) return;
+    try {
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      // Without canvas filters (WebView older than Chrome 52), an even smaller copy, softened by
+      // the stretching alone
+      var canBlur = typeof ctx.filter === 'string';
+      var cw = canBlur ? 64 : 16;
+      var ch = Math.max(1, Math.round(cw * h / w));
+      canvas.width = cw;
+      canvas.height = ch;
+      // Drawn a little larger than the canvas: a blur fades to transparent at the edges otherwise
+      var m = canBlur ? 6 : 0;
+      if (canBlur) ctx.filter = 'blur(3px)';
+      ctx.drawImage(img, -m, -m, cw + 2 * m, ch + 2 * m);
+      if (canBlur) ctx.filter = 'none';
+      // A little darker, so the photo stands out from its own copy
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(0, 0, cw, ch);
+      canvas.className = 'blur-fill';
+      slot.insertBefore(canvas, slot.firstChild);
+    } catch (e) {
+      // No fill, the background colour stays
+    }
+  }
+
   function getActiveSlot() { return activeSlot === 'A' ? slotA : slotB; }
   function getInactiveSlot() { return activeSlot === 'A' ? slotB : slotA; }
   
   function swapSlots() {
     var active = getActiveSlot();
     var inactive = getInactiveSlot();
+    inactive.classList.remove('leaving');
     inactive.classList.add('active');
     active.classList.remove('active');
+    active.classList.add('leaving');
     activeSlot = activeSlot === 'A' ? 'B' : 'A';
-    
-    // Clean old slot after transition
-    setTimeout(function() {
+
+    // Clean the old slot after the transition, then get the next image ready
+    if (cleanupTimer) clearTimeout(cleanupTimer);
+    cleanupTimer = setTimeout(function() {
+      cleanupTimer = null;
+      active.classList.remove('leaving');
       active.innerHTML = '';
+      preloadNext();
     }, SETTINGS.transitionEnabled ? SETTINGS.transitionDuration + 100 : 50);
+  }
+
+  // The first item goes straight into slot A, with nothing to fade from
+  function showFirst() {
+    slotA.classList.add('active');
+    preloadNext();
   }
   
 
@@ -551,7 +710,7 @@ export function generatePlayerHTML(settings: {
       if (shown) return;
       shown = true;
       hideLoading();
-      if (first) slotA.classList.add('active'); else swapSlots();
+      if (first) showFirst(); else swapSlots();
       if (isPlaying) {
         if (SETTINGS.showControls) startProgress(dur);
         imageTimer = setTimeout(function() { advanceToNext(); }, dur * 1000);
@@ -597,7 +756,7 @@ export function generatePlayerHTML(settings: {
       if (state === 1 && !shown) {
         shown = true;
         hideLoading();
-        if (first) slotA.classList.add('active'); else swapSlots();
+        if (first) showFirst(); else swapSlots();
         // An optional cap; otherwise the video ends the item
         if (isPlaying && item.capSeconds) imageTimer = setTimeout(finish, item.capSeconds * 1000);
       }
@@ -617,10 +776,14 @@ export function generatePlayerHTML(settings: {
     
     clearTimers();
     hideError();
-    
+    loadSeq++;
+
+    // A move during a fade: the slot about to be filled is the one still fading out
+    if (cleanupTimer) { clearTimeout(cleanupTimer); cleanupTimer = null; }
     var slot = getInactiveSlot();
+    slot.classList.remove('leaving');
     slot.innerHTML = '';
-    
+
     if (item.type === 'video') {
       loadVideo(slot, item, realIdx);
     } else if (item.type === 'web') {
@@ -628,14 +791,14 @@ export function generatePlayerHTML(settings: {
     } else if (item.type === 'youtube') {
       loadYoutube(slot, item, false);
     } else {
-      loadImage(slot, item, realIdx);
+      loadImage(slot, item, false);
     }
     
     updateControls();
   }
   
   function loadVideo(slot, item, realIdx) {
-    showLoading();
+    showLoading(SLOW_LOAD_MS);
     var video = document.createElement('video');
     video.src = item.url;
     video.autoplay = isPlaying;
@@ -681,22 +844,28 @@ export function generatePlayerHTML(settings: {
     guard(video);
   }
   
-  function loadImage(slot, item, realIdx) {
-    showLoading();
-    var img = document.createElement('img');
-    img.src = item.url;
-    img.draggable = false;
-    
+  function loadImage(slot, item, first) {
+    var seq = loadSeq;
+    var img = imageFor(item.url);
     var dur = imageSeconds(item);
-    
-    img.addEventListener('load', function() {
-      hideLoading();
-      swapSlots();
-      
-      if (isPlaying) holdImage(dur);
-    });
+    var loaded = false;
+
+    function onLoad() {
+      if (loaded) return;
+      loaded = true;
+      whenDecoded(img, function() {
+        if (seq !== loadSeq) return;
+        addBlurFill(slot, img);
+        hideLoading();
+        if (first) showFirst(); else swapSlots();
+        if (isPlaying) holdImage(dur);
+      });
+    }
+
+    img.addEventListener('load', onLoad);
     
     img.addEventListener('error', function() {
+      if (seq !== loadSeq) return;
       hideLoading();
       showError('Failed to load image: ' + item.url);
       errorRetryTimer = setTimeout(function() {
@@ -704,8 +873,11 @@ export function generatePlayerHTML(settings: {
         advanceToNext();
       }, 3000);
     });
-    
+
     slot.appendChild(img);
+    // A preloaded image is ready already (its load event is gone): no spinner, straight to the fade
+    if (img.complete && img.naturalWidth > 0) onLoad();
+    else showLoading(first ? 0 : SLOW_LOAD_MS);
     guard(img);
   }
   
@@ -713,7 +885,9 @@ export function generatePlayerHTML(settings: {
     var nextIdx = currentIndex + 1;
     if (nextIdx >= playlist.length) {
       if (SETTINGS.loop) {
-        if (SETTINGS.shuffle) buildShuffleOrder();
+        // The order the next image was preloaded for, when there is one
+        if (SETTINGS.shuffle) shuffleOrder = nextShuffleOrder || makeShuffleOrder();
+        nextShuffleOrder = null;
         nextIdx = 0;
       } else {
         isPlaying = false;
@@ -795,7 +969,7 @@ export function generatePlayerHTML(settings: {
   });
   
   // Initialize
-  if (SETTINGS.shuffle) buildShuffleOrder();
+  if (SETTINGS.shuffle) shuffleOrder = makeShuffleOrder();
   
   // Load first item directly into slot A
   if (playlist.length > 0) {
@@ -818,7 +992,7 @@ export function generatePlayerHTML(settings: {
       
       video.addEventListener('loadeddata', function() {
         hideLoading();
-        slotA.classList.add('active');
+        showFirst();
         if (isPlaying && SETTINGS.showControls) {
           startProgress(video.duration || 0);
         }
@@ -844,25 +1018,7 @@ export function generatePlayerHTML(settings: {
       slotA.appendChild(video);
       guard(video);
     } else {
-      var img = document.createElement('img');
-      img.src = firstItem.url;
-      img.draggable = false;
-      var initDur = imageSeconds(firstItem);
-      
-      img.addEventListener('load', function() {
-        hideLoading();
-        slotA.classList.add('active');
-        if (isPlaying) holdImage(initDur);
-      });
-      img.addEventListener('error', function() {
-        hideLoading();
-        showError('Failed to load image: ' + firstItem.url);
-        errorRetryTimer = setTimeout(function() { hideError(); advanceToNext(); }, 3000);
-      });
-      
-      showLoading();
-      slotA.appendChild(img);
-      guard(img);
+      loadImage(slotA, firstItem, true);
     }
     
     updateControls();

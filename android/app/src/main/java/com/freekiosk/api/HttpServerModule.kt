@@ -37,6 +37,7 @@ import com.facebook.react.modules.core.DeviceEventManagerModule
 import android.accessibilityservice.AccessibilityService
 import android.os.Build
 import com.freekiosk.DeviceAdminReceiver
+import com.freekiosk.IntentUriLauncher
 import com.freekiosk.MainActivity
 import com.freekiosk.CameraPhotoModule
 import com.freekiosk.camera.CameraStreamManager
@@ -486,6 +487,9 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
             put("uptime", android.os.SystemClock.elapsedRealtime() / 1000)
             // #300: a stable identifier per tablet (see KioskModule.androidId), left out when unreadable
             com.freekiosk.KioskModule.androidId(reactContext)?.let { put("androidId", it) }
+            // #442: hardware serial number and IMEI, Device Owner only, left out when unavailable
+            com.freekiosk.DeviceIdentifiers.serialNumber(reactContext)?.let { put("serialNumber", it) }
+            com.freekiosk.DeviceIdentifiers.imei(reactContext)?.let { put("imei", it) }
         }
         status.put("device", deviceStatus)
         
@@ -813,6 +817,12 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
                         }
                     })
                 }
+            }
+            // #149: POST /api/url with an intent: URI. Native, so the REST answer can say
+            // whether the app started (or why not); the fallback URL is loaded by the caller.
+            IntentUriLauncher.COMMAND -> {
+                val uri = params?.optString("uri", "") ?: ""
+                return IntentUriLauncher.open(reactContext, uri, IntentUriLauncher.Source.REMOTE)
             }
             "reboot" -> {
                 return try {

@@ -22,6 +22,7 @@ import {
 import { ManagedApp } from '../../../types/managedApps';
 import { MultiAppAppearance } from '../../../types/multiAppAppearance';
 import MultiAppAppearanceSection from '../../../components/settings/MultiAppAppearanceSection';
+import type { HomeButtonPosition } from '../../../utils/multiAppHomeButton';
 import Icon from '../../../components/Icon';
 import { Spacing, useTheme, useThemedStyles, useAppThemeSetting, type ThemeTokens } from '../../../theme';
 import { StorageService } from '../../../utils/storage';
@@ -62,6 +63,11 @@ interface GeneralTabProps {
   onMultiAppAppearanceChange: (value: MultiAppAppearance) => void;
   externalAppMode: 'single' | 'multi';
   onExternalAppModeChange: (mode: 'single' | 'multi') => void;
+  // On-screen Home button over the managed apps (multi-app mode, #380)
+  multiAppHomeButton: boolean;
+  onMultiAppHomeButtonChange: (value: boolean) => void;
+  multiAppHomeButtonPosition: HomeButtonPosition;
+  onMultiAppHomeButtonPositionChange: (value: HomeButtonPosition) => void;
   
   // Managed apps (multi-app mode)
   managedApps: ManagedApp[];
@@ -188,6 +194,8 @@ interface GeneralTabProps {
   onMediaPlayerFitModeChange: (value: MediaFitMode) => void;
   mediaPlayerBgColor: string;
   onMediaPlayerBgColorChange: (value: string) => void;
+  mediaPlayerBlurFill: boolean;
+  onMediaPlayerBlurFillChange: (value: boolean) => void;
   mediaPlayerTransition: boolean;
   onMediaPlayerTransitionChange: (value: boolean) => void;
   mediaPlayerTransitionDuration: string;
@@ -225,6 +233,10 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   multiAppAppearance,
   onMultiAppAppearanceChange,
   externalAppMode,
+  multiAppHomeButton,
+  onMultiAppHomeButtonChange,
+  multiAppHomeButtonPosition,
+  onMultiAppHomeButtonPositionChange,
   onExternalAppModeChange,
   managedApps,
   onManagedAppsChange,
@@ -326,6 +338,8 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   onMediaPlayerFitModeChange,
   mediaPlayerBgColor,
   onMediaPlayerBgColorChange,
+  mediaPlayerBlurFill,
+  onMediaPlayerBlurFillChange,
   mediaPlayerTransition,
   onMediaPlayerTransitionChange,
   mediaPlayerTransitionDuration,
@@ -656,6 +670,16 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
               onValueChange={(v) => onMediaPlayerFitModeChange(v as MediaFitMode)}
             />
 
+            {/* Only Contain leaves bars to fill: Cover and Fill use the whole screen */}
+            {mediaPlayerFitMode === 'contain' && (
+              <SettingsSwitch
+                label={t('general.displayOptions.blurFill')}
+                value={mediaPlayerBlurFill}
+                onValueChange={onMediaPlayerBlurFillChange}
+                hint={t('general.displayOptions.blurFillHint')}
+              />
+            )}
+
             <View style={styles.rotationSpacer} />
             <SettingsInput
               label={t('general.displayOptions.bgColor')}
@@ -919,12 +943,51 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
                 managedApps={managedApps}
                 onManagedAppsChange={onManagedAppsChange}
                 isDeviceOwner={isDeviceOwner}
+                showReorder
+                showCustomize
               />
             </SettingsSection>
           )}
 
           {externalAppMode === 'multi' && (
             <MultiAppAppearanceSection appearance={multiAppAppearance} onChange={onMultiAppAppearanceChange} />
+          )}
+
+          {/* Home button over the managed apps (#380). Not on a TV: the floating button takes no remote focus */}
+          {externalAppMode === 'multi' && !Platform.isTV && (
+            <SettingsSection title={t('general.homeButton.title')} icon="home">
+              <SettingsSwitch
+                label={t('general.homeButton.enable')}
+                icon="home"
+                hint={t('general.homeButton.enableHint')}
+                value={multiAppHomeButton}
+                onValueChange={(value) => {
+                  onMultiAppHomeButtonChange(value);
+                  // The button is drawn over the other apps: ask for that permission from the switch
+                  if (value && !hasOverlayPermission) onRequestOverlayPermission();
+                }}
+              />
+              {multiAppHomeButton && !hasOverlayPermission && (
+                <SettingsInfoBox variant="warning">
+                  <Text style={styles.infoText}>
+                    {t('general.homeButton.needsOverlay')}
+                  </Text>
+                </SettingsInfoBox>
+              )}
+              {multiAppHomeButton && (
+                <SettingsRadioGroup
+                  hint={t('general.homeButton.positionHint')}
+                  options={[
+                    { value: 'top-left', label: t('security.returnToSettings.topLeft'), icon: 'arrow-top-left' },
+                    { value: 'top-right', label: t('security.returnToSettings.topRight'), icon: 'arrow-top-right' },
+                    { value: 'bottom-left', label: t('security.returnToSettings.bottomLeft'), icon: 'arrow-bottom-left' },
+                    { value: 'bottom-right', label: t('security.returnToSettings.bottomRight'), icon: 'arrow-bottom-right' },
+                  ]}
+                  value={multiAppHomeButtonPosition}
+                  onValueChange={(value) => onMultiAppHomeButtonPositionChange(value as HomeButtonPosition)}
+                />
+              )}
+            </SettingsSection>
           )}
 
           {/* Managed Apps for Single App mode (optional, for background/accessibility features) */}

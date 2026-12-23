@@ -47,8 +47,14 @@ interface SecurityTabProps {
   onAllowUsbDebugDialogChange: (value: boolean) => void;
   allowNfcTags: boolean;
   onAllowNfcTagsChange: (value: boolean) => void;
+  /** 'multi' when the external app mode is the Multi-App home grid (#378) */
+  externalAppMode?: 'single' | 'multi';
+  allowOverview: boolean;
+  onAllowOverviewChange: (value: boolean) => void;
   webNfcEnabled: boolean;
   onWebNfcEnabledChange: (value: boolean) => void;
+  allowIntentLinks: boolean;
+  onAllowIntentLinksChange: (value: boolean) => void;
   
   // Notifications (NFC support)
   allowNotifications: boolean;
@@ -146,8 +152,13 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   onAllowUsbDebugDialogChange,
   allowNfcTags,
   onAllowNfcTagsChange,
+  externalAppMode = 'single',
+  allowOverview,
+  onAllowOverviewChange,
   webNfcEnabled,
   onWebNfcEnabledChange,
+  allowIntentLinks,
+  onAllowIntentLinksChange,
   allowNotifications,
   onAllowNotificationsChange,
   allowSystemInfo,
@@ -329,6 +340,19 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
                 </Text>
               </SettingsInfoBox>
             )}
+            {/* Recents in Multi-App mode (#378): only meaningful with several apps to switch between */}
+            {displayMode === 'external_app' && externalAppMode === 'multi' && (
+              <>
+                <View style={styles.divider} />
+                <SettingsSwitch
+                  label={t('security.lockMode.allowOverview')}
+                  icon="apps"
+                  hint={t('security.lockMode.allowOverviewHint')}
+                  value={allowOverview}
+                  onValueChange={onAllowOverviewChange}
+                />
+              </>
+            )}
           </>
         )}
 
@@ -384,6 +408,23 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
             value={webNfcEnabled}
             onValueChange={onWebNfcEnabledChange}
           />
+        </SettingsSection>
+      )}
+
+      {/* #149: links to intent: URIs in the page start apps */}
+      {displayMode === 'webview' && (
+        <SettingsSection title={t('security.intentLinks.title')} icon="open-in-new">
+          <SettingsSwitch
+            label={t('security.intentLinks.enable')}
+            hint={t('security.intentLinks.hint')}
+            value={allowIntentLinks}
+            onValueChange={onAllowIntentLinksChange}
+          />
+          {allowIntentLinks && (
+            <SettingsInfoBox variant="warning">
+              {t('security.intentLinks.warning')}
+            </SettingsInfoBox>
+          )}
         </SettingsSection>
       )}
 

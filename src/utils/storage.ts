@@ -2,14 +2,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { defaultMediaCacheEnabled, defaultMediaUnattended } from './MediaCache';
 import { BlockingRegion } from '../types/blockingOverlay';
 import { ScreenScheduleRule, DEFAULT_WAKE_DURATION_MINUTES, parseWakeDurationMinutes } from '../types/screenScheduler';
+import { ALL_REBOOT_DAYS, DEFAULT_REBOOT_TIME, normalizeRebootTime, parseRebootDays } from '../types/scheduledReboot';
 import {
   DashboardTile,
   DashboardIconSize,
   DEFAULT_DASHBOARD_ICON_SIZE,
   parseDashboardIconSize,
 } from '../types/dashboard';
-import { ManagedApp } from '../types/managedApps';
+import { ManagedApp, parseManagedApps } from '../types/managedApps';
 import { MultiAppAppearance, normalizeMultiAppAppearance, parseMultiAppAppearance } from '../types/multiAppAppearance';
+import { HomeButtonPosition, normalizeHomeButtonPosition } from './multiAppHomeButton';
 import { MediaItem, MediaFitMode } from '../types/mediaPlayer';
 import { AppThemeSetting, normalizeAppTheme, publishAppThemeSetting } from '../theme/appTheme';
 import { saveSecureApiKey, getSecureApiKey, clearSecureApiKey, clearSecureMqttPassword } from './secureStorage';
@@ -29,7 +31,10 @@ export const KEYS = {
   ALLOW_HARDWARE_SCREENSHOT: '@kiosk_allow_hardware_screenshot',
   ALLOW_USB_DEBUG_DIALOG: '@kiosk_allow_usb_debug_dialog',
   ALLOW_NFC_TAGS: '@kiosk_allow_nfc_tags',
+  ALLOW_OVERVIEW: '@kiosk_allow_overview',
   WEB_NFC_ENABLED: '@kiosk_web_nfc_enabled',
+  // #149: links to intent: URIs in the page start apps (off by default)
+  ALLOW_INTENT_LINKS: '@kiosk_allow_intent_links',
   DEFAULT_LAUNCHER: '@kiosk_default_launcher',
   INTERCOM_MODE: '@kiosk_intercom_mode',
   SCREENSAVER_ENABLED: '@screensaver_enabled',
@@ -53,6 +58,8 @@ export const KEYS = {
   EXTERNAL_APP_PACKAGE: '@kiosk_external_app_package',
   EXTERNAL_APP_MODE: '@kiosk_external_app_mode', // 'single' | 'multi'
   MULTI_APP_APPEARANCE: '@kiosk_multi_app_appearance',
+  MULTI_APP_HOME_BUTTON: '@kiosk_multi_app_home_button', // #380, read by OverlayService
+  MULTI_APP_HOME_BUTTON_POSITION: '@kiosk_multi_app_home_button_position',
   AUTO_RELAUNCH_APP: '@kiosk_auto_relaunch_app',
   OVERLAY_BUTTON_VISIBLE: '@kiosk_overlay_button_visible',
   OVERLAY_BUTTON_POSITION: '@kiosk_overlay_button_position',
@@ -151,6 +158,10 @@ export const KEYS = {
   SCREEN_SCHEDULER_RULES: '@kiosk_screen_scheduler_rules',
   SCREEN_SCHEDULER_WAKE_ON_TOUCH: '@kiosk_screen_scheduler_wake_on_touch',
   SCREEN_SCHEDULER_WAKE_DURATION: '@kiosk_screen_scheduler_wake_duration',
+  // Scheduled reboot (#312). Read natively too, by ScheduledReboot.kt: keep the names in step.
+  SCHEDULED_REBOOT_ENABLED: '@kiosk_scheduled_reboot_enabled',
+  SCHEDULED_REBOOT_TIME: '@kiosk_scheduled_reboot_time',
+  SCHEDULED_REBOOT_DAYS: '@kiosk_scheduled_reboot_days',
   // Keep Screen On (FLAG_KEEP_SCREEN_ON)
   KEEP_SCREEN_ON: '@kiosk_keep_screen_on',
   // Auto Wake on Screen Off
@@ -226,6 +237,7 @@ export const KEYS = {
   MEDIA_PLAYER_SHOW_CONTROLS: '@kiosk_media_player_show_controls',
   MEDIA_PLAYER_FIT_MODE: '@kiosk_media_player_fit_mode',
   MEDIA_PLAYER_BG_COLOR: '@kiosk_media_player_bg_color',
+  MEDIA_PLAYER_BLUR_FILL: '@kiosk_media_player_blur_fill',
   MEDIA_PLAYER_TRANSITION: '@kiosk_media_player_transition',
   MEDIA_PLAYER_TRANSITION_DURATION: '@kiosk_media_player_transition_duration',
   MEDIA_PLAYER_MUTE: '@kiosk_media_player_mute',
@@ -538,6 +550,27 @@ export const StorageService = {
     }
   },
 
+  // RECENTS IN MULTI-APP LOCK MODE (#378) - opt-in; default false. The native side adds the
+  // Overview button (and the Home button Android requires with it) to the lock task features
+  // when this is on and the kiosk runs in Multi-App mode (see LockTaskOverview.kt).
+  saveAllowOverview: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.ALLOW_OVERVIEW, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving allow overview:', error);
+    }
+  },
+
+  getAllowOverview: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.ALLOW_OVERVIEW);
+      return value ? JSON.parse(value) : false;
+    } catch (error) {
+      console.error('Error getting allow overview:', error);
+      return false;
+    }
+  },
+
   // #168: Web NFC is independent of Android's Lock Task tag dispatch (#254).
   saveWebNfcEnabled: async (value: boolean): Promise<void> => {
     await AsyncStorage.setItem(KEYS.WEB_NFC_ENABLED, JSON.stringify(value));
@@ -545,6 +578,15 @@ export const StorageService = {
 
   getWebNfcEnabled: async (): Promise<boolean> => {
     return (await AsyncStorage.getItem(KEYS.WEB_NFC_ENABLED)) === 'true';
+  },
+
+  // #149: opt-in, a web page could otherwise start any app that accepts browsable links
+  saveAllowIntentLinks: async (value: boolean): Promise<void> => {
+    await AsyncStorage.setItem(KEYS.ALLOW_INTENT_LINKS, JSON.stringify(value));
+  },
+
+  getAllowIntentLinks: async (): Promise<boolean> => {
+    return (await AsyncStorage.getItem(KEYS.ALLOW_INTENT_LINKS)) === 'true';
   },
 
   getAllowUsbDebugDialog: async (): Promise<boolean> => {
@@ -625,6 +667,8 @@ export const StorageService = {
         KEYS.EXTERNAL_APP_PACKAGE,
         KEYS.EXTERNAL_APP_MODE,
         KEYS.MULTI_APP_APPEARANCE,
+        KEYS.MULTI_APP_HOME_BUTTON,
+        KEYS.MULTI_APP_HOME_BUTTON_POSITION,
         KEYS.AUTO_RELAUNCH_APP,
         KEYS.OVERLAY_BUTTON_VISIBLE,
         KEYS.OVERLAY_BUTTON_POSITION,
@@ -663,7 +707,9 @@ export const StorageService = {
         KEYS.ALLOW_HARDWARE_SCREENSHOT,
         KEYS.ALLOW_USB_DEBUG_DIALOG,
         KEYS.ALLOW_NFC_TAGS,
+        KEYS.ALLOW_OVERVIEW,
         KEYS.WEB_NFC_ENABLED,
+        KEYS.ALLOW_INTENT_LINKS,
         KEYS.SCREEN_LOCK_COMPAT,
         KEYS.BLOCK_FACTORY_RESET,
         KEYS.DEFAULT_LAUNCHER,
@@ -690,6 +736,7 @@ export const StorageService = {
         KEYS.MEDIA_PLAYER_SHOW_CONTROLS,
         KEYS.MEDIA_PLAYER_FIT_MODE,
         KEYS.MEDIA_PLAYER_BG_COLOR,
+        KEYS.MEDIA_PLAYER_BLUR_FILL,
         KEYS.MEDIA_PLAYER_TRANSITION,
         KEYS.MEDIA_PLAYER_TRANSITION_DURATION,
         KEYS.MEDIA_PLAYER_MUTE,
@@ -739,6 +786,10 @@ export const StorageService = {
         KEYS.SCREEN_SCHEDULER_RULES,
         KEYS.SCREEN_SCHEDULER_WAKE_ON_TOUCH,
         KEYS.SCREEN_SCHEDULER_WAKE_DURATION,
+        // Scheduled reboot (#312)
+        KEYS.SCHEDULED_REBOOT_ENABLED,
+        KEYS.SCHEDULED_REBOOT_TIME,
+        KEYS.SCHEDULED_REBOOT_DAYS,
         // Keep Screen On
         KEYS.KEEP_SCREEN_ON,
         // Auto Wake on Screen Off
@@ -1307,6 +1358,43 @@ export const StorageService = {
     return parseMultiAppAppearance(await AsyncStorage.getItem(KEYS.MULTI_APP_APPEARANCE));
   },
 
+  // MULTI-APP HOME BUTTON (#380) - opt-in; default false. OverlayService reads both keys
+  // (MultiAppHomeButton.kt) each time it starts, so they apply on the next app opened.
+  saveMultiAppHomeButton: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.MULTI_APP_HOME_BUTTON, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving multi-app home button:', error);
+    }
+  },
+
+  getMultiAppHomeButton: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.MULTI_APP_HOME_BUTTON);
+      return value ? JSON.parse(value) === true : false;
+    } catch (error) {
+      console.error('Error getting multi-app home button:', error);
+      return false;
+    }
+  },
+
+  saveMultiAppHomeButtonPosition: async (value: HomeButtonPosition): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.MULTI_APP_HOME_BUTTON_POSITION, normalizeHomeButtonPosition(value));
+    } catch (error) {
+      console.error('Error saving multi-app home button position:', error);
+    }
+  },
+
+  getMultiAppHomeButtonPosition: async (): Promise<HomeButtonPosition> => {
+    try {
+      return normalizeHomeButtonPosition(await AsyncStorage.getItem(KEYS.MULTI_APP_HOME_BUTTON_POSITION));
+    } catch (error) {
+      console.error('Error getting multi-app home button position:', error);
+      return normalizeHomeButtonPosition(null);
+    }
+  },
+
   //AUTO RELAUNCH APP
   saveAutoRelaunchApp: async (value: boolean): Promise<void> => {
     try {
@@ -1340,16 +1428,9 @@ export const StorageService = {
     try {
       const value = await AsyncStorage.getItem(KEYS.MANAGED_APPS);
       if (!value) return [];
-      const parsed = JSON.parse(value);
-      // Ensure backward compatibility: add missing fields with defaults
-      return parsed.map((app: any) => ({
-        packageName: app.packageName || '',
-        displayName: app.displayName || app.packageName || '',
-        showOnHomeScreen: app.showOnHomeScreen ?? true,
-        launchOnBoot: app.launchOnBoot ?? false,
-        keepAlive: app.keepAlive ?? false,
-        allowAccessibility: app.allowAccessibility ?? false,
-      }));
+      // Backward compatible: missing fields get their defaults, an invalid custom
+      // name or icon (#343) is ignored. Also what ADB and the cloud config write.
+      return parseManagedApps(JSON.parse(value));
     } catch (error) {
       console.error('Error getting managed apps:', error);
       return [];
@@ -2738,6 +2819,62 @@ export const StorageService = {
     }
   },
 
+  // ============ SCHEDULED REBOOT (#312) ============
+  // Stored as the native side reads them (ScheduledReboot.kt): the switch as JSON "true"/
+  // "false", the time as a plain "HH:MM" string, the days as a JSON array of 0 (Sunday) to 6.
+
+  saveScheduledRebootEnabled: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCHEDULED_REBOOT_ENABLED, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving scheduled reboot enabled:', error);
+    }
+  },
+
+  getScheduledRebootEnabled: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.SCHEDULED_REBOOT_ENABLED);
+      return value === 'true'; // Default: OFF
+    } catch (error) {
+      console.error('Error getting scheduled reboot enabled:', error);
+      return false;
+    }
+  },
+
+  saveScheduledRebootTime: async (time: string): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCHEDULED_REBOOT_TIME, normalizeRebootTime(time));
+    } catch (error) {
+      console.error('Error saving scheduled reboot time:', error);
+    }
+  },
+
+  getScheduledRebootTime: async (): Promise<string> => {
+    try {
+      return normalizeRebootTime(await AsyncStorage.getItem(KEYS.SCHEDULED_REBOOT_TIME));
+    } catch (error) {
+      console.error('Error getting scheduled reboot time:', error);
+      return DEFAULT_REBOOT_TIME;
+    }
+  },
+
+  saveScheduledRebootDays: async (days: number[]): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.SCHEDULED_REBOOT_DAYS, JSON.stringify(parseRebootDays(days)));
+    } catch (error) {
+      console.error('Error saving scheduled reboot days:', error);
+    }
+  },
+
+  getScheduledRebootDays: async (): Promise<number[]> => {
+    try {
+      return parseRebootDays(await AsyncStorage.getItem(KEYS.SCHEDULED_REBOOT_DAYS));
+    } catch (error) {
+      console.error('Error getting scheduled reboot days:', error);
+      return [...ALL_REBOOT_DAYS];
+    }
+  },
+
   // ============ KEEP SCREEN ON (FLAG_KEEP_SCREEN_ON) ============
 
   saveKeepScreenOn: async (value: boolean): Promise<void> => {
@@ -3851,6 +3988,25 @@ export const StorageService = {
     }
   },
 
+  // Fill the bars around an image that does not match the screen with a blurred copy of it (#270)
+  saveMediaPlayerBlurFill: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.MEDIA_PLAYER_BLUR_FILL, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving media player blur fill:', error);
+    }
+  },
+
+  getMediaPlayerBlurFill: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.MEDIA_PLAYER_BLUR_FILL);
+      return value ? JSON.parse(value) === true : false;
+    } catch (error) {
+      console.error('Error getting media player blur fill:', error);
+      return false;
+    }
+  },
+
   saveMediaPlayerUnattended: async (value: boolean): Promise<void> => {
     try {
       await AsyncStorage.setItem(KEYS.MEDIA_PLAYER_UNATTENDED, JSON.stringify(value));
@@ -4246,6 +4402,7 @@ export const StorageService = {
           showControls: bool(KEYS.MEDIA_PLAYER_SHOW_CONTROLS),
           fitMode: str(KEYS.MEDIA_PLAYER_FIT_MODE, 'contain'),
           bgColor: str(KEYS.MEDIA_PLAYER_BG_COLOR, '#000000'),
+          blurFill: bool(KEYS.MEDIA_PLAYER_BLUR_FILL),
           transition: bool(KEYS.MEDIA_PLAYER_TRANSITION, true),
           transitionDuration: num(KEYS.MEDIA_PLAYER_TRANSITION_DURATION, 500),
           mute: bool(KEYS.MEDIA_PLAYER_MUTE),
@@ -4256,6 +4413,8 @@ export const StorageService = {
           package: str(KEYS.EXTERNAL_APP_PACKAGE),
           mode: str(KEYS.EXTERNAL_APP_MODE, 'single'),
           appearance: normalizeMultiAppAppearance(json(KEYS.MULTI_APP_APPEARANCE)),
+          homeButton: bool(KEYS.MULTI_APP_HOME_BUTTON),
+          homeButtonPosition: normalizeHomeButtonPosition(s.get(KEYS.MULTI_APP_HOME_BUTTON_POSITION)),
           testMode: bool(KEYS.EXTERNAL_APP_TEST_MODE, true),
         },
         managedApps: json(KEYS.MANAGED_APPS, []),
@@ -4380,7 +4539,9 @@ export const StorageService = {
         allowHardwareScreenshot: bool(KEYS.ALLOW_HARDWARE_SCREENSHOT),
         allowUsbDebugDialog: bool(KEYS.ALLOW_USB_DEBUG_DIALOG),
         allowNfcTags: bool(KEYS.ALLOW_NFC_TAGS),
+        allowOverview: bool(KEYS.ALLOW_OVERVIEW),
         webNfcEnabled: bool(KEYS.WEB_NFC_ENABLED),
+        allowIntentLinks: bool(KEYS.ALLOW_INTENT_LINKS),
         allowRemoteScreenshot: bool(KEYS.ALLOW_REMOTE_SCREENSHOT),
         defaultLauncher: bool(KEYS.DEFAULT_LAUNCHER),
         screenLockCompat: bool(KEYS.SCREEN_LOCK_COMPAT),
@@ -4396,6 +4557,11 @@ export const StorageService = {
         },
       },
       advanced: {
+        scheduledReboot: {
+          enabled: s.get(KEYS.SCHEDULED_REBOOT_ENABLED) === 'true',
+          time: normalizeRebootTime(s.get(KEYS.SCHEDULED_REBOOT_TIME)),
+          days: parseRebootDays(s.get(KEYS.SCHEDULED_REBOOT_DAYS)),
+        },
         restApi: {
           enabled: bool(KEYS.REST_API_ENABLED),
           port: num(KEYS.REST_API_PORT, 8080),
@@ -4526,6 +4692,7 @@ export const StorageService = {
         set(KEYS.MEDIA_PLAYER_SHOW_CONTROLS, mp.showControls);
         set(KEYS.MEDIA_PLAYER_FIT_MODE, mp.fitMode);
         set(KEYS.MEDIA_PLAYER_BG_COLOR, mp.bgColor);
+        if (typeof mp.blurFill === 'boolean') set(KEYS.MEDIA_PLAYER_BLUR_FILL, mp.blurFill);
         set(KEYS.MEDIA_PLAYER_TRANSITION, mp.transition);
         set(KEYS.MEDIA_PLAYER_TRANSITION_DURATION, mp.transitionDuration);
         set(KEYS.MEDIA_PLAYER_MUTE, mp.mute);
@@ -4541,6 +4708,10 @@ export const StorageService = {
           set(KEYS.MULTI_APP_APPEARANCE, normalizeMultiAppAppearance(ea.appearance));
         }
         if (ea.testMode !== undefined) set(KEYS.EXTERNAL_APP_TEST_MODE, ea.testMode);
+        set(KEYS.MULTI_APP_HOME_BUTTON, ea.homeButton);
+        if (ea.homeButtonPosition !== undefined) {
+          set(KEYS.MULTI_APP_HOME_BUTTON_POSITION, normalizeHomeButtonPosition(ea.homeButtonPosition));
+        }
       }
       set(KEYS.MANAGED_APPS, g.managedApps);
       set(KEYS.DASHBOARD_MODE_ENABLED, g.dashboardMode);
@@ -4710,7 +4881,9 @@ export const StorageService = {
       set(KEYS.ALLOW_HARDWARE_SCREENSHOT, sec.allowHardwareScreenshot);
       set(KEYS.ALLOW_USB_DEBUG_DIALOG, sec.allowUsbDebugDialog);
       set(KEYS.ALLOW_NFC_TAGS, sec.allowNfcTags);
+      set(KEYS.ALLOW_OVERVIEW, sec.allowOverview);
       set(KEYS.WEB_NFC_ENABLED, sec.webNfcEnabled);
+      set(KEYS.ALLOW_INTENT_LINKS, sec.allowIntentLinks);
       set(KEYS.ALLOW_REMOTE_SCREENSHOT, sec.allowRemoteScreenshot);
       set(KEYS.DEFAULT_LAUNCHER, sec.defaultLauncher);
       set(KEYS.SCREEN_LOCK_COMPAT, sec.screenLockCompat);
@@ -4728,6 +4901,12 @@ export const StorageService = {
     }
 
     if (adv) {
+      const sr = adv.scheduledReboot as Record<string, unknown> | undefined;
+      if (sr) {
+        if (typeof sr.enabled === 'boolean') set(KEYS.SCHEDULED_REBOOT_ENABLED, sr.enabled);
+        if (sr.time !== undefined) set(KEYS.SCHEDULED_REBOOT_TIME, normalizeRebootTime(sr.time));
+        if (sr.days !== undefined) set(KEYS.SCHEDULED_REBOOT_DAYS, parseRebootDays(sr.days));
+      }
       const ra = adv.restApi as Record<string, unknown> | undefined;
       if (ra) {
         set(KEYS.REST_API_ENABLED, ra.enabled);
