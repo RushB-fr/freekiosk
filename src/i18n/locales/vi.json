@@ -659,6 +659,12 @@
       "visualIndicator": " (chỉ báo trực quan đang hiển thị)",
       "recentApps": "• Hoặc dùng bộ chọn ứng dụng gần đây",
       "volumeAlt": "• Hoặc nhấn nhanh nút Tăng/Giảm âm lượng {{count}} lần"
+    },
+    "intentLinks": {
+      "title": "Liên kết đến ứng dụng (intent://)",
+      "enable": "Mở liên kết ứng dụng từ trang",
+      "hint": "Một liên kết đến địa chỉ intent:// trong trang sẽ mở ứng dụng Android được chỉ định, giống như trong Chrome, ví dụ một luồng camera trong VLC. Ở Chế độ khóa, ứng dụng đó cũng phải được cho phép như một ứng dụng được quản lý.",
+      "warning": "Mọi trang hiển thị trong kiosk, kể cả khung và chuyển hướng, giờ đây có thể mở các ứng dụng chấp nhận liên kết web. Chỉ bật cho những trang bạn tin cậy."
     }
   },
   "advanced": {

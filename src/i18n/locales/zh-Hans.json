@@ -659,6 +659,12 @@
       "visualIndicator": "（显示可见指示）",
       "recentApps": "• 或使用最近应用选择器",
       "volumeAlt": "• 或快速按音量加/减键 {{count}} 次"
+    },
+    "intentLinks": {
+      "title": "应用链接（intent://）",
+      "enable": "从页面打开应用链接",
+      "hint": "页面中指向 intent:// 地址的链接会像在 Chrome 中一样启动其指定的 Android 应用，例如在 VLC 中打开摄像头视频流。在锁定模式下，该应用还必须被允许为受管应用。",
+      "warning": "自助终端中显示的任何页面（包括框架和重定向）现在都可以启动接受网页链接的应用。仅对您信任的页面启用。"
     }
   },
   "advanced": {

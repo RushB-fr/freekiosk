@@ -659,6 +659,12 @@
       "visualIndicator": " (indicador visual visible)",
       "recentApps": "• O usa el selector de apps recientes",
       "volumeAlt": "• O presiona Subir/Bajar volumen {{count}} veces rápidamente"
+    },
+    "intentLinks": {
+      "title": "Enlaces a apps (intent://)",
+      "enable": "Abrir enlaces a apps desde la página",
+      "hint": "Un enlace a una dirección intent:// en la página inicia la app de Android que indica, como en Chrome, por ejemplo un flujo de cámara en VLC. En el modo de bloqueo, la app también debe estar permitida como app gestionada.",
+      "warning": "Cualquier página mostrada en el quiosco, incluidos marcos y redirecciones, puede ahora iniciar las apps que aceptan enlaces web. Actívalo solo para páginas de confianza."
     }
   },
   "advanced": {

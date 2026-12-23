@@ -1784,10 +1784,37 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "description": "Remote control is switched off, or an intent: URI was refused because it targets FreeKiosk itself or Lock Mode would block its app; `error` says which",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An intent: URI that no installed app can open and that has no http(s) S.browser_fallback_url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "description": "Android refused to start the app of an intent: URI (an activity that is not exported, for example); `error` says why",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1799,7 +1826,8 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "format": "uri"
+                    "format": "uri",
+                    "description": "A page address, or an Android intent: URI (intent://...#Intent;...;end) that starts an app"
                   }
                 },
                 "required": [
@@ -1836,10 +1864,37 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "description": "Remote control is switched off, or an intent: URI was refused because it targets FreeKiosk itself or Lock Mode would block its app; `error` says which",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An intent: URI that no installed app can open and that has no http(s) S.browser_fallback_url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "description": "Android refused to start the app of an intent: URI (an activity that is not exported, for example); `error` says why",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1851,7 +1906,8 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "format": "uri"
+                    "format": "uri",
+                    "description": "A page address, or an Android intent: URI (intent://...#Intent;...;end) that starts an app"
                   }
                 },
                 "required": [

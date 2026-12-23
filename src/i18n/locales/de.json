@@ -659,6 +659,12 @@
       "visualIndicator": " (visuelle Markierung sichtbar)",
       "recentApps": "• Oder verwende die Auswahl der letzten Apps",
       "volumeAlt": "• Oder drücke {{count}}-mal schnell Lauter/Leiser"
+    },
+    "intentLinks": {
+      "title": "Links zu Apps (intent://)",
+      "enable": "App-Links aus der Seite öffnen",
+      "hint": "Ein Link zu einer intent://-Adresse in der Seite startet die angegebene Android-App, wie in Chrome, zum Beispiel einen Kamera-Stream in VLC. Im Sperrmodus muss die App zusätzlich als verwaltete App erlaubt sein.",
+      "warning": "Jede im Kiosk angezeigte Seite, auch Frames und Weiterleitungen, kann jetzt Apps starten, die Web-Links annehmen. Nur für vertrauenswürdige Seiten aktivieren."
     }
   },
   "advanced": {

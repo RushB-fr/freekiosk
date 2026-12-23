@@ -32,6 +32,8 @@ interface KioskModuleInterface {
   scheduleScreenWake(wakeTimeMs: number): Promise<boolean>;
   scheduleScreenSleep(sleepTimeMs: number): Promise<boolean>;
   cancelScheduledScreenAlarms(): Promise<boolean>;
+  // #149: open an intent: URI; resolves the native answer as a JSON string (see intentUri.ts)
+  openIntentUri(uri: string, fromWebPage: boolean): Promise<string>;
   // #312: scheduled reboot. Re-reads the schedule from storage and (re-)arms or cancels the
   // native alarm. Resolves with the armed time in ms, 0 when nothing is armed.
   armScheduledReboot(): Promise<number>;

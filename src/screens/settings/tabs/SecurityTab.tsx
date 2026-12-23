@@ -53,6 +53,8 @@ interface SecurityTabProps {
   onAllowOverviewChange: (value: boolean) => void;
   webNfcEnabled: boolean;
   onWebNfcEnabledChange: (value: boolean) => void;
+  allowIntentLinks: boolean;
+  onAllowIntentLinksChange: (value: boolean) => void;
   
   // Notifications (NFC support)
   allowNotifications: boolean;
@@ -155,6 +157,8 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   onAllowOverviewChange,
   webNfcEnabled,
   onWebNfcEnabledChange,
+  allowIntentLinks,
+  onAllowIntentLinksChange,
   allowNotifications,
   onAllowNotificationsChange,
   allowSystemInfo,
@@ -403,6 +407,23 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
             value={webNfcEnabled}
             onValueChange={onWebNfcEnabledChange}
           />
+        </SettingsSection>
+      )}
+
+      {/* #149: links to intent: URIs in the page start apps */}
+      {displayMode === 'webview' && (
+        <SettingsSection title={t('security.intentLinks.title')} icon="open-in-new">
+          <SettingsSwitch
+            label={t('security.intentLinks.enable')}
+            hint={t('security.intentLinks.hint')}
+            value={allowIntentLinks}
+            onValueChange={onAllowIntentLinksChange}
+          />
+          {allowIntentLinks && (
+            <SettingsInfoBox variant="warning">
+              {t('security.intentLinks.warning')}
+            </SettingsInfoBox>
+          )}
         </SettingsSection>
       )}
 

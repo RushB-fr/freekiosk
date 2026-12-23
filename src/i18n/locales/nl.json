@@ -659,6 +659,12 @@
       "visualIndicator": " (visuele indicator zichtbaar)",
       "recentApps": "• Of gebruik de selector voor recente apps",
       "volumeAlt": "• Of druk {{count}} keer snel op Volume omhoog/omlaag"
+    },
+    "intentLinks": {
+      "title": "Links naar apps (intent://)",
+      "enable": "App-links vanuit de pagina openen",
+      "hint": "Een link naar een intent://-adres in de pagina start de Android-app die erin staat, zoals in Chrome, bijvoorbeeld een camerastream in VLC. In de vergrendelmodus moet de app ook als beheerde app zijn toegestaan.",
+      "warning": "Elke pagina in de kiosk, ook frames en doorverwijzingen, kan nu apps starten die weblinks accepteren. Zet dit alleen aan voor pagina's die je vertrouwt."
     }
   },
   "advanced": {

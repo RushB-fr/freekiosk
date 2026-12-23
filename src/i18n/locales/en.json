@@ -659,6 +659,12 @@
       "visualIndicator": " (visual indicator visible)",
       "recentApps": "• Or use the recent apps selector",
       "volumeAlt": "• Or press Volume Up/Down {{count}} times rapidly"
+    },
+    "intentLinks": {
+      "title": "Links to apps (intent://)",
+      "enable": "Open app links from the page",
+      "hint": "A link to an intent:// address in the page starts the Android app it names, as in Chrome, for example a camera stream in VLC. In Lock Mode the app must also be allowed as a managed app.",
+      "warning": "Any page shown in the kiosk, including frames and redirects, can now start the apps that accept web links. Only turn this on for pages you trust."
     }
   },
   "advanced": {

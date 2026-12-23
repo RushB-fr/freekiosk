@@ -167,6 +167,7 @@ class MainActivity : ReactActivity() {
       "multi_app_home_button_position" to "@kiosk_multi_app_home_button_position",
       "allow_overview" to "@kiosk_allow_overview",
       "web_nfc_enabled" to "@kiosk_web_nfc_enabled",
+      "allow_intent_links" to "@kiosk_allow_intent_links",
       "url_rotation_enabled" to "@kiosk_url_rotation_enabled",
       "url_rotation_list" to "@kiosk_url_rotation_list",
       "url_rotation_interval" to "@kiosk_url_rotation_interval",

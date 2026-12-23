@@ -659,6 +659,12 @@
       "visualIndicator": " (indicateur visuel visible)",
       "recentApps": "• Ou utilisez le sélecteur d'applications récentes",
       "volumeAlt": "• Ou appuyez sur Volume haut/bas {{count}} fois rapidement"
+    },
+    "intentLinks": {
+      "title": "Liens vers des applications (intent://)",
+      "enable": "Ouvrir les liens vers des applications depuis la page",
+      "hint": "Un lien vers une adresse intent:// dans la page lance l'application Android qu'elle désigne, comme dans Chrome, par exemple un flux de caméra dans VLC. En mode verrouillé, l'application doit aussi être autorisée comme application gérée.",
+      "warning": "Toute page affichée dans le kiosque, y compris les cadres et les redirections, peut désormais lancer les applications qui acceptent les liens web. À n'activer que pour des pages de confiance."
     }
   },
   "advanced": {

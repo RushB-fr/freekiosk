@@ -659,6 +659,12 @@
       "visualIndicator": " (widoczny wskaźnik)",
       "recentApps": "• Lub użyj przełącznika ostatnich aplikacji",
       "volumeAlt": "• Lub szybko naciśnij Głośniej/Ciszej {{count}} razy"
+    },
+    "intentLinks": {
+      "title": "Linki do aplikacji (intent://)",
+      "enable": "Otwieraj linki do aplikacji ze strony",
+      "hint": "Link do adresu intent:// na stronie uruchamia wskazaną aplikację Androida, jak w Chrome, na przykład strumień z kamery w VLC. W trybie blokady aplikacja musi też być dozwolona jako aplikacja zarządzana.",
+      "warning": "Każda strona wyświetlana w kiosku, także ramki i przekierowania, może teraz uruchamiać aplikacje, które przyjmują linki internetowe. Włącz tylko dla zaufanych stron."
     }
   },
   "advanced": {

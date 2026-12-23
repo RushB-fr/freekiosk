@@ -340,6 +340,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [zoomMode, setZoomMode] = useState<string>('standard');
   const [disableUserZoom, setDisableUserZoom] = useState<boolean>(false);
   const [webNfcEnabled, setWebNfcEnabled] = useState(false);
+  const [allowIntentLinks, setAllowIntentLinks] = useState(false); // #149
   const [disableOverscroll, setDisableOverscroll] = useState<boolean>(false);
   const [darkWebViewBackground, setDarkWebViewBackground] = useState<boolean>(false);
   const [pullToRefresh, setPullToRefresh] = useState<boolean>(false);
@@ -2117,6 +2118,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       pdfViewerEnabledRef.current = savedPdfViewerEnabled;
       setPdfViewerEnabled(savedPdfViewerEnabled);
       setWebNfcEnabled(bool(K.WEB_NFC_ENABLED, false));
+      setAllowIntentLinks(bool(K.ALLOW_INTENT_LINKS, false));
 
       if (savedUrl) setUrl(savedUrl);
       setAutoReload(savedAutoReload);
@@ -3647,13 +3649,14 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     onRenderProcessGone: handleWebViewRenderProcessGone,
     mediaGuard: pauseWebMediaWhenHidden,
     webNfcEnabled,
+    allowIntentLinks,
     webNfcPaused: !isFocused || isScreensaverActive || isScheduledSleep,
   }), [autoReload, hideErrorUrl, alwaysLoadFromNetwork, disableOverscroll, darkWebViewBackground, pullToRefresh, silentPrintWindowPrint,
     keyboardMode, onJsExecuted, webViewBackButtonEnabled, urlFilterEnabled, urlFilterMode,
     urlFilterList, urlFilterShowFeedback, pdfViewerEnabled, windowPrintEnabled, printPaperSize,
     silentPrintEnabled, escPosWidthDots, escPosCut, escPosFeedLines, printOrigins, zoomLevel, zoomMode,
     disableUserZoom, customUserAgent, basicAuthCredential, handleWebViewRenderProcessGone, pauseWebMediaWhenHidden,
-    webNfcEnabled, isFocused, isScreensaverActive, isScheduledSleep]);
+    webNfcEnabled, allowIntentLinks, isFocused, isScreensaverActive, isScheduledSleep]);
 
   // Latest callbacks for the kept tiles' handlers, which are created once per tile.
   const keptTileCallbacksRef = useRef({ onUserInteraction, markUserInteraction });

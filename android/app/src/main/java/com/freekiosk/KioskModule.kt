@@ -1716,6 +1716,16 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
     /**
      * Cancel all scheduled screen wake/sleep alarms.
      */
+    /**
+     * #149: opens an intent: URI (see IntentUriLauncher). [fromWebPage] is true for a link in
+     * the kiosk page, which may not name an exact activity. Resolves the answer as a JSON string.
+     */
+    @ReactMethod
+    fun openIntentUri(uri: String, fromWebPage: Boolean, promise: Promise) {
+        val source = if (fromWebPage) IntentUriLauncher.Source.WEB_PAGE else IntentUriLauncher.Source.REMOTE
+        promise.resolve(IntentUriLauncher.open(reactApplicationContext, uri, source).toString())
+    }
+
     @ReactMethod
     fun cancelScheduledScreenAlarms(promise: Promise) {
         try {

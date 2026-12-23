@@ -37,6 +37,7 @@ import com.facebook.react.modules.core.DeviceEventManagerModule
 import android.accessibilityservice.AccessibilityService
 import android.os.Build
 import com.freekiosk.DeviceAdminReceiver
+import com.freekiosk.IntentUriLauncher
 import com.freekiosk.MainActivity
 import com.freekiosk.CameraPhotoModule
 import com.freekiosk.camera.CameraStreamManager
@@ -816,6 +817,12 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
                         }
                     })
                 }
+            }
+            // #149: POST /api/url with an intent: URI. Native, so the REST answer can say
+            // whether the app started (or why not); the fallback URL is loaded by the caller.
+            IntentUriLauncher.COMMAND -> {
+                val uri = params?.optString("uri", "") ?: ""
+                return IntentUriLauncher.open(reactContext, uri, IntentUriLauncher.Source.REMOTE)
             }
             "reboot" -> {
                 return try {

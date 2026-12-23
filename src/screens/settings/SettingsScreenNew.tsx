@@ -178,6 +178,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
   const [allowNfcTags, setAllowNfcTags] = useState<boolean>(false);
   const [allowOverview, setAllowOverview] = useState<boolean>(false);
   const [webNfcEnabled, setWebNfcEnabled] = useState(false);
+  const [allowIntentLinks, setAllowIntentLinks] = useState(false); // #149
   const [allowNotifications, setAllowNotifications] = useState<boolean>(false);
   const [allowSystemInfo, setAllowSystemInfo] = useState<boolean>(false);
   const [returnMode, setReturnMode] = useState<string>('tap_anywhere');
@@ -673,6 +674,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     const savedAllowNfcTags = await StorageService.getAllowNfcTags();
     const savedAllowOverview = await StorageService.getAllowOverview();
     const savedWebNfcEnabled = await StorageService.getWebNfcEnabled();
+    const savedAllowIntentLinks = await StorageService.getAllowIntentLinks();
     const savedAllowNotifications = await StorageService.getAllowNotifications();
     const savedAllowSystemInfo = await StorageService.getAllowSystemInfo();
     const savedReturnMode = await StorageService.getReturnMode();
@@ -762,6 +764,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     setAllowNfcTags(savedAllowNfcTags);
     setAllowOverview(savedAllowOverview);
     setWebNfcEnabled(savedWebNfcEnabled);
+    setAllowIntentLinks(savedAllowIntentLinks);
     setAllowNotifications(savedAllowNotifications);
     setAllowSystemInfo(savedAllowSystemInfo);
     setReturnMode(savedReturnMode);
@@ -1798,6 +1801,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     await StorageService.saveAllowNfcTags(allowNfcTags);
     await StorageService.saveAllowOverview(allowOverview);
     await StorageService.saveWebNfcEnabled(webNfcEnabled);
+    await StorageService.saveAllowIntentLinks(allowIntentLinks);
     await StorageService.saveAllowNotifications(allowNotifications);
     await StorageService.saveAllowSystemInfo(allowSystemInfo);
     await StorageService.saveReturnMode(returnMode);
@@ -2522,6 +2526,8 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
             onAllowOverviewChange={setAllowOverview}
             webNfcEnabled={webNfcEnabled}
             onWebNfcEnabledChange={setWebNfcEnabled}
+            allowIntentLinks={allowIntentLinks}
+            onAllowIntentLinksChange={setAllowIntentLinks}
             allowNotifications={allowNotifications}
             onAllowNotificationsChange={setAllowNotifications}
             allowSystemInfo={allowSystemInfo}
