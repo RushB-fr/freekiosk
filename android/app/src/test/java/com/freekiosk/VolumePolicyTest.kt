@@ -33,4 +33,25 @@ class VolumePolicyTest {
     assertEquals(0, VolumePolicy.minimumRawVolume(0, 20))
     assertEquals(0, VolumePolicy.minimumRawVolume(-1, 20))
   }
+
+  @Test
+  fun `locked policy blocks mute`() {
+    assertEquals(true, VolumePolicy.shouldBlockMute("locked", 0))
+  }
+
+  @Test
+  fun `minimum policy blocks mute above zero percent`() {
+    assertEquals(true, VolumePolicy.shouldBlockMute("minimum", 1))
+    assertEquals(true, VolumePolicy.shouldBlockMute("minimum", 20))
+  }
+
+  @Test
+  fun `minimum policy allows mute at zero percent`() {
+    assertEquals(false, VolumePolicy.shouldBlockMute("minimum", 0))
+  }
+
+  @Test
+  fun `normal policy allows mute`() {
+    assertEquals(false, VolumePolicy.shouldBlockMute("normal", 20))
+  }
 }
