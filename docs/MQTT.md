@@ -405,6 +405,8 @@ They share the same topic, so both show the same picture.
 > [!IMPORTANT]
 > These are still images, not a video stream. A capture takes ~1-2 s for the camera
 > (sensor warm-up), so intervals below 5 s are rejected and repeated requests within 2 s are ignored.
+> Motion detection pauses while a camera picture is taken and needs a few seconds afterwards, so keep
+> the camera interval well above that when you use both.
 
 **Total: 50 entities** auto-discovered in Home Assistant (17 sensors, 6 binary sensors,
 2 numbers, 4 switches, 15 buttons, 6 texts; 49 in 2.1.0, which has no Display Mode sensor),

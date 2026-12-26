@@ -12,10 +12,15 @@ import android.os.HandlerThread
 import android.util.Log
 import android.util.Size
 import androidx.core.content.ContextCompat
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.modules.core.DeviceEventManagerModule
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.withLock
 
 /**
  * Camera Photo Module - Captures photos via Camera2 API
@@ -26,6 +31,12 @@ class CameraPhotoModule(private val context: Context) {
     companion object {
         private const val TAG = "CameraPhotoModule"
         private const val CAPTURE_TIMEOUT_SECONDS = 10L
+
+        /** How long a photo waits for motion detection to let go of the camera. */
+        private const val CAMERA_FREE_TIMEOUT_MS = 2000L
+
+        /** One photo at a time in the whole app: REST and MQTT each have their own instance. */
+        private val captureLock = ReentrantLock()
 
         /** Rotate the picture upright from the sensor and display orientation (#253). */
         const val ROTATION_AUTO = -1
@@ -55,6 +66,73 @@ class CameraPhotoModule(private val context: Context) {
     }
 
     /**
+     * [capturePhoto] for someone outside (REST, MQTT). A camera has one client at a time, and
+     * motion detection takes it back within a second or so, in the middle of the photo. So
+     * MotionDetector is told to let go of the camera first, and that it may go on afterwards.
+     */
+    fun capturePhotoPausingMotion(
+        reactContext: ReactApplicationContext,
+        cameraFacing: String,
+        quality: Int,
+        rotation: Int
+    ): ByteArrayInputStream? = captureLock.withLock {
+        emitPhotoState(reactContext, true)
+        try {
+            waitUntilCamerasAreFree()
+            capturePhoto(cameraFacing, quality, rotation)
+        } finally {
+            emitPhotoState(reactContext, false)
+        }
+    }
+
+    private fun emitPhotoState(reactContext: ReactApplicationContext, active: Boolean) {
+        try {
+            reactContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                .emit("onCameraPhotoState", Arguments.createMap().apply { putBoolean("active", active) })
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not tell motion detection about the photo: ${e.message}")
+        }
+    }
+
+    /**
+     * Returns at once when nobody uses a camera. All cameras, not only the one for the photo: many
+     * devices cannot open the front and the back camera together. After the timeout the photo is
+     * tried anyway, and says what is wrong.
+     */
+    private fun waitUntilCamerasAreFree() {
+        val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val thread = HandlerThread("CameraFreeThread").apply { start() }
+        val free = CountDownLatch(1)
+        try {
+            val busy = cameraManager.cameraIdList.toMutableSet()
+            if (busy.isEmpty()) return
+            // Android reports the current state of every camera right after the registration
+            val callback = object : CameraManager.AvailabilityCallback() {
+                override fun onCameraAvailable(cameraId: String) {
+                    busy.remove(cameraId)
+                    if (busy.isEmpty()) free.countDown()
+                }
+
+                override fun onCameraUnavailable(cameraId: String) {
+                    busy.add(cameraId)
+                }
+            }
+            cameraManager.registerAvailabilityCallback(callback, Handler(thread.looper))
+            try {
+                if (!free.await(CAMERA_FREE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+                    Log.w(TAG, "A camera is still in use, trying the photo anyway")
+                }
+            } finally {
+                cameraManager.unregisterAvailabilityCallback(callback)
+            }
+        } catch (e: CameraAccessException) {
+            Log.w(TAG, "Could not check whether the camera is free: ${e.message}")
+        } finally {
+            thread.quitSafely()
+        }
+    }
+
+    /**
      * Capture a photo from the specified camera
      * @param cameraFacing "front" or "back" (default: "back")
      * @param quality JPEG compression quality 0-100 (default: 80)
@@ -63,7 +141,10 @@ class CameraPhotoModule(private val context: Context) {
      *   what motion detection wants, with no re-encoding cost.
      * @return ByteArrayInputStream of JPEG data, or null on failure
      */
-    fun capturePhoto(cameraFacing: String = "back", quality: Int = 80, rotation: Int = 0): ByteArrayInputStream? {
+    fun capturePhoto(cameraFacing: String = "back", quality: Int = 80, rotation: Int = 0): ByteArrayInputStream? =
+        captureLock.withLock { takePhoto(cameraFacing, quality, rotation) }
+
+    private fun takePhoto(cameraFacing: String, quality: Int, rotation: Int): ByteArrayInputStream? {
         lastError = null
         // Check camera permission
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) 
