@@ -1,0 +1,5 @@
+html, body { height: 100%; margin: 0; }
+body { display: grid; place-items: center; padding: 6vmin; box-sizing: border-box; background: #b91c1c; color: #fff; font-family: system-ui, sans-serif; text-align: center; }
+main { max-width: 32em; }
+.tag { margin: 0 0 1em; font-size: clamp(16px, 3vmin, 28px); opacity: .85; }
+h1 { margin: 0; font-size: clamp(28px, 6vmin, 64px); line-height: 1.25; }

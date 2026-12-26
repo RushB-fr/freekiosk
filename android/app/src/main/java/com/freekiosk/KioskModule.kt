@@ -2127,6 +2127,8 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
             result.putString("enroll_token", token)
             result.putString("cloud_url", prefs.getString(DeviceAdminReceiver.KEY_CLOUD_URL, "") ?: "")
             result.putString("org_id", prefs.getString(DeviceAdminReceiver.KEY_ORG_ID, "") ?: "")
+            // Stored before this key existed means the QR path, the only one there was then.
+            result.putString("source", prefs.getString(DeviceAdminReceiver.KEY_SOURCE, "qr") ?: "qr")
             promise.resolve(result)
         } catch (e: Exception) {
             promise.reject("ERROR", "Failed to get pending cloud enrollment: ${e.message}")

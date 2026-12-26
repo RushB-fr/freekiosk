@@ -511,6 +511,16 @@ class ApiServiceClass {
           return fail(e?.message ?? 'playSound failed');
         }
 
+      case 'ring':
+        // Full volume on the alarm stream for a while, to find the tablet
+        if (!SoundPlayer?.ring) return fail('Sound player unavailable');
+        try {
+          await SoundPlayer.ring(Number.isInteger(p.seconds) ? p.seconds : 60);
+          return ok();
+        } catch (e: any) {
+          return fail(e?.message ?? 'ring failed');
+        }
+
       case 'audioStop':
         if (!SoundPlayer?.stopSound) return fail('Sound player unavailable');
         try {

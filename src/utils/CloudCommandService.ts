@@ -86,6 +86,7 @@ const COMMAND_MAP: Record<string, CommandMapper> = {
   speak: (p) => ({ command: 'tts', params: { text: p.text } }),
   play_sound: (p) => ({ command: 'playSound', params: { url: p.url } }),
   audio_stop: () => ({ command: 'audioStop', params: {} }),
+  ring: (p) => ({ command: 'ring', params: { seconds: p.seconds } }),
   reboot: () => ({ command: 'reboot', params: {} }),
   clear_cache: () => ({ command: 'clearCache', params: {} }),
   toast: (p) => ({ command: 'toast', params: { text: p.message } }),

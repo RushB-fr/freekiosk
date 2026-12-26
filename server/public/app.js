@@ -39,6 +39,11 @@ const QUESTIONS = {
   },
 };
 
+/** Commands sent as they are, with fixed parameters. */
+const PRESETS = {
+  ring: { seconds: 60 },
+};
+
 const commandLabel = (type) =>
   document.querySelector(`[data-command="${CSS.escape(type)}"]`)?.textContent.trim() ?? type;
 const time = (value) => new Date(value).toLocaleString('id-ID',
@@ -164,7 +169,8 @@ function buildTile(d) {
   const battery = d.battery && el('span', {
     className: `battery ${d.battery.level <= 20 && !d.battery.charging ? 'bad' : ''}`,
     title: 'Baterai',
-  }, batteryIcon(d.battery.level), `${d.battery.level}%${d.battery.charging ? ' mengisi' : ''}`);
+  }, batteryIcon(d.battery.level), `${d.battery.level}%${d.battery.charging ? ' mengisi' : ''}`,
+  !d.battery.charging && d.battery_eta_min ? el('small', { textContent: ` · habis ${about(d.battery_eta_min)}` }) : null);
   const pending = d.removing ? 'Menunggu dikeluarkan' : d.settings_pending ? 'Pengaturan sedang dikirim' : null;
   const detail = el('button', { className: 'small', textContent: 'Detail', onclick: () => openDetail(d.id) });
   detail.setAttribute('aria-label', `Detail ${d.name}`);
@@ -180,7 +186,10 @@ function buildTile(d) {
       el('span', { className: `pill ${d.online ? 'good' : 'bad'}` },
         el('span', { className: 'dot' }), d.online ? 'Online' : 'Offline'),
       d.online ? battery : d.last_seen ? `sejak ${time(d.last_seen)}` : null,
-      pending && el('span', { className: 'pill wait' }, icon('spinner', 'spin'), pending)));
+      pending && el('span', { className: 'pill wait' }, icon('spinner', 'spin'), pending),
+      d.lost ? el('span', { className: 'pill bad' }, el('span', { className: 'dot' }), 'Dilaporkan hilang') : null,
+      d.alert ? el('span', { className: `pill ${d.alert.level === 'critical' ? 'bad' : 'wait'}`, title: d.alert.message },
+        icon(LEVEL[d.alert.level]?.icon ?? 'warning'), SHORT[d.alert.kind] ?? d.alert.kind) : null));
 }
 
 function tile(d) {
@@ -268,6 +277,7 @@ function render() {
   const { devices } = state;
   const offline = devices.filter((d) => !d.online);
   const low = devices.filter((d) => d.online && d.battery && d.battery.level <= 20 && !d.battery.charging);
+  const attention = (state.alerts?.open ?? []).filter((a) => a.kind !== 'offline');
   $('stat-total').textContent = devices.length;
   $('stat-online').textContent = devices.length - offline.length;
   $('stat-offline').textContent = offline.length;
@@ -275,11 +285,14 @@ function render() {
   $('trouble').textContent = [
     offline.length && `${describe(offline)} tidak terhubung.`,
     low.length && `Baterai ${describe(low)} hampir habis.`,
+    !low.length && attention.length && `${attention.length} hal perlu perhatian.`,
   ].filter(Boolean).join(' ') || (devices.length ? 'Ketuk tablet untuk memilih, lalu pilih aksinya di bawah.' : '');
 
   renderGroups();
   for (const id of tiles.keys()) if (!devices.some((d) => d.id === id)) tiles.delete(id);
-  sync($('devices'), visible().map(tile));
+  sync($('devices'), visible().map((d) => tile({ ...d, alert: worstAlert(d.id) })));
+  renderAlerts();
+  browserNotify();
   $('empty').hidden = devices.length > 0;
   $('layout').hidden = $('stats').hidden = devices.length === 0;
   renderHistory();
@@ -304,6 +317,179 @@ async function refresh() {
   $('app').hidden = false;
   render();
 }
+
+// ─── Alerts ──────────────────────────────────────────────────────────────────
+
+const LEVEL = {
+  critical: { icon: 'critical', label: 'Penting' },
+  warning: { icon: 'warning', label: 'Peringatan' },
+  ok: { icon: 'ok', label: 'Pulih' },
+};
+/** The few words a tablet card has room for. */
+const SHORT = {
+  battery_critical: 'Baterai kritis', battery_low: 'Baterai lemah', unplugged: 'Tidak dicas',
+  kiosk_open: 'Kiosk terbuka', screen_off_schedule: 'Layar mati di jam jadwal',
+  screen_on_schedule: 'Layar nyala di luar jadwal', screen_night: 'Layar nyala tengah malam',
+};
+/** Rounded so an estimate does not read more precise than it is. */
+function about(min) {
+  if (min < 60) return `dalam ±${Math.max(5, Math.round(min / 5) * 5)} menit`;
+  const hours = Math.round(min / 30) / 2;
+  return `dalam ±${String(hours).replace('.', ',')} jam`;
+}
+const worstAlert = (id) => (state.alerts?.open ?? []).find((a) => a.device_id === id && a.kind !== 'offline') ?? null;
+
+function alertRow(a, { log = false, name = true } = {}) {
+  const level = LEVEL[a.level] ?? LEVEL.warning;
+  const when = log
+    ? `${time(a.started_at)}${a.ended_at ? ` sampai ${time(a.ended_at)}` : a.event ? '' : ', masih berlangsung'}`
+    : `sejak ${time(a.started_at)}`;
+  return el('li', { className: `alert lv-${a.level}` },
+    el('span', { className: 'mark' }, icon(level.icon), el('span', { className: 'sr', textContent: level.label })),
+    el('div', { className: 'what' },
+      name ? el('strong', { textContent: a.device }) : null, name ? ' ' : null, a.message,
+      el('small', { textContent: when })),
+    log ? null : el('button', {
+      className: 'small', textContent: 'Detail', ariaLabel: `Detail ${a.device}`, onclick: () => openDetail(a.device_id),
+    }));
+}
+
+let logOpen = false;
+function renderAlerts() {
+  const { open = [], recent = [], notify_error: failed = null } = state.alerts ?? {};
+  const key = JSON.stringify([open, recent, failed, logOpen]);
+  if ($('alerts').dataset.key === key) return;
+  $('alerts').dataset.key = key;
+  $('alerts').hidden = !open.length && !recent.length;
+  $('alert-list').replaceChildren(...(open.length ? open.map((a) => alertRow(a))
+    : [el('li', { className: 'none', textContent: 'Tidak ada masalah saat ini.' })]));
+  $('alert-log').hidden = !logOpen;
+  $('alert-log').replaceChildren(...recent.map((a) => alertRow(a, { log: true })));
+  $('alert-log-toggle').setAttribute('aria-expanded', logOpen);
+  $('alert-log-toggle').textContent = logOpen ? 'Sembunyikan riwayat' : 'Riwayat peringatan';
+  $('notify-error').hidden = !failed;
+  if (failed) {
+    $('notify-error').textContent =
+      `Notifikasi Telegram gagal terkirim pukul ${time(failed.at)}: ${failed.message}. Server mencobanya lagi setiap 30 detik.`;
+  }
+}
+$('alert-log-toggle').onclick = () => { logOpen = !logOpen; renderAlerts(); };
+
+/** Alerts this browser has already shown, so a reload does not show them again. */
+const SEEN_KEY = 'kiosk-alerts-seen';
+let seen = null;
+function browserNotify() {
+  const recent = state.alerts?.recent ?? [];
+  if (seen === null) {
+    const stored = JSON.parse(localStorage.getItem(SEEN_KEY) ?? 'null');
+    // The first visit shows nothing: those alerts are on the page already.
+    seen = new Set(stored ?? recent.map((a) => a.id));
+  }
+  const fresh = recent.filter((a) => !seen.has(a.id)).reverse();
+  for (const a of fresh) seen.add(a.id);
+  localStorage.setItem(SEEN_KEY, JSON.stringify([...seen].slice(-300)));
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  for (const a of fresh.filter((x) => state.notify?.kinds.includes(x.kind)).slice(-3)) {
+    const n = new Notification(`${a.device}: ${(LEVEL[a.level] ?? LEVEL.warning).label}`, { body: a.message, tag: `alert-${a.id}` });
+    n.onclick = () => { window.focus(); openDetail(a.device_id); };
+  }
+}
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+
+const notifyForm = $('notify-form');
+function notifyFailed(message = '') {
+  $('notify-form-error').hidden = !message;
+  $('notify-form-error').textContent = message;
+}
+function browserNotifyState() {
+  const supported = 'Notification' in window && window.isSecureContext;
+  const granted = supported && Notification.permission === 'granted';
+  $('browser-notify-on').hidden = !supported || granted || Notification.permission === 'denied';
+  $('browser-notify-state').textContent = !supported
+    ? `Browser hanya mengizinkan notifikasi dari alamat aman. Buka dashboard lewat http://localhost:${location.port || 80} di PC server untuk memakainya.`
+    : granted ? 'Aktif. Peringatan muncul sebagai notifikasi selama dashboard terbuka di browser ini, juga di tab lain.'
+      : Notification.permission === 'denied' ? 'Diblokir di browser ini. Izinkan lewat ikon gembok di samping alamat.'
+        : 'Belum aktif.';
+}
+function openNotify() {
+  const n = state.notify;
+  notifyForm.reset();
+  notifyFailed();
+  $('chat-found').hidden = true;
+  notifyForm.token.placeholder = n.telegram ? 'Tersimpan. Isi hanya kalau ingin mengganti bot.' : '123456789:AA...';
+  notifyForm.token.required = !n.telegram;
+  notifyForm.chat_id.value = n.telegram?.chat_id ?? '';
+  $('notify-state').textContent = n.telegram
+    ? `Telegram aktif, dikirim ke chat ${n.telegram.chat_id}.`
+    : 'Telegram belum diatur. Untuk sekarang peringatan hanya tampil di dashboard.';
+  $('notify-kinds').replaceChildren(...Object.entries(n.all_kinds).map(([kind, label]) =>
+    el('label', { className: 'check' }, el('input', { type: 'checkbox', name: 'kind', value: kind, checked: n.kinds.includes(kind) }), label)));
+  $('notify-off').hidden = !n.telegram;
+  $('notify-kinds-save').hidden = !n.telegram;
+  browserNotifyState();
+  $('notify-dialog').showModal();
+}
+$('open-notify').onclick = () => {
+  $('account').open = false;
+  openNotify();
+};
+const chosenKinds = () => [...notifyForm.querySelectorAll('[name=kind]:checked')].map((x) => x.value);
+
+$('find-chats').onclick = async () => {
+  notifyFailed();
+  try {
+    const { chats } = await api('POST', '/admin/notify/chats', { token: notifyForm.token.value.trim() });
+    $('chat-options').replaceChildren(...chats.map((c) => el('option', { value: c.id, label: c.name })));
+    if (chats.length === 1) notifyForm.chat_id.value = chats[0].id;
+    $('chat-found').hidden = false;
+    $('chat-found').textContent = chats.length
+      ? `Ditemukan: ${chats.map((c) => `${c.name} (${c.id})`).join(', ')}.${chats.length > 1 ? ' Pilih salah satu di kolom chat.' : ''}`
+      : 'Belum ada pesan ke bot ini. Kirim pesan apa saja ke bot, lalu tekan Cari chat lagi.';
+  } catch (error) {
+    notifyFailed(error.message);
+  }
+};
+notifyForm.onsubmit = async (event) => {
+  event.preventDefault();
+  notifyFailed();
+  try {
+    state.notify = await api('POST', '/admin/notify', {
+      token: notifyForm.token.value.trim() || undefined,
+      chat_id: notifyForm.chat_id.value.trim(),
+      kinds: chosenKinds(),
+      test: true,
+    });
+    $('notify-dialog').close();
+    notice('Tersimpan. Pesan uji sudah dikirim ke Telegram.');
+  } catch (error) {
+    notifyFailed(error.message);
+  }
+};
+$('notify-kinds-save').onclick = async () => {
+  try {
+    state.notify = await api('POST', '/admin/notify/kinds', { kinds: chosenKinds() });
+    $('notify-dialog').close();
+    notice('Pilihan peringatan disimpan');
+  } catch (error) {
+    notifyFailed(error.message);
+  }
+};
+$('notify-off').onclick = async () => {
+  if (!await ask({
+    title: 'Berhenti kirim ke Telegram?', ok: 'Berhenti kirim', danger: true,
+    body: 'Peringatan tetap tampil di dashboard. Token bot dihapus dari server.',
+  })) return;
+  act(async () => {
+    state.notify = await api('DELETE', '/admin/notify');
+    $('notify-dialog').close();
+    notice('Notifikasi Telegram dimatikan');
+  });
+};
+$('browser-notify-on').onclick = async () => {
+  await Notification.requestPermission();
+  browserNotifyState();
+};
 
 // ─── Account ─────────────────────────────────────────────────────────────────
 
@@ -378,11 +564,14 @@ for (const button of document.querySelectorAll('[data-command]')) {
     const devices = chosen();
     const question = QUESTIONS[type];
     const params = question
-      ? await ask({ ...question, body: `${question.body ?? ''} Untuk ${describe(devices)}.`.trim() }) : {};
+      ? await ask({ ...question, body: `${question.body ?? ''} Untuk ${describe(devices)}.`.trim() })
+      : PRESETS[type] ?? {};
     if (!params) return;
     act(async () => {
       await api('POST', '/admin/commands', { type, params, device_ids: devices.map((d) => d.id) });
-      notice(`${commandLabel(type)}: dijalankan dalam sekitar 30 detik`);
+      notice(type === 'ring'
+        ? 'Bunyikan: dikirim. Tablet berbunyi keras selama 1 menit, hentikan lewat Lainnya, Hentikan bunyi'
+        : `${commandLabel(type)}: dikirim, biasanya sampai dalam beberapa detik`);
     });
   };
 }
@@ -448,14 +637,269 @@ $('settings-form').onsubmit = async (event) => {
     await api('POST', '/admin/settings',
       { settings, pin: form.get('pin'), device_ids: settingsTargets.map((d) => d.id) });
     $('settings-dialog').close();
-    notice(`Pengaturan diterapkan ke ${describe(settingsTargets)} dalam sekitar 30 detik`);
+    notice(`Pengaturan diterapkan ke ${describe(settingsTargets)}, biasanya dalam beberapa detik`);
+  });
+};
+
+// ─── Screen schedule ─────────────────────────────────────────────────────────
+
+const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const WEEK = [1, 2, 3, 4, 5, 6, 0]; // shown Monday first
+/** The app's own defaults (src/types/screenScheduler.ts), for a tablet that has not reported one. */
+const DEFAULT_DAYS = WEEK.map((day) => ({
+  day,
+  enabled: day >= 1 && day <= 5,
+  onTime: day >= 1 && day <= 5 ? '05:30' : '06:30',
+  offTime: day >= 1 && day <= 5 ? '08:30' : day === 6 ? '13:00' : '16:00',
+  enableSession2: day >= 1 && day <= 5,
+  onTime2: day === 5 ? '11:30' : day >= 1 && day <= 4 ? '14:45' : '14:00',
+  offTime2: day === 5 ? '15:30' : '17:00',
+  enableSession3: true, onTime3: '00:00', offTime3: '00:05',
+}));
+let scheduleTargets = [];
+let scheduleBase = [];
+
+const timeInput = (name, label) => el('input', { type: 'time', name, required: true, ariaLabel: label });
+for (const day of WEEK) {
+  const name = DAY_NAMES[day];
+  $('days').append(el('div', { className: 'day' },
+    el('b', { textContent: name }),
+    el('label', { className: 'check' }, el('input', { type: 'checkbox', name: `on-${day}` }), 'Menyala'),
+    el('div', { className: 'span s1' },
+      timeInput(`on1-${day}`, `${name}, sesi 1 menyala`), '–', timeInput(`off1-${day}`, `${name}, sesi 1 mati`)),
+    el('label', { className: 'check s2' }, el('input', { type: 'checkbox', name: `s2-${day}` }), 'Sesi 2'),
+    el('div', { className: 'span s2' },
+      timeInput(`on2-${day}`, `${name}, sesi 2 menyala`), '–', timeInput(`off2-${day}`, `${name}, sesi 2 mati`))));
+}
+
+/** Times of a day that is off, or of a session that is off, are kept but not edited or checked. */
+function syncDays() {
+  const f = $('schedule-form');
+  for (const day of WEEK) {
+    const on = f[`on-${day}`].checked;
+    const s2 = on && f[`s2-${day}`].checked;
+    f[`s2-${day}`].disabled = !on;
+    for (const n of ['on1', 'off1']) f[`${n}-${day}`].disabled = !on;
+    for (const n of ['on2', 'off2']) f[`${n}-${day}`].disabled = !s2;
+  }
+}
+$('schedule-form').onchange = syncDays;
+
+function openSchedule() {
+  scheduleTargets = chosen();
+  const source = scheduleTargets.find((d) => d.schedule?.days?.length === 7);
+  const s = source?.schedule ?? { enabled: false, sleepMode: 'dim', wakeOnTouch: true };
+  scheduleBase = source ? s.days : DEFAULT_DAYS;
+  const f = $('schedule-form');
+  f.reset();
+  f.enabled.checked = s.enabled;
+  f.wakeOnTouch.checked = s.wakeOnTouch;
+  f.sleepMode.value = s.sleepMode === 'turn_off' ? 'turn_off' : 'dim';
+  f.midnight.checked = scheduleBase.some((d) => d.enableSession3);
+  for (const day of WEEK) {
+    const d = scheduleBase.find((x) => x.day === day) ?? DEFAULT_DAYS.find((x) => x.day === day);
+    f[`on-${day}`].checked = d.enabled;
+    f[`s2-${day}`].checked = Boolean(d.enableSession2);
+    f[`on1-${day}`].value = d.onTime;
+    f[`off1-${day}`].value = d.offTime;
+    f[`on2-${day}`].value = d.onTime2 ?? '14:00';
+    f[`off2-${day}`].value = d.offTime2 ?? '17:00';
+  }
+  syncDays();
+  $('schedule-error').hidden = true;
+  const differs = scheduleTargets.length > 1 && source;
+  $('schedule-target').textContent = (scheduleTargets.length === 1
+    ? `${scheduleTargets[0].name}`
+    : `Diterapkan ke ${scheduleTargets.length} tablet sekaligus`)
+    + (differs ? `. Isian diambil dari jadwal ${source.name}.` : source ? '' : '. Belum ada jadwal dari tablet, isian memakai jadwal bawaan.');
+  $('schedule-dialog').showModal();
+}
+$('schedule').onclick = openSchedule;
+$('open-schedule').onclick = () => { $('settings-dialog').close(); openSchedule(); };
+
+$('schedule-form').onsubmit = (event) => {
+  event.preventDefault();
+  const f = event.target;
+  const problems = [];
+  const days = WEEK.map((day) => {
+    const base = scheduleBase.find((x) => x.day === day) ?? {};
+    const d = {
+      day,
+      enabled: f[`on-${day}`].checked,
+      onTime: f[`on1-${day}`].value, offTime: f[`off1-${day}`].value,
+      enableSession2: f[`s2-${day}`].checked,
+      onTime2: f[`on2-${day}`].value, offTime2: f[`off2-${day}`].value,
+      enableSession3: f.midnight.checked,
+      onTime3: base.onTime3 ?? '00:00', offTime3: base.offTime3 ?? '00:05',
+    };
+    if (d.enabled && d.onTime === d.offTime) problems.push(`${DAY_NAMES[day]} sesi 1`);
+    if (d.enabled && d.enableSession2 && d.onTime2 === d.offTime2) problems.push(`${DAY_NAMES[day]} sesi 2`);
+    return d;
+  });
+  if (problems.length) {
+    $('schedule-error').textContent = `Jam menyala dan mati tidak boleh sama: ${problems.join(', ')}.`;
+    $('schedule-error').hidden = false;
+    return;
+  }
+  act(async () => {
+    await api('POST', '/admin/settings', {
+      settings: {
+        schedulerEnabled: f.enabled.checked,
+        scheduleDays: days,
+        scheduleSleepMode: f.sleepMode.value,
+        scheduleWakeOnTouch: f.wakeOnTouch.checked,
+      },
+      device_ids: scheduleTargets.map((d) => d.id),
+    });
+    $('schedule-dialog').close();
+    notice(`Jadwal layar diterapkan ke ${describe(scheduleTargets)}, biasanya dalam beberapa detik`);
   });
 };
 
 // ─── One tablet ──────────────────────────────────────────────────────────────
 
+const LOST_MESSAGE =
+  'Tablet ini milik sekolah dan sedang dilaporkan hilang. Jika Anda menemukannya, harap serahkan ke bagian Tata Usaha.';
+
+/** Where the tablet last was, as a link to the map, with how precise and how old. */
+function locationLink(l) {
+  const at = `${l.latitude.toFixed(5)}, ${l.longitude.toFixed(5)}`;
+  return el('span', {},
+    el('a', {
+      href: `https://www.openstreetmap.org/?mlat=${l.latitude}&mlon=${l.longitude}#map=18/${l.latitude}/${l.longitude}`,
+      target: '_blank', rel: 'noopener', textContent: at,
+    }),
+    ` (±${Math.round(l.accuracy)} m, ${time(l.time)})`);
+}
+
+// ─── Battery history ─────────────────────────────────────────────────────────
+
+const HOUR = 3600_000;
+const GAP_MS = 12 * 60_000; // longer than two missed samples: the tablet was not reporting
+const clockText = (ms) => new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+/** Battery level over 24 hours: one line, broken where the tablet was not reporting. */
+function drawBattery(plot, samples) {
+  const W = Math.max(280, plot.clientWidth || 500);
+  const H = 160;
+  const m = { top: 10, right: 44, bottom: 30, left: 40 };
+  const end = Date.now();
+  const start = end - 24 * HOUR;
+  const points = samples.filter((p) => p.battery !== null).map((p) => ({ ...p, t: Date.parse(p.at) }));
+  const x = (t) => m.left + (t - start) / (end - start) * (W - m.left - m.right);
+  const y = (v) => m.top + (100 - v) / 100 * (H - m.top - m.bottom);
+  const base = H - m.bottom;
+
+  const nodes = [];
+  for (const v of [0, 50, 100]) {
+    nodes.push(svg('line', { class: 'grid', x1: m.left, x2: W - m.right, y1: y(v), y2: y(v) }),
+      svg('text', { class: 'tick', x: m.left - 8, y: y(v) + 4, 'text-anchor': 'end' }, `${v}%`));
+  }
+  nodes.push(svg('line', { class: 'threshold', x1: m.left, x2: W - m.right, y1: y(20), y2: y(20) }),
+    svg('text', { class: 'tick', x: m.left - 8, y: y(20) + 4, 'text-anchor': 'end' }, '20%'));
+  // Time ticks every 6 hours, on the hour.
+  const first = new Date(start);
+  first.setMinutes(0, 0, 0);
+  for (let t = first.getTime() + HOUR; t < end; t += HOUR) {
+    if (new Date(t).getHours() % 6) continue;
+    nodes.push(svg('text', { class: 'tick', x: x(t), y: H - 10, 'text-anchor': 'middle' }, clockText(t)));
+  }
+
+  // Not reporting: shaded. Charging: a strip under the axis.
+  const spans = [];
+  points.forEach((p, i) => {
+    const next = points[i + 1]?.t ?? end;
+    if (next - p.t > GAP_MS) spans.push(['gap', p.t + GAP_MS / 2, next]);
+    else if (p.charging) spans.push(['charging', p.t, next]);
+  });
+  for (const [kind, a, b] of spans) {
+    const from = x(Math.max(a, start));
+    const width = Math.max(1, x(b) - from);
+    nodes.push(kind === 'gap'
+      ? svg('rect', { class: 'gap', x: from, y: m.top, width, height: base - m.top })
+      : svg('rect', { class: 'charging', x: from, y: base + 3, width, height: 4, rx: 1 }));
+  }
+
+  let path = '';
+  points.forEach((p, i) => {
+    const broken = i === 0 || p.t - points[i - 1].t > GAP_MS;
+    path += `${broken ? 'M' : 'L'}${x(p.t).toFixed(1)},${y(p.battery).toFixed(1)}`;
+  });
+  nodes.push(svg('path', { class: 'line', d: path }));
+  const last = points.at(-1);
+  if (last) {
+    nodes.push(svg('circle', { class: 'end', cx: x(last.t), cy: y(last.battery), r: 4 }),
+      svg('text', { class: 'value', x: x(last.t) + 8, y: y(last.battery) + 4 }, `${last.battery}%`));
+  }
+
+  // Hover: a crosshair on the nearest reading, and what it was.
+  const cross = svg('line', { class: 'cross', y1: m.top, y2: base, visibility: 'hidden' });
+  const dot = svg('circle', { class: 'end', r: 4, visibility: 'hidden' });
+  const hit = svg('rect', { class: 'hit', x: m.left, y: 0, width: W - m.left - m.right, height: H });
+  nodes.push(cross, dot, hit);
+  const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+    'aria-label': last ? `Grafik baterai 24 jam, sekarang ${last.battery}%` : 'Belum ada catatan baterai' }, ...nodes);
+  const tip = el('div', { className: 'tip', hidden: true });
+  hit.onpointermove = (event) => {
+    if (!points.length) return;
+    const box = chart.getBoundingClientRect();
+    const t = start + ((event.clientX - box.left) * (W / box.width) - m.left) / (W - m.left - m.right) * (end - start);
+    const p = points.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
+    for (const [node, attrs] of [[cross, { x1: x(p.t), x2: x(p.t) }], [dot, { cx: x(p.t), cy: y(p.battery) }]]) {
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      node.setAttribute('visibility', 'visible');
+    }
+    tip.hidden = false;
+    tip.textContent = `${clockText(p.t)}: ${p.battery}%, ${p.charging ? 'dicas' : 'tidak dicas'}${p.screen_on === null ? '' : p.screen_on ? ', layar nyala' : ', layar mati'}`;
+    const left = x(p.t) * (box.width / W);
+    tip.style.left = `${Math.min(Math.max(left, 80), box.width - 80)}px`;
+  };
+  hit.onpointerleave = () => {
+    cross.setAttribute('visibility', 'hidden');
+    dot.setAttribute('visibility', 'hidden');
+    tip.hidden = true;
+  };
+
+  // The same readings as a table, one per hour, for whoever cannot use the chart.
+  const hourly = new Map();
+  for (const p of points) hourly.set(new Date(p.t).getHours() + new Date(p.t).toDateString(), p);
+  const table = el('details', { className: 'table-view' }, el('summary', { textContent: 'Lihat angkanya' }),
+    el('table', {},
+      el('thead', {}, el('tr', {}, ...['Pukul', 'Baterai', 'Dicas', 'Layar'].map((h) => el('th', { textContent: h })))),
+      el('tbody', {}, ...[...hourly.values()].reverse().map((p) => el('tr', {},
+        el('td', { textContent: clockText(p.t) }), el('td', { textContent: `${p.battery}%` }),
+        el('td', { textContent: p.charging ? 'Ya' : 'Tidak' }),
+        el('td', { textContent: p.screen_on === null ? '-' : p.screen_on ? 'Nyala' : 'Mati' }))))));
+  plot.replaceChildren(chart, tip, table);
+}
+
+let detailId = null;
+async function loadHistory(d) {
+  $('battery-chart').hidden = true;
+  $('detail-events').hidden = true;
+  let history;
+  try {
+    history = await api('GET', `/admin/devices/${d.id}/history`);
+  } catch {
+    return; // the rest of the dialog stands on its own
+  }
+  if (detailId !== d.id || !$('detail').open) return;
+  if (d.battery && history.samples.length) {
+    $('battery-chart').hidden = false;
+    $('battery-eta').textContent = d.battery.charging ? 'Sedang dicas'
+      : d.battery_eta_min ? `Habis ${about(d.battery_eta_min)}, sekitar pukul ${clockText(Date.now() + d.battery_eta_min * 60_000)}`
+        : '';
+    drawBattery($('battery-chart').querySelector('.plot'), history.samples);
+  }
+  $('detail-events').hidden = !history.alerts.length;
+  $('detail-events').querySelector('ol').replaceChildren(
+    ...history.alerts.map((a) => alertRow(a, { log: true, name: false })));
+}
+
 function openDetail(id) {
   const d = state.devices.find((x) => x.id === id);
+  if (!d) return;
+  detailId = id;
   const yesNo = (v) => (v === null ? 'Belum diketahui' : v ? 'Ya' : 'Tidak');
   $('detail-title').textContent = d.name;
   $('detail-shot').hidden = !d.screenshot_at;
@@ -472,9 +916,57 @@ function openDetail(id) {
     ['Model', d.model],
     ['Android', d.android_version],
     ['Versi FreeKiosk', d.app_version],
+    ['Paksa kunci', d.enforce_kiosk ? 'Aktif: kunci dinyalakan lagi kalau dimatikan di tablet' : null],
+    ['Lokasi terakhir', d.location && locationLink(d.location)],
   ].filter(([, value]) => value);
   $('detail-info').replaceChildren(...rows.flatMap(([label, value]) =>
-    [el('dt', { textContent: label }), el('dd', { textContent: value })]));
+    [el('dt', { textContent: label }), el('dd', {}, value)]));
+
+  $('detail-enforce').textContent = d.enforce_kiosk ? 'Lepas paksa kunci' : 'Paksa kunci';
+  $('detail-ring').onclick = () => act(async () => {
+    await api('POST', '/admin/commands', { type: 'ring', params: PRESETS.ring, device_ids: [id] });
+    notice(`${d.name} berbunyi selama 1 menit`);
+  });
+
+  $('detail-enforce').onclick = async () => {
+    const on = !d.enforce_kiosk;
+    if (on && !await ask({
+      title: `Paksa kunci ${d.name}?`,
+      body: 'Kunci kiosk dinyalakan sekarang, dan setiap kali dimatikan di tablet, server menyalakannya lagi dalam beberapa detik.',
+      ok: 'Paksa kunci',
+    })) return;
+    act(async () => {
+      await api('POST', `/admin/devices/${id}/enforce`, { on });
+      $('detail').close();
+      notice(on ? `${d.name} dipaksa terkunci` : `Paksa kunci ${d.name} dilepas, kunci kiosk tetap seperti sekarang`);
+    });
+  };
+
+  $('detail-lost').textContent = d.lost ? 'Tablet sudah ditemukan' : 'Laporkan hilang';
+  $('detail-lost').className = d.lost ? '' : 'danger';
+  $('detail-lost').onclick = async () => {
+    if (d.lost) {
+      act(async () => {
+        await api('DELETE', `/admin/devices/${id}/lost`);
+        $('detail').close();
+        notice(`${d.name} kembali ke pengaturan sebelumnya. Kunci kiosk tetap aktif.`);
+      });
+      return;
+    }
+    const values = await ask({
+      title: `Laporkan ${d.name} hilang?`,
+      body: 'Tablet dikunci pada halaman merah berisi pesan ini, layar dibuat paling terang dan selalu menyala, dan pesannya diucapkan setiap 2 menit selama tablet tersambung ke server.',
+      ok: 'Laporkan hilang',
+      danger: true,
+      fields: [{ name: 'message', label: 'Pesan di layar tablet', value: d.lost_message || LOST_MESSAGE, maxLength: 300, required: true }],
+    });
+    if (!values) return;
+    act(async () => {
+      await api('POST', `/admin/devices/${id}/lost`, values);
+      $('detail').close();
+      notice(`${d.name} dilaporkan hilang`);
+    });
+  };
 
   $('detail-rename').onclick = async () => {
     const values = await ask({
@@ -509,6 +1001,7 @@ function openDetail(id) {
     });
   };
   $('detail').showModal();
+  loadHistory(d);
 }
 
 // ─── Add a tablet ────────────────────────────────────────────────────────────
@@ -548,6 +1041,9 @@ const poll = () => refresh().catch((error) => {
   if (!$('app').hidden) showLive(false, error.message);
 });
 poll();
+let ticks = 0;
 setInterval(() => {
-  if (!$('app').hidden && !document.hidden) poll();
+  ticks += 1;
+  // A tab in the background still checks every 30 s, for the browser notifications.
+  if (!$('app').hidden && (!document.hidden || ticks % 6 === 0)) poll();
 }, 5000);

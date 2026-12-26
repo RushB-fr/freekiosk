@@ -1,5 +1,7 @@
 package com.freekiosk
 
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -391,5 +393,133 @@ class SystemInfoModule(reactContext: ReactApplicationContext) : ReactContextBase
         }
 
         return audioInfo
+    }
+
+    // ─── Location for the cloud heartbeat ("where is this tablet") ────────────
+
+    private var lastFreshFixRequestMs = 0L
+    private var lastGpsFixRequestMs = 0L
+    private var locationAccessEnsured = false
+
+    /**
+     * The best recent fix, or null when there is none or no permission. Read from the
+     * last-known cache, so it is cheap enough to call on every heartbeat.
+     */
+    @ReactMethod
+    fun getLocation(promise: Promise) {
+        try {
+            val ctx = reactApplicationContext
+            ensureLocationAccess(ctx)
+            val granted = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
+            val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            if (!granted || lm == null) {
+                promise.resolve(null)
+                return
+            }
+            val enabled = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+                .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+            var best: android.location.Location? = null
+            for (provider in enabled) {
+                @Suppress("MissingPermission")
+                val fix = runCatching { lm.getLastKnownLocation(provider) }.getOrNull() ?: continue
+                val current = best
+                // The more accurate fix wins unless the other is much newer, so a GPS fix is
+                // not replaced by a coarse network one taken a few minutes later.
+                if (current == null || fix.time > current.time + MAX_FIX_AGE_GAP_MS ||
+                    (fix.time > current.time - MAX_FIX_AGE_GAP_MS && fix.accuracy < current.accuracy)) {
+                    best = fix
+                }
+            }
+            requestFreshFix(lm, enabled, best)
+            val fix = best
+            if (fix == null) {
+                promise.resolve(null)
+                return
+            }
+            promise.resolve(Arguments.createMap().apply {
+                putDouble("latitude", fix.latitude)
+                putDouble("longitude", fix.longitude)
+                putDouble("accuracy", fix.accuracy.toDouble())
+                putDouble("time", fix.time.toDouble())
+                putString("provider", fix.provider ?: "unknown")
+            })
+        } catch (e: Exception) {
+            promise.resolve(null)
+        }
+    }
+
+    /**
+     * As Device Owner the app can grant itself the location permission and switch location
+     * on, so a kiosk with nobody to accept a dialog still reports where it is. Once per process.
+     */
+    private fun ensureLocationAccess(ctx: Context) {
+        if (locationAccessEnsured) return
+        locationAccessEnsured = true
+        try {
+            val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            if (!dpm.isDeviceOwnerApp(ctx.packageName)) return
+            val admin = ComponentName(ctx, DeviceAdminReceiver::class.java)
+            for (permission in listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                if (ContextCompat.checkSelfPermission(ctx, permission) != PackageManager.PERMISSION_GRANTED) {
+                    dpm.setPermissionGrantState(admin, ctx.packageName, permission,
+                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
+                }
+            }
+            val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && lm != null && !lm.isLocationEnabled) {
+                dpm.setLocationEnabled(admin, true)
+            }
+        } catch (e: Exception) {
+            DebugLog.errorProduction("SystemInfoModule", "Could not enable location: ${e.message}")
+        }
+    }
+
+    /**
+     * Nothing else on a kiosk asks for a location, so the last-known cache goes stale. Ask for
+     * one fix every ten minutes, from the network provider when it is on (far cheaper than GPS).
+     *
+     * A network fix without Google's location accuracy is often only good to several hundred
+     * metres (600 m on a Tecno T1102), useless for finding a lost tablet. When the best fix is
+     * that coarse, GPS is asked too, as often as the network fix: a kiosk is on a charger, and
+     * a fix taken near a window is worth the power. Indoors GPS may find nothing; the network
+     * fix still stands then.
+     */
+    private fun requestFreshFix(lm: LocationManager, enabled: List<String>, best: android.location.Location?) {
+        val now = System.currentTimeMillis()
+        val coarse = best == null || best.accuracy > PRECISE_ENOUGH_M ||
+            now - best.time > FRESH_FIX_INTERVAL_MS * 3
+        if (coarse && LocationManager.GPS_PROVIDER in enabled &&
+            now - lastGpsFixRequestMs >= FRESH_FIX_INTERVAL_MS) {
+            lastGpsFixRequestMs = now
+            requestOneFix(lm, LocationManager.GPS_PROVIDER)
+        }
+        if (now - lastFreshFixRequestMs < FRESH_FIX_INTERVAL_MS) return
+        lastFreshFixRequestMs = now
+        if (LocationManager.NETWORK_PROVIDER in enabled) {
+            requestOneFix(lm, LocationManager.NETWORK_PROVIDER)
+        }
+    }
+
+    private fun requestOneFix(lm: LocationManager, provider: String) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                @Suppress("MissingPermission")
+                lm.getCurrentLocation(provider, null, ContextCompat.getMainExecutor(reactApplicationContext)) { /* fills the cache */ }
+            } else {
+                @Suppress("DEPRECATION", "MissingPermission")
+                lm.requestSingleUpdate(provider, { _ -> }, android.os.Looper.getMainLooper())
+            }
+        } catch (e: Exception) {
+            DebugLog.errorProduction("SystemInfoModule", "Fresh location request failed: ${e.message}")
+        }
+    }
+
+    companion object {
+        private const val FRESH_FIX_INTERVAL_MS = 10 * 60_000L
+        /** A fix coarser than this asks GPS for a better one. */
+        private const val PRECISE_ENOUGH_M = 100f
+        /** How much newer a coarser fix must be to replace a more accurate one. */
+        private const val MAX_FIX_AGE_GAP_MS = 15 * 60_000L
     }
 }

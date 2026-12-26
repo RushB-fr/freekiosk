@@ -12,6 +12,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { createMonitor, telegramChats, telegramSend, KINDS } from './monitor.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MAX_JSON = 4 * 1024 * 1024; // a heartbeat carries the whole app config
@@ -37,12 +38,53 @@ const COMMANDS = {
   reboot: {},
   toast: { message: text(300) },
   speak: { text: text(500) },
+  // Full volume on the alarm stream, to find a tablet in a room or a bag (app 'ring')
+  ring: { seconds: (v) => (Number.isInteger(v) && v >= 10 && v <= 300 ? v : undefined) },
+  audio_stop: {},
   launch_app: { package_name: (v) => (/^[A-Za-z]\w*(\.\w+)+$/.test(v) ? v : undefined) },
 };
 
 const boolean = (v) => (typeof v === 'boolean' ? v : undefined);
 
 /** Settings the dashboard may push: field -> [path in the app's config, validator]. */
+const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const isTime = (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
+/**
+ * The app's weekly screen schedule (src/types/screenScheduler.ts, DaySchedule): one entry
+ * per weekday, up to two sessions, plus the short midnight session that keeps the app from
+ * sitting idle for more than 12 hours. The day names are the server's, not the browser's.
+ */
+function scheduleDays(v) {
+  if (!Array.isArray(v) || v.length !== 7) return undefined;
+  const days = [];
+  for (const d of v) {
+    if (!d || !Number.isInteger(d.day) || d.day < 0 || d.day > 6) return undefined;
+    if (days.some((x) => x.day === d.day)) return undefined;
+    const flags = ['enabled', 'enableSession2', 'enableSession3'];
+    const times = ['onTime', 'offTime', 'onTime2', 'offTime2', 'onTime3', 'offTime3'];
+    if (!flags.every((k) => typeof d[k] === 'boolean') || !times.every((k) => isTime(d[k]))) return undefined;
+    days.push({ day: d.day, name: DAY_NAMES[d.day], ...Object.fromEntries([...flags, ...times].map((k) => [k, d[k]])) });
+  }
+  return days;
+}
+
+const LOST_ALARM_MS = 2 * 60_000; // how often a lost tablet announces itself
+const DEFAULT_LOST_MESSAGE =
+  'Tablet ini milik sekolah dan sedang dilaporkan hilang. Jika Anda menemukannya, harap serahkan ke bagian Tata Usaha.';
+
+/** A location fix as the app reports it (SystemInfoModule.getLocation), or undefined. */
+function locationFix(l) {
+  if (!l || ![l.latitude, l.longitude, l.accuracy, l.time].every(Number.isFinite)) return undefined;
+  if (Math.abs(l.latitude) > 90 || Math.abs(l.longitude) > 180) return undefined;
+  return {
+    latitude: l.latitude, longitude: l.longitude, accuracy: l.accuracy, time: l.time,
+    provider: typeof l.provider === 'string' ? l.provider.slice(0, 20) : '',
+  };
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 const SETTINGS = {
   url: [['general', 'url'], (v) => {
     try {
@@ -59,6 +101,10 @@ const SETTINGS = {
   autoLaunch: [['security', 'autoLaunch'], boolean],
   kioskEnabled: [['security', 'kioskEnabled'], boolean],
   allowRemoteScreenshot: [['security', 'allowRemoteScreenshot'], boolean],
+  scheduleDays: [['display', 'screenScheduler', 'dailySchedules'], scheduleDays],
+  scheduleSleepMode: [['display', 'screenScheduler', 'sleepMode'], (v) =>
+    (v === 'dim' || v === 'turn_off' ? v : undefined)],
+  scheduleWakeOnTouch: [['display', 'screenScheduler', 'wakeOnTouch'], boolean],
 };
 
 class HttpError extends Error {
@@ -125,7 +171,13 @@ async function readJson(req) {
   return body;
 }
 
-export function createApp({ dataDir, now = Date.now }) {
+/**
+ * @param holdMs how long a heartbeat with nothing to deliver is held open. The app only
+ *   heartbeats every 30 s, so without this an action waits up to 30 s; held, it reaches
+ *   the tablet as soon as it is sent. Kept below the app's 30 s interval so heartbeats
+ *   never overlap.
+ */
+export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = telegramSend, chats = telegramChats }) {
   const shots = path.join(dataDir, 'screenshots');
   fs.mkdirSync(shots, { recursive: true });
   const db = new DatabaseSync(path.join(dataDir, 'kiosk.db'));
@@ -151,6 +203,25 @@ export function createApp({ dataDir, now = Date.now }) {
   const get = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
+
+  // Columns added after the first release: a database from then is brought up to date.
+  const columns = new Set(all('PRAGMA table_info(devices)').map((c) => c.name));
+  for (const [name, type] of [
+    ['origin', 'TEXT'], // the address the tablet reaches this server at
+    ['enforce_kiosk', 'INTEGER NOT NULL DEFAULT 0'],
+    ['lost', 'INTEGER NOT NULL DEFAULT 0'],
+    ['lost_message', "TEXT NOT NULL DEFAULT ''"],
+    ['lost_restore', 'TEXT'], // the settings to put back once it is found
+    ['lost_alarm_at', 'INTEGER'],
+  ]) {
+    if (!columns.has(name)) db.exec(`ALTER TABLE devices ADD COLUMN ${name} ${type}`);
+  }
+  const monitor = createMonitor({ get, all, run, now, send });
+  const sweeper = setInterval(() => {
+    try { monitor.sweep(); } catch (error) { console.error(error); }
+  }, 30_000);
+  sweeper.unref();
+
   const transaction = (fn) => {
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -217,6 +288,7 @@ export function createApp({ dataDir, now = Date.now }) {
 
   function deleteDevice(id) {
     run('DELETE FROM devices WHERE id = ?', id);
+    monitor.forget(id);
     fs.rmSync(path.join(shots, `${id}.png`), { force: true });
   }
 
@@ -254,12 +326,105 @@ export function createApp({ dataDir, now = Date.now }) {
     return result;
   }
 
-  async function heartbeat(req, id) {
+  /** Heartbeats held open per tablet, each a function that releases its own. */
+  const waiters = new Map();
+  let closed = false;
+
+  function waitForWork(id, res) {
+    return new Promise((resolve) => {
+      const set = waiters.get(id) ?? new Set();
+      waiters.set(id, set);
+      let timer;
+      const release = () => {
+        if (!set.delete(release)) return;
+        if (!set.size) waiters.delete(id);
+        clearTimeout(timer);
+        resolve();
+      };
+      set.add(release);
+      timer = setTimeout(release, holdMs);
+      res.on('close', release); // the tablet gave up or lost WiFi
+    });
+  }
+
+  /** Something is waiting for this tablet: answer its held heartbeat now. */
+  function wake(id) {
+    for (const release of [...(waiters.get(id) ?? [])]) release();
+  }
+
+  async function heartbeat(req, res, id) {
     authDevice(req, id);
     const body = await readJson(req);
-    const device = authDevice(req, id); // re-read: it may have changed while the body arrived
+    authDevice(req, id); // re-check: it may have been removed while the body arrived
     const reported = Number.isInteger(body.config_version) ? body.config_version : 0;
 
+    // body.sensitive_config (MQTT password, REST key...) is deliberately not stored.
+    const { battery, network, display, app, system } = body;
+    const before = authDevice(req, id);
+    // A heartbeat without a fix keeps the last one: where a lost tablet was last seen matters most.
+    const location = locationFix(body.location) ?? JSON.parse(before.telemetry).location;
+    const fresh = Boolean(app || system);
+    run('UPDATE devices SET last_seen = ?, telemetry = ?, config = ?, origin = ? WHERE id = ?',
+      now(),
+      // The app omits telemetry when it could not read it: keep the last known values.
+      fresh ? JSON.stringify({ battery, network, display, app, system, location }) : before.telemetry,
+      body.config ? JSON.stringify(body.config) : before.config,
+      `http://${req.headers.host}`,
+      id);
+    guard(id, body.config);
+    if (fresh) {
+      try {
+        monitor.observe(id, JSON.parse(before.telemetry), { battery, display, app, system },
+          body.config ?? (before.config ? JSON.parse(before.config) : {}));
+      } catch (error) {
+        console.error(error); // watching must never cost the tablet its heartbeat
+      }
+    }
+
+    let reply = answer(req, id, reported);
+    const idle = !reply.force_unenroll && reply.sync_action === 'none' && reply.pending_commands === 0;
+    if (holdMs > 0 && idle) {
+      const heldFrom = now();
+      await waitForWork(id, res);
+      if (closed || res.destroyed) return reply;
+      reply = answer(req, id, reported);
+      // The app reads its clock offset from server_time against the round trip's midpoint;
+      // a held reply would skew that by half the hold.
+      reply.server_time = iso(heldFrom + (now() - heldFrom) / 2);
+    }
+    return reply;
+  }
+
+  /** Merge changes into what the tablet has yet to apply, as an admin push would. */
+  function queueChanges(id, changes) {
+    const d = get('SELECT pending_config FROM devices WHERE id = ?', id);
+    const pending = d.pending_config ? JSON.parse(d.pending_config) : {};
+    for (const [keys, value] of changes) setPath(pending, keys, value);
+    run('UPDATE devices SET pending_config = ?, config_version = config_version + 1 WHERE id = ?',
+      JSON.stringify(pending), id);
+    wake(id);
+  }
+
+  /**
+   * What the server insists on whatever was done on the tablet: the kiosk lock while
+   * "Paksa kunci" or the lost mode is on, and the lost tablet's periodic announcement.
+   */
+  function guard(id, reported) {
+    const d = get('SELECT * FROM devices WHERE id = ?', id);
+    if ((d.enforce_kiosk || d.lost) && reported?.security?.kioskEnabled === false) {
+      const pending = d.pending_config ? JSON.parse(d.pending_config) : {};
+      if (pending.security?.kioskEnabled !== true) queueChanges(id, [[['security', 'kioskEnabled'], true]]);
+    }
+    if (d.lost && (!d.lost_alarm_at || now() - d.lost_alarm_at >= LOST_ALARM_MS)) {
+      run('UPDATE devices SET lost_alarm_at = ? WHERE id = ?', now(), id);
+      run(`INSERT INTO commands (id, device_id, type, params, created_at, expires_at)
+           VALUES (?, ?, 'speak', ?, ?, ?)`,
+      crypto.randomUUID(), id, JSON.stringify({ text: d.lost_message }), now(), now() + LOST_ALARM_MS);
+    }
+  }
+
+  function answer(req, id, reported) {
+    const device = authDevice(req, id);
     if (device.removing) {
       deleteDevice(id);
       return {
@@ -268,15 +433,6 @@ export function createApp({ dataDir, now = Date.now }) {
         force_unenroll: true,
       };
     }
-
-    // body.sensitive_config (MQTT password, REST key...) is deliberately not stored.
-    const { battery, network, display, app, system } = body;
-    run('UPDATE devices SET last_seen = ?, telemetry = ?, config = ? WHERE id = ?',
-      now(),
-      // The app omits telemetry when it could not read it: keep the last known values.
-      app || system ? JSON.stringify({ battery, network, display, app, system }) : device.telemetry,
-      body.config ? JSON.stringify(body.config) : device.config,
-      id);
 
     // Only what the admin changed is pushed, and only until the device confirms that
     // version, so later edits made on the tablet itself are not reverted.
@@ -378,6 +534,8 @@ export function createApp({ dataDir, now = Date.now }) {
     return {
       addresses: lanAddresses(),
       pending_commands: get(`SELECT COUNT(*) AS n FROM commands WHERE status = 'pending'`).n,
+      alerts: monitor.summary(),
+      notify: notifyView(),
       devices: all('SELECT * FROM devices ORDER BY created_at, rowid').map((d) => {
         const t = JSON.parse(d.telemetry);
         const config = d.config ? JSON.parse(d.config) : {};
@@ -386,6 +544,7 @@ export function createApp({ dataDir, now = Date.now }) {
           online: Boolean(d.last_seen && now() - d.last_seen < ONLINE_MS),
           last_seen: iso(d.last_seen),
           battery: t.battery ?? null,
+          battery_eta_min: monitor.batteryEta(d.id),
           ip: t.network?.ip_address ?? null,
           wifi: t.network?.wifi_ssid ?? null,
           screen_on: t.display?.screen_on ?? null,
@@ -395,7 +554,17 @@ export function createApp({ dataDir, now = Date.now }) {
           model: t.system?.model ?? null,
           app_version: t.system?.app_version ?? null,
           android_version: t.system?.android_version ?? null,
+          schedule: config.display?.screenScheduler ? {
+            enabled: Boolean(config.display.screenScheduler.enabled),
+            sleepMode: config.display.screenScheduler.sleepMode ?? 'dim',
+            wakeOnTouch: config.display.screenScheduler.wakeOnTouch ?? true,
+            days: config.display.screenScheduler.dailySchedules ?? null,
+          } : null,
           settings_pending: Boolean(d.pending_config),
+          enforce_kiosk: Boolean(d.enforce_kiosk),
+          lost: Boolean(d.lost),
+          lost_message: d.lost_message,
+          location: t.location ? { ...t.location, time: iso(t.location.time) } : null,
           removing: Boolean(d.removing),
           screenshot_at: d.screenshot_at,
         };
@@ -434,6 +603,7 @@ export function createApp({ dataDir, now = Date.now }) {
       `INSERT INTO commands (id, device_id, type, params, created_at, expires_at)
        VALUES (?, ?, ?, ?, ?, ?)`,
       crypto.randomUUID(), d.id, body.type, JSON.stringify(params), now(), now() + COMMAND_TTL_MS)));
+    devices.forEach((d) => wake(d.id));
     return { sent: devices.length };
   }
 
@@ -458,7 +628,72 @@ export function createApp({ dataDir, now = Date.now }) {
       run(`UPDATE devices SET pending_config = ?, pending_pin = COALESCE(?, pending_pin),
            config_version = config_version + 1 WHERE id = ?`, JSON.stringify(pending), pin, d.id);
     }));
+    devices.forEach((d) => wake(d.id));
     return { updated: devices.length };
+  }
+
+  function deviceOr404(id) {
+    const d = get('SELECT * FROM devices WHERE id = ? AND removing = 0', id);
+    if (!d) throw new HttpError(404, 'Tablet tidak ditemukan');
+    return d;
+  }
+
+  async function setEnforce(req, id) {
+    const d = deviceOr404(id);
+    const on = boolean((await readJson(req)).on);
+    if (on === undefined) throw new HttpError(400, 'Isian "on" tidak valid');
+    run('UPDATE devices SET enforce_kiosk = ? WHERE id = ?', on ? 1 : 0, id);
+    if (on) queueChanges(d.id, [[['security', 'kioskEnabled'], true]]);
+    return { ok: true };
+  }
+
+  /** Lock the tablet on a page asking for it back, bright, awake, and announcing itself. */
+  async function reportLost(req, id) {
+    const d = deviceOr404(id);
+    if (!d.origin) throw new HttpError(400, 'Tablet ini belum pernah melapor ke server');
+    const message = text(300)((await readJson(req)).message) ?? DEFAULT_LOST_MESSAGE;
+    const config = d.config ? JSON.parse(d.config) : {};
+    const restore = d.lost ? d.lost_restore : JSON.stringify({
+      url: config.general?.url,
+      brightness: config.display?.defaultBrightness,
+      keepScreenOn: config.display?.keepScreenOn,
+      scheduler: config.display?.screenScheduler?.enabled,
+    });
+    run('UPDATE devices SET lost = 1, lost_message = ?, lost_restore = ?, lost_alarm_at = NULL WHERE id = ?',
+      message, restore, id);
+    queueChanges(id, [
+      [['general', 'url'], `${d.origin}/lost/${id}`],
+      [['display', 'defaultBrightness'], 1],
+      [['display', 'keepScreenOn'], true],
+      [['display', 'screenScheduler', 'enabled'], false],
+      [['security', 'kioskEnabled'], true],
+    ]);
+    return { ok: true };
+  }
+
+  /** Found: put back what the lost mode changed. The kiosk lock stays on. */
+  function foundLost(id) {
+    const d = deviceOr404(id);
+    if (!d.lost) return { ok: true };
+    const r = JSON.parse(d.lost_restore ?? '{}');
+    run('UPDATE devices SET lost = 0, lost_restore = NULL WHERE id = ?', id);
+    run(`UPDATE commands SET status = 'expired' WHERE device_id = ? AND type = 'speak' AND status = 'pending'`, id);
+    queueChanges(id, [
+      [['general', 'url'], r.url],
+      [['display', 'defaultBrightness'], r.brightness],
+      [['display', 'keepScreenOn'], r.keepScreenOn],
+      [['display', 'screenScheduler', 'enabled'], r.scheduler],
+    ].filter(([, value]) => value !== undefined && value !== null));
+    return { ok: true };
+  }
+
+  function lostPage(id) {
+    const d = get('SELECT name, lost, lost_message FROM devices WHERE id = ?', id);
+    const message = d?.lost ? d.lost_message : 'Tablet ini tidak sedang dilaporkan hilang.';
+    return Buffer.from(`<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablet hilang</title><link rel="stylesheet" href="/lost.css"></head>
+<body><main><p class="tag">${escapeHtml(d?.name ?? 'Tablet')}</p><h1>${escapeHtml(message)}</h1></main></body></html>`);
   }
 
   async function editDevice(req, id) {
@@ -477,7 +712,70 @@ export function createApp({ dataDir, now = Date.now }) {
     // Normally the tablet is told to leave at its next heartbeat; force is for one that is gone.
     if (force) deleteDevice(id);
     else run('UPDATE devices SET removing = 1 WHERE id = ?', id);
+    wake(id);
     return { ok: true };
+  }
+
+  // ─── Notifications ─────────────────────────────────────────────────────────
+
+  function notifyView() {
+    const { telegram, kinds } = monitor.settings();
+    return {
+      telegram: telegram ? { chat_id: telegram.chat_id } : null,
+      kinds,
+      all_kinds: KINDS,
+    };
+  }
+
+  const TELEGRAM_TOKEN = /^\d{5,15}:[\w-]{30,60}$/;
+  const CHAT_ID = /^(-?\d{1,20}|@\w{5,32})$/;
+
+  async function saveNotify(req) {
+    const body = await readJson(req);
+    const current = monitor.settings();
+    const token = body.token ? String(body.token).trim() : current.telegram?.token;
+    const chatId = String(body.chat_id ?? '').trim();
+    if (!token || !TELEGRAM_TOKEN.test(token)) throw new HttpError(400, 'Token bot Telegram tidak valid');
+    if (!CHAT_ID.test(chatId)) throw new HttpError(400, 'Chat ID tidak valid');
+    const kinds = Array.isArray(body.kinds) ? body.kinds.filter((k) => k in KINDS) : current.kinds;
+    const next = { telegram: { token, chat_id: chatId }, kinds };
+    if (body.test) {
+      try {
+        await send(next.telegram, '✅ Notifikasi server kiosk tersambung. Peringatan tablet akan dikirim ke sini.');
+      } catch (error) {
+        throw new HttpError(400, `Pesan uji gagal: ${error.message}`);
+      }
+    }
+    run(`INSERT INTO meta VALUES ('notify', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      JSON.stringify(next));
+    return notifyView();
+  }
+
+  async function saveKinds(req) {
+    const body = await readJson(req);
+    if (!Array.isArray(body.kinds)) throw new HttpError(400, 'Pilihan peringatan tidak valid');
+    const next = { ...monitor.settings(), kinds: body.kinds.filter((k) => k in KINDS) };
+    run(`INSERT INTO meta VALUES ('notify', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      JSON.stringify(next));
+    return notifyView();
+  }
+
+  async function findChats(req) {
+    const body = await readJson(req);
+    const token = body.token ? String(body.token).trim() : monitor.settings().telegram?.token;
+    if (!token || !TELEGRAM_TOKEN.test(token)) throw new HttpError(400, 'Token bot Telegram tidak valid');
+    try {
+      return { chats: await chats(token) };
+    } catch (error) {
+      throw new HttpError(400, `Telegram tidak bisa dihubungi: ${error.message}`);
+    }
+  }
+
+  function stopNotify() {
+    const { kinds } = monitor.settings();
+    run(`INSERT INTO meta VALUES ('notify', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      JSON.stringify({ telegram: null, kinds }));
+    return notifyView();
   }
 
   async function changePassword(req) {
@@ -512,6 +810,14 @@ export function createApp({ dataDir, now = Date.now }) {
       res.setHeader('Content-Type', 'text/css; charset=utf-8');
       return fs.readFileSync(path.join(HERE, 'public', 'app.css'));
     }
+    if ((m = /^GET \/lost\/([a-f0-9-]{36})$/.exec(at))) { // shown by a tablet in lost mode
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return lostPage(m[1]);
+    }
+    if (at === 'GET /lost.css') {
+      res.setHeader('Content-Type', 'text/css; charset=utf-8');
+      return fs.readFileSync(path.join(HERE, 'public', 'lost.css'));
+    }
     if (at === 'GET /demo') { // stand-in page while the real site is offline
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return fs.readFileSync(path.join(HERE, 'public', 'demo.html'));
@@ -522,7 +828,7 @@ export function createApp({ dataDir, now = Date.now }) {
     if ((m = /^(GET|POST) \/api\/v1\/devices\/([\w-]+)\/(\w+)\/$/.exec(at))) {
       const id = m[2];
       switch (`${m[1]} ${m[3]}`) {
-        case 'POST heartbeat': return heartbeat(req, id);
+        case 'POST heartbeat': return heartbeat(req, res, id);
         case 'GET commands': return takeCommands(req, id);
         case 'GET updates': authDevice(req, id); return []; // the app only installs APKs over HTTPS
         case 'POST screenshot': return saveScreenshot(req, id);
@@ -540,6 +846,18 @@ export function createApp({ dataDir, now = Date.now }) {
       if (at === 'POST /admin/tokens') return createToken(req);
       if (at === 'POST /admin/commands') return sendCommand(req);
       if (at === 'POST /admin/settings') return pushSettings(req);
+      if (at === 'POST /admin/notify') return saveNotify(req);
+      if (at === 'POST /admin/notify/kinds') return saveKinds(req);
+      if (at === 'POST /admin/notify/chats') return findChats(req);
+      if (at === 'DELETE /admin/notify') return stopNotify();
+      if ((m = /^GET \/admin\/devices\/([\w-]+)\/history$/.exec(at))) {
+        if (!get('SELECT 1 FROM devices WHERE id = ?', m[1])) throw new HttpError(404, 'Tablet tidak ditemukan');
+        return monitor.history(m[1]);
+      }
+      if ((m = /^POST \/admin\/devices\/([\w-]+)\/enforce$/.exec(at))) return setEnforce(req, m[1]);
+      if ((m = /^(POST|DELETE) \/admin\/devices\/([\w-]+)\/lost$/.exec(at))) {
+        return m[1] === 'POST' ? reportLost(req, m[2]) : foundLost(m[2]);
+      }
       if ((m = /^(PUT|DELETE) \/admin\/devices\/([\w-]+)$/.exec(at))) {
         return m[1] === 'PUT' ? editDevice(req, m[2])
           : removeDevice(m[2], url.searchParams.get('force') === '1');
@@ -573,9 +891,14 @@ export function createApp({ dataDir, now = Date.now }) {
     }
     res.end(body);
   });
-  server.on('close', () => db.close());
+  server.on('close', () => {
+    closed = true;
+    clearInterval(sweeper);
+    for (const id of [...waiters.keys()]) wake(id);
+    db.close();
+  });
 
-  return { server, initialPassword, setPassword };
+  return { server, initialPassword, setPassword, monitor };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

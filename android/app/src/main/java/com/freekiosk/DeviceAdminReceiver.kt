@@ -36,6 +36,8 @@ class DeviceAdminReceiver : android.app.admin.DeviceAdminReceiver() {
         const val KEY_TOKEN = "enroll_token"
         const val KEY_CLOUD_URL = "cloud_url"
         const val KEY_ORG_ID = "org_id"
+        /** "qr" for the setup-wizard provisioning, "adb" for an ADB cloud_token: only QR pins Home. */
+        const val KEY_SOURCE = "source"
 
         /**
          * Persist { enroll_token, cloud_url, org_id } from a provisioning intent so
@@ -80,6 +82,7 @@ class DeviceAdminReceiver : android.app.admin.DeviceAdminReceiver() {
                 .putString(KEY_TOKEN, token)
                 .putString(KEY_CLOUD_URL, read(KEY_CLOUD_URL) ?: "")
                 .putString(KEY_ORG_ID, read(KEY_ORG_ID) ?: "")
+                .putString(KEY_SOURCE, "qr")
                 .commit()
             Log.i(TAG, "Pending cloud enrollment stored; the app will enroll on first launch.")
             return true

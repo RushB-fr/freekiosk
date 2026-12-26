@@ -195,8 +195,18 @@ class DeviceControlServiceClass {
       console.warn('DeviceControlService: getBrightnessLevel error', error);
     }
 
+    // Whether the panel is physically on. This used to be !screensaverActive, so a screen
+    // switched off by the schedule, the power button or lockNow() still read as on, and
+    // the management server raised "screen on outside the schedule" for a dark tablet.
+    let on = !screensaverActive;
+    try {
+      if (KioskModule?.isScreenOn) on = (await KioskModule.isScreenOn()) && !screensaverActive;
+    } catch (error) {
+      console.warn('DeviceControlService: isScreenOn error', error);
+    }
+
     return {
-      on: !screensaverActive,
+      on,
       brightness: Math.round(brightness * 100),
       screensaverActive,
       scheduledSleep: this.scheduledSleep,

@@ -11,7 +11,18 @@ import { createApp } from './server.mjs';
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiosk-check-'));
 let clock = Date.now();
-const app = createApp({ dataDir, now: () => clock });
+const HOLD_MS = 1500;
+/** Telegram messages the server would have sent; `failSend` plays a PC without internet. */
+const sent = [];
+let failSend = false;
+const app = createApp({
+  dataDir, now: () => clock, holdMs: HOLD_MS,
+  send: async (telegram, text) => {
+    if (failSend) throw new Error('tidak ada internet');
+    sent.push({ chat: telegram.chat_id, text });
+  },
+  chats: async () => [{ id: '12345', name: 'Admin Sekolah' }],
+});
 await new Promise((resolve) => app.server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${app.server.address().port}`;
 after(async () => {
@@ -91,6 +102,43 @@ test('a command is delivered once and its result is recorded', async () => {
   assert.equal((await admin('POST', '/admin/commands', { type: 'execute_js', device_ids: [d.id] })).status, 400);
 });
 
+test('ringing takes a bounded duration and can be stopped', async () => {
+  const d = await enroll();
+  const ring = (seconds) => admin('POST', '/admin/commands', { type: 'ring', params: { seconds }, device_ids: [d.id] });
+  assert.equal((await ring(60)).status, 200);
+  for (const bad of [5, 301, 'lama', 12.5]) assert.equal((await ring(bad)).status, 400);
+  assert.equal((await admin('POST', '/admin/commands', { type: 'audio_stop', device_ids: [d.id] })).status, 200);
+  const { body } = await call('GET', `/api/v1/devices/${d.id}/commands/`, null, d.auth);
+  assert.deepEqual(body.commands.map((c) => [c.type, c.params]), [['ring', { seconds: 60 }], ['audio_stop', {}]]);
+});
+
+test('an idle heartbeat is held, and answered as soon as there is work', async () => {
+  const d = await enroll();
+  const timed = async (promise) => {
+    const start = Date.now();
+    return [await promise, Date.now() - start];
+  };
+  const [idle, idleMs] = await timed(d.beat());
+  assert.equal(idle.body.pending_commands, 0);
+  assert.ok(idleMs >= HOLD_MS - 100, `idle beat returned after ${idleMs} ms`);
+
+  let held = timed(d.beat());
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  await admin('POST', '/admin/commands', { type: 'reload', device_ids: [d.id] });
+  let [res, ms] = await held;
+  assert.equal(res.body.pending_commands, 1);
+  assert.ok(ms < HOLD_MS - 500, `command released the beat after ${ms} ms`);
+  await call('GET', `/api/v1/devices/${d.id}/commands/`, null, d.auth);
+
+  held = timed(d.beat());
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  await admin('POST', '/admin/settings', { settings: { kioskEnabled: false }, device_ids: [d.id] });
+  [res, ms] = await held;
+  assert.equal(res.body.sync_action, 'apply');
+  assert.deepEqual(res.body.config, { security: { kioskEnabled: false } });
+  assert.ok(ms < HOLD_MS - 500, `settings released the beat after ${ms} ms`);
+});
+
 test('an undelivered command expires', async () => {
   const d = await enroll();
   await admin('POST', '/admin/commands', { type: 'reboot', device_ids: [d.id] });
@@ -114,6 +162,79 @@ test('settings are pushed until confirmed, merged, then left alone', async () =>
   await admin('POST', '/admin/settings', { settings: { autoLaunch: true }, device_ids: [d.id] });
   assert.deepEqual((await d.beat({ config_version: r.config_version })).body.config, { security: { autoLaunch: true } });
   assert.equal((await admin('POST', '/admin/settings', { settings: { url: 'javascript:alert(1)' }, device_ids: [d.id] })).status, 400);
+});
+
+test('a weekly schedule is checked, then pushed with the server\'s day names', async () => {
+  const d = await enroll();
+  const day = (n, extra = {}) => ({
+    day: n, name: 'x', enabled: n > 0 && n < 6, onTime: '05:30', offTime: '08:30',
+    enableSession2: true, onTime2: '14:45', offTime2: '17:00',
+    enableSession3: true, onTime3: '00:00', offTime3: '00:05', ...extra,
+  });
+  const week = [1, 2, 3, 4, 5, 6, 0].map((n) => day(n));
+  const push = (settings) => admin('POST', '/admin/settings', { settings, device_ids: [d.id] });
+
+  assert.equal((await push({ scheduleDays: week.slice(1) })).status, 400);
+  assert.equal((await push({ scheduleDays: [...week.slice(1), day(2)] })).status, 400);
+  assert.equal((await push({ scheduleDays: [day(0, { onTime: '24:00' }), ...week.slice(1)] })).status, 400);
+  assert.equal((await push({ scheduleDays: [day(0, { enabled: 'ya' }), ...week.slice(1)] })).status, 400);
+  assert.equal((await push({ scheduleSleepMode: 'off' })).status, 400);
+
+  assert.equal((await push({
+    schedulerEnabled: true, scheduleDays: week, scheduleSleepMode: 'turn_off', scheduleWakeOnTouch: false,
+  })).status, 200);
+  const sent = (await d.beat()).body.config.display.screenScheduler;
+  assert.deepEqual([sent.enabled, sent.sleepMode, sent.wakeOnTouch], [true, 'turn_off', false]);
+  assert.deepEqual(sent.dailySchedules.map((x) => x.name),
+    ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']);
+
+  await d.beat({ config: { display: { screenScheduler: { enabled: true, dailySchedules: week } } } });
+  const shown = (await admin('GET', '/admin/overview')).body.devices.find((x) => x.id === d.id).schedule;
+  assert.deepEqual([shown.enabled, shown.sleepMode, shown.days.length], [true, 'dim', 7]);
+});
+
+test('"Paksa kunci" turns the lock back on when the tablet turns it off', async () => {
+  const d = await enroll();
+  await admin('POST', `/admin/devices/${d.id}/enforce`, { on: true });
+  let r = (await d.beat()).body;
+  assert.deepEqual(r.config, { security: { kioskEnabled: true } });
+  r = (await d.beat({ config_version: r.config_version, config: { security: { kioskEnabled: true } } })).body;
+  assert.equal(r.sync_action, 'none');
+  // Someone with the PIN switches it off on the tablet: it is switched back on.
+  r = (await d.beat({ config_version: r.config_version, config: { security: { kioskEnabled: false } } })).body;
+  assert.deepEqual(r.config, { security: { kioskEnabled: true } });
+  await admin('POST', `/admin/devices/${d.id}/enforce`, { on: false });
+  r = (await d.beat({ config_version: r.config_version + 1, config: { security: { kioskEnabled: false } } })).body;
+  assert.equal(r.sync_action, 'none');
+});
+
+test('a lost tablet is locked on a page asking for it back, announces itself, and is restored', async () => {
+  const d = await enroll();
+  const config = { general: { url: 'https://absen.test/' }, display: { defaultBrightness: 0.5, keepScreenOn: false, screenScheduler: { enabled: true } } };
+  const fix = { latitude: -6.33, longitude: 108.32, accuracy: 20, time: clock - 60_000, provider: 'network' };
+  await d.beat({ config, location: fix });
+  assert.equal((await admin('POST', `/admin/devices/${d.id}/lost`, { message: 'Kembalikan <ke TU>' })).status, 200);
+
+  let r = (await d.beat({ config })).body;
+  assert.equal(r.config.general.url, `${base}/lost/${d.id}`);
+  assert.deepEqual(r.config.security, { kioskEnabled: true });
+  assert.equal(r.config.display.defaultBrightness, 1);
+  assert.equal(r.pending_commands, 1);
+  const { body: { commands } } = await call('GET', `/api/v1/devices/${d.id}/commands/`, null, d.auth);
+  assert.deepEqual([commands[0].type, commands[0].params.text], ['speak', 'Kembalikan <ke TU>']);
+  const page = await (await fetch(`${base}/lost/${d.id}`)).text();
+  assert.ok(page.includes('Kembalikan &#60;ke TU&#62;'));
+
+  // The last fix is kept when a heartbeat brings none.
+  const shown = (await admin('GET', '/admin/overview')).body.devices.find((x) => x.id === d.id);
+  assert.deepEqual([shown.lost, shown.location.latitude, shown.location.accuracy], [true, -6.33, 20]);
+
+  await admin('DELETE', `/admin/devices/${d.id}/lost`);
+  r = (await d.beat({ config })).body;
+  assert.equal(r.config.general.url, 'https://absen.test/');
+  assert.equal(r.config.display.defaultBrightness, 0.5);
+  assert.equal(r.config.display.screenScheduler.enabled, true);
+  assert.equal(r.config.security.kioskEnabled, true); // still locked once found
 });
 
 test('secrets sent by the tablet are not stored', async () => {
@@ -145,6 +266,164 @@ test('a removed tablet is told to leave, then forgotten', async () => {
   assert.equal((await d.beat()).status, 401);
 });
 
+
+// ─── Monitoring ──────────────────────────────────────────────────────────────
+
+const MIN = 60_000;
+/** The next moment after the current clock that is this weekday and time in Jakarta. */
+function jakarta(day, hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  let t = Math.ceil((clock + 1) / MIN) * MIN;
+  for (;;) {
+    const d = new Date(t + 7 * 3600_000);
+    if (d.getUTCDay() === day && d.getUTCHours() === h && d.getUTCMinutes() === m) return t;
+    t += MIN;
+  }
+}
+const SYSTEM = { utc_offset_minutes: 420 };
+/** Moves the clock, possibly by days: the admin session would have run out by then. */
+async function jumpTo(t) {
+  clock = t;
+  const login = await call('POST', '/admin/login', { password: app.initialPassword });
+  cookie = login.headers.get('set-cookie').split(';')[0];
+}
+const openAlerts = async (id) =>
+  (await admin('GET', '/admin/overview')).body.alerts.open.filter((a) => a.device_id === id);
+const settle = () => app.monitor.flush();
+
+test('telegram is set up with a test message and a chat lookup', async () => {
+  const bad = await admin('POST', '/admin/notify', { token: 'abc', chat_id: '12345' });
+  assert.equal(bad.status, 400);
+  const found = await admin('POST', '/admin/notify/chats', { token: '123456:' + 'A'.repeat(35) });
+  assert.deepEqual(found.body.chats, [{ id: '12345', name: 'Admin Sekolah' }]);
+  const ok = await admin('POST', '/admin/notify', { token: '123456:' + 'A'.repeat(35), chat_id: '12345', test: true });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.telegram.chat_id, '12345');
+  assert.equal(ok.body.telegram.token, undefined); // never sent back to the browser
+  assert.match(sent.at(-1).text, /tersambung/);
+});
+
+test('a draining battery warns, then warns harder, then says it is charging again', async () => {
+  const d = await enroll();
+  sent.length = 0;
+  await d.beat({ battery: { level: 18, charging: false }, system: { ...SYSTEM, uptime_seconds: 1000 } });
+  await settle();
+  assert.deepEqual((await openAlerts(d.id)).map((a) => a.kind), ['battery_low']);
+  assert.match(sent.at(-1).text, /Baterai 18% dan tidak dicas/);
+
+  await d.beat({ battery: { level: 9, charging: false }, system: { ...SYSTEM, uptime_seconds: 1300 } });
+  await settle();
+  assert.deepEqual((await openAlerts(d.id)).map((a) => a.kind), ['battery_critical']);
+  assert.match(sent.at(-1).text, /🔴 .*Baterai 9%/);
+
+  await d.beat({ battery: { level: 10, charging: true }, system: { ...SYSTEM, uptime_seconds: 1600 } });
+  await settle();
+  assert.deepEqual(await openAlerts(d.id), []);
+  assert.match(sent.at(-1).text, /✅ .*Baterai sudah dicas/);
+});
+
+test('a tablet that goes quiet with a flat battery is reported, then back online', async () => {
+  const d = await enroll();
+  await d.beat({ battery: { level: 6, charging: false }, system: { ...SYSTEM, uptime_seconds: 5000 } });
+  clock += 6 * MIN;
+  app.monitor.sweep();
+  await settle();
+  const offline = (await openAlerts(d.id)).find((a) => a.kind === 'offline');
+  assert.match(offline.message, /Baterai terakhir 6%, kemungkinan habis/);
+  assert.match(sent.at(-1).text, /Tidak terhubung sejak/);
+
+  // It comes back from a cold start: a restart after the battery died, and back online.
+  await d.beat({ battery: { level: 3, charging: true }, system: { ...SYSTEM, uptime_seconds: 40 } });
+  await settle();
+  assert.ok(!(await openAlerts(d.id)).some((a) => a.kind === 'offline'));
+  const log = (await admin('GET', `/admin/devices/${d.id}/history`)).body.alerts;
+  assert.match(log.find((a) => a.kind === 'restart').message, /setelah baterai habis/);
+  assert.ok(sent.some((m) => /Terhubung lagi/.test(m.text)));
+});
+
+test('a screen on outside its schedule is reported only once it lasts', async () => {
+  const d = await enroll();
+  const schedule = {
+    enabled: true, sleepMode: 'turn_off',
+    dailySchedules: [1, 2, 3, 4, 5, 6, 0].map((day) => ({
+      day, enabled: true, onTime: '06:00', offTime: '16:00', enableSession2: false, enableSession3: false,
+    })),
+  };
+  const beat = (on) => d.beat({
+    config: { general: { url: 'http://a' }, display: { screenScheduler: schedule } },
+    display: { screen_on: on }, app: { kiosk_mode: true },
+    battery: { level: 90, charging: true }, system: { ...SYSTEM, uptime_seconds: 9000 },
+  });
+  await jumpTo(jakarta(3, '21:00'));
+  await beat(true);
+  clock += 5 * MIN;
+  await beat(true);
+  assert.deepEqual(await openAlerts(d.id), []); // a touch, maybe: not yet
+  clock += 20 * MIN;
+  await beat(true);
+  await settle();
+  assert.deepEqual((await openAlerts(d.id)).map((a) => a.kind), ['screen_on_schedule']);
+
+  // And the other way: dark in the morning when it should be on.
+  await jumpTo(jakarta(4, '07:00'));
+  await beat(false);
+  assert.ok(!(await openAlerts(d.id)).some((a) => a.kind === 'screen_on_schedule'));
+  clock += 11 * MIN;
+  await beat(false);
+  assert.ok((await openAlerts(d.id)).some((a) => a.kind === 'screen_off_schedule'));
+});
+
+test('an unlocked kiosk is reported, unless the lock was switched off on purpose', async () => {
+  const d = await enroll();
+  const beat = (kioskEnabled) => d.beat({
+    config: { general: { url: 'http://a' }, security: { kioskEnabled } },
+    app: { kiosk_mode: false }, battery: { level: 90, charging: true }, system: SYSTEM,
+  });
+  await beat(false);
+  clock += 15 * MIN;
+  await beat(false);
+  assert.deepEqual(await openAlerts(d.id), []);
+  await beat(true);
+  clock += 15 * MIN;
+  await beat(true);
+  assert.deepEqual((await openAlerts(d.id)).map((a) => a.kind), ['kiosk_open']);
+});
+
+test('alerts switched off are not sent, and a failed send is tried again', async () => {
+  const d = await enroll();
+  await admin('POST', '/admin/notify/kinds', { kinds: ['offline'] });
+  sent.length = 0;
+  await d.beat({ battery: { level: 15, charging: false }, system: SYSTEM });
+  await settle();
+  assert.equal(sent.length, 0);
+  assert.equal((await openAlerts(d.id))[0].kind, 'battery_low'); // still on the dashboard
+
+  await admin('POST', '/admin/notify/kinds', { kinds: ['battery_critical'] });
+  failSend = true;
+  await d.beat({ battery: { level: 8, charging: false }, system: SYSTEM });
+  await settle();
+  assert.equal(sent.length, 0);
+  assert.match((await admin('GET', '/admin/overview')).body.alerts.notify_error.message, /internet/);
+  failSend = false;
+  app.monitor.sweep();
+  await settle();
+  assert.match(sent.at(-1).text, /Baterai 8%/);
+});
+
+test('the battery history gives the time left at the current pace', async () => {
+  const d = await enroll();
+  for (const level of [80, 76, 72, 68]) {
+    await d.beat({ battery: { level, charging: false }, system: SYSTEM });
+    clock += 15 * MIN;
+  }
+  const device = (await admin('GET', '/admin/overview')).body.devices.find((x) => x.id === d.id);
+  // 12% in 45 minutes: 68% lasts about 255 minutes.
+  assert.ok(Math.abs(device.battery_eta_min - 255) <= 25, device.battery_eta_min);
+  const history = (await admin('GET', `/admin/devices/${d.id}/history`)).body;
+  assert.deepEqual(history.samples.map((x) => x.battery), [80, 76, 72, 68]);
+});
+
+// Last: it blocks this address for everything after it.
 test('repeated wrong passwords are blocked', async () => {
   let status;
   for (let i = 0; i < 12; i++) status = (await call('POST', '/admin/login', { password: 'x' })).status;

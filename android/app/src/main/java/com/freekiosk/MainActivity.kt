@@ -706,7 +706,10 @@ class MainActivity : ReactActivity() {
       
       devicePolicyManager.setPackagesSuspended(adminComponent, samsungUpdateApps, true)
       
-      val policy = android.app.admin.SystemUpdatePolicy.createPostponeInstallPolicy()
+      // Install system updates only between 00:00 and 04:00. A postpone policy only lasts
+      // 30 days and some OEM updaters ignore it, which restarted a kiosk mid-evening; a
+      // window keeps the reboot that an update needs away from school hours.
+      val policy = android.app.admin.SystemUpdatePolicy.createWindowedInstallPolicy(0, 240)
       devicePolicyManager.setSystemUpdatePolicy(adminComponent, policy)
 
       DebugLog.d("MainActivity", "Kiosk restrictions enabled")
@@ -1846,6 +1849,7 @@ class MainActivity : ReactActivity() {
         .putString(DeviceAdminReceiver.KEY_TOKEN, token)
         .putString(DeviceAdminReceiver.KEY_CLOUD_URL, cloudUrl)
         .putString(DeviceAdminReceiver.KEY_ORG_ID, "")
+        .putString(DeviceAdminReceiver.KEY_SOURCE, "adb")
         .commit()
       android.util.Log.i("FreeKiosk-ADB", "Cloud enrollment queued for $cloudUrl")
     }

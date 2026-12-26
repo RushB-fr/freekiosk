@@ -26,6 +26,11 @@
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/></symbol>
   <symbol id="i-brand" viewBox="0 0 32 32"><rect x="6" y="8.5" width="20" height="15" rx="2.5"/><path d="m12.5 16 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-schedule" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-critical" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
   <symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
 </svg>
 
@@ -52,6 +57,7 @@
       <details id="account" class="menu">
         <summary aria-label="Menu akun"><svg class="i" aria-hidden="true"><use href="#i-account"/></svg></summary>
         <div>
+          <button id="open-notify"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Notifikasi</button>
           <button id="change-password"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>Ganti kata sandi</button>
           <button id="logout"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Keluar</button>
         </div>
@@ -66,6 +72,15 @@
       <div><dt><span class="dot bad"></span>Offline</dt><dd id="stat-offline"></dd></div>
       <div><dt><span class="dot wait"></span>Perintah Menunggu</dt><dd id="stat-pending"></dd></div>
     </dl>
+    <section id="alerts" aria-labelledby="alerts-title" hidden>
+      <div class="alerts-head">
+        <h2 id="alerts-title">Perlu perhatian</h2>
+        <button id="alert-log-toggle" class="quiet small" aria-expanded="false" aria-controls="alert-log">Riwayat peringatan</button>
+      </div>
+      <ul id="alert-list"></ul>
+      <ol id="alert-log" hidden></ol>
+      <p id="notify-error" class="error" hidden></p>
+    </section>
     <section id="empty" hidden>
       <h2>Daftarkan tablet pertama</h2>
       <p>Pasang FreeKiosk di tablet, sambungkan ke WiFi yang sama dengan PC ini, lalu buat token pendaftarannya.</p>
@@ -101,9 +116,12 @@
       <button data-command="screen_off"><svg class="i" aria-hidden="true"><use href="#i-screen_off"/></svg>Matikan layar</button>
       <button data-command="screenshot"><svg class="i" aria-hidden="true"><use href="#i-screenshot"/></svg>Ambil screenshot</button>
       <button data-command="toast"><svg class="i" aria-hidden="true"><use href="#i-toast"/></svg>Kirim pesan</button>
+      <button data-command="ring"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Bunyikan</button>
       <details id="more" class="menu">
         <summary><svg class="i" aria-hidden="true"><use href="#i-more"/></svg>Lainnya</summary>
         <div>
+          <button id="schedule"><svg class="i" aria-hidden="true"><use href="#i-schedule"/></svg>Jadwal layar</button>
+          <button data-command="audio_stop"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Hentikan bunyi</button>
           <button data-command="speak"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg>Ucapkan teks</button>
           <button data-command="launch_app"><svg class="i" aria-hidden="true"><use href="#i-launch_app"/></svg>Buka aplikasi</button>
           <button data-command="wake"><svg class="i" aria-hidden="true"><use href="#i-wake"/></svg>Tutup screensaver</button>
@@ -148,8 +166,30 @@
     <label class="check"><input id="change-brightness" type="checkbox">Ubah kecerahan layar</label>
     <div id="brightness-row" class="slider" hidden><input name="brightness" type="range" min="5" max="100" value="60" aria-label="Kecerahan"><output id="brightness-value">60%</output></div>
     <div id="toggles"></div>
+    <button type="button" id="open-schedule" class="small"><svg class="i" aria-hidden="true"><use href="#i-schedule"/></svg>Atur jam jadwal layar</button>
     <label class="field">PIN baru<input name="pin" inputmode="numeric" pattern="\d{4,6}" title="4 sampai 6 angka" placeholder="Tidak diubah, atau 4 sampai 6 angka" autocomplete="off"></label>
     <div class="buttons"><button class="primary">Terapkan</button><button type="button" class="quiet" data-close>Batal</button></div>
+  </form>
+</dialog>
+
+<dialog id="schedule-dialog" aria-labelledby="schedule-title">
+  <h2 id="schedule-title">Jadwal layar</h2>
+  <p id="schedule-target" class="hint"></p>
+  <form id="schedule-form">
+    <label class="check"><input name="enabled" type="checkbox">Jalankan jadwal ini</label>
+    <div id="days" role="group" aria-label="Jam layar menyala per hari"></div>
+    <fieldset>
+      <span>Di luar jam menyala</span>
+      <div class="choice">
+        <label><input type="radio" name="sleepMode" value="dim">Redupkan</label>
+        <label><input type="radio" name="sleepMode" value="turn_off">Matikan layar</label>
+      </div>
+    </fieldset>
+    <p class="hint">Redup menjaga aplikasi tetap berjalan. Matikan layar lebih hemat, tapi di tablet tanpa Device Owner layarnya mungkin tidak menyala lagi sendiri.</p>
+    <label class="check"><input name="wakeOnTouch" type="checkbox">Sentuhan menyalakan layar sementara</label>
+    <label class="check"><input name="midnight" type="checkbox">Segarkan aplikasi tiap tengah malam (00.00–00.05)</label>
+    <p id="schedule-error" class="error" role="alert" hidden></p>
+    <div class="buttons"><button class="primary">Terapkan jadwal</button><button type="button" class="quiet" data-close>Batal</button></div>
   </form>
 </dialog>
 
@@ -157,11 +197,61 @@
   <h2 id="detail-title"></h2>
   <img id="detail-shot" alt="Screenshot terakhir">
   <dl id="detail-info"></dl>
+  <figure id="battery-chart" hidden>
+    <figcaption><span>Baterai 24 jam terakhir</span><span id="battery-eta" class="hint"></span></figcaption>
+    <div class="plot"></div>
+    <p class="legend hint"><span class="swatch charging"></span>Sedang dicas <span class="swatch gap"></span>Tidak terhubung</p>
+  </figure>
+  <section id="detail-events" aria-labelledby="detail-events-title" hidden>
+    <h3 id="detail-events-title">Kejadian terakhir</h3>
+    <ol></ol>
+  </section>
   <div class="buttons">
+    <button id="detail-ring"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Bunyikan</button>
+    <button id="detail-enforce"></button>
+    <button id="detail-lost" class="danger"></button>
     <button id="detail-rename">Ubah nama dan grup</button>
     <button id="detail-remove" class="danger"></button>
     <button class="quiet" data-close>Tutup</button>
   </div>
+</dialog>
+
+<dialog id="notify-dialog" aria-labelledby="notify-title">
+  <h2 id="notify-title">Notifikasi</h2>
+  <form id="notify-form">
+    <p id="notify-state" class="hint"></p>
+    <fieldset>
+      <span>Kirim ke Telegram</span>
+      <ol class="steps">
+        <li>Di Telegram, buka <b>@BotFather</b>, kirim <b>/newbot</b>, lalu salin token yang diberikan.</li>
+        <li>Buka bot baru itu, atau masukkan ke grup guru, lalu kirim pesan apa saja ke sana.</li>
+        <li>Tempel tokennya di bawah, lalu tekan <b>Cari chat</b>.</li>
+      </ol>
+      <label class="field">Token bot<input name="token" autocomplete="off" spellcheck="false" placeholder="123456789:AA..."></label>
+      <div class="pair chat-row">
+        <label class="field">Chat tujuan<input name="chat_id" list="chat-options" autocomplete="off" placeholder="Chat ID, misalnya 123456789"></label>
+        <button type="button" id="find-chats">Cari chat</button>
+      </div>
+      <datalist id="chat-options"></datalist>
+      <p id="chat-found" class="hint" hidden></p>
+    </fieldset>
+    <fieldset>
+      <span>Yang dikirim</span>
+      <div id="notify-kinds"></div>
+    </fieldset>
+    <fieldset id="browser-notify">
+      <span>Di browser ini</span>
+      <p id="browser-notify-state" class="hint"></p>
+      <button type="button" id="browser-notify-on" class="small" hidden>Aktifkan notifikasi browser</button>
+    </fieldset>
+    <p id="notify-form-error" class="error" role="alert" hidden></p>
+    <div class="buttons">
+      <button class="primary">Simpan dan kirim pesan uji</button>
+      <button type="button" id="notify-kinds-save" hidden>Simpan pilihan saja</button>
+      <button type="button" id="notify-off" class="danger" hidden>Berhenti kirim ke Telegram</button>
+      <button type="button" class="quiet" data-close>Tutup</button>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="ask" aria-labelledby="ask-title">

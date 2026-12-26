@@ -58,6 +58,15 @@ const SCHEDULE_CHECK_ASLEEP_MS = 60000;
 // A dimmed IPS panel still has its backlight and the SoC powered. Past this, a sleep is
 // done with the screen physically off when the device can wake itself up again.
 const MAX_DIM_SLEEP_MS = 12 * 60 * 60 * 1000;
+// The power button always turns a scheduled-off screen back on: Android gives apps no way
+// to stop it. It is how staff reach the tablet outside hours (to let it sync, or to
+// change a setting), so the screen comes up at its normal brightness and stays on this
+// long before the scheduler switches it off again. Without this limit it stayed on until
+// the next wake time, as nothing re-entered sleep while it was already "asleep".
+const MANUAL_WAKE_MS = 5 * 60 * 1000;
+// lockNow() is asynchronous: right after the scheduler switches the screen off it can
+// still read as on, which must not count as someone pressing the power button.
+const SCREEN_OFF_SETTLE_MS = 10_000;
 
 /**
  * Whether a physical screen-off is safe here: the device can switch the screen off, and
@@ -203,6 +212,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   // How the current scheduled sleep was actually carried out. Differs from the setting
   // when a long dim sleep was upgraded to a physical screen-off (see enterScheduledSleep).
   const effectiveSleepModeRef = useRef<'dim' | 'turn_off'>('dim');
+  // Power-button wake during a scheduled screen-off (see MANUAL_WAKE_MS).
+  const manualWakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Lifts the black sleep overlay while the screen is up by hand, so the page shows.
+  const [manualWake, setManualWake] = useState<boolean>(false);
+  const lastScheduledOffAtRef = useRef<number>(0);
   // Last sleep alarm handed to AlarmManager, so the 30s check does not set it again
   // and again while nothing has changed.
   const lastSleepAlarmMsRef = useRef<number | null>(null);
@@ -1548,6 +1562,9 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   // Helper: enter scheduled sleep mode
   const enterScheduledSleep = useCallback(async (activeRule?: ScreenScheduleRule) => {
     console.log('[ScreenScheduler] Entering scheduled sleep — dimming screen');
+    // Before the state change: it re-runs the schedule check, which would otherwise see
+    // the screen still on (it goes off a beat later) and take it for a power-button wake.
+    lastScheduledOffAtRef.current = Date.now();
     clearTimer();
     setIsScheduledSleep(true);
     isScheduledSleepRef.current = true;
@@ -1587,6 +1604,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
             await RNBrightness.setBrightnessLevel(0);
           } catch (e) { /* ignore */ }
         }
+        lastScheduledOffAtRef.current = Date.now();
         await KioskModule.turnScreenOff();
       } else {
         // Use dim instead of turnScreenOff — keeps app in RAM, JS timers alive
@@ -1609,6 +1627,11 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   // Helper: exit scheduled sleep mode
   const exitScheduledSleep = useCallback(async () => {
     console.log('[ScreenScheduler] Exiting scheduled sleep — restoring brightness');
+    if (manualWakeTimerRef.current) {
+      clearTimeout(manualWakeTimerRef.current);
+      manualWakeTimerRef.current = null;
+    }
+    setManualWake(false);
     setIsScheduledSleep(false);
     isScheduledSleepRef.current = false;
     ApiService.updateStatus({ scheduledSleep: false });
@@ -1655,6 +1678,73 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       await scheduleNativeSleepAlarm();
     }
   }, [autoBrightnessEnabled, autoBrightnessMin, autoBrightnessMax, autoBrightnessOffset, autoBrightnessInterval, defaultBrightness, screenSchedulerEnabled, scheduleNativeSleepAlarm]);
+
+  // Someone pressed the power button during a scheduled screen-off: bring the screen up
+  // at its normal brightness (turnScreenOff left the window at ~0) and switch it off again
+  // after MANUAL_WAKE_MS. Called when the app comes to the foreground and from the
+  // scheduler's check, which also runs while asleep.
+  const checkManualWake = useCallback(async () => {
+    if (
+      !isScheduledSleepRef.current ||
+      effectiveSleepModeRef.current !== 'turn_off' ||
+      manualWakeTimerRef.current ||
+      Date.now() - lastScheduledOffAtRef.current < SCREEN_OFF_SETTLE_MS
+    ) return;
+    let on = false;
+    try {
+      on = await KioskModule.isScreenOn();
+    } catch {
+      return;
+    }
+    if (!on || !isScheduledSleepRef.current || manualWakeTimerRef.current) return;
+
+    console.log('[ScreenScheduler] Screen woken by hand during scheduled sleep — off again in ' + MANUAL_WAKE_MS / 60000 + ' min');
+    manualWakeTimerRef.current = setTimeout(async () => {
+      manualWakeTimerRef.current = null;
+      setManualWake(false);
+      if (!isScheduledSleepRef.current || effectiveSleepModeRef.current !== 'turn_off') return;
+      console.log('[ScreenScheduler] Manual wake over — screen off again');
+      if (brightnessManagementRef.current) {
+        try {
+          await RNBrightness.setBrightnessLevel(0);
+        } catch { /* ignore */ }
+      }
+      lastScheduledOffAtRef.current = Date.now();
+      try {
+        await KioskModule.turnScreenOff();
+      } catch (e) {
+        console.warn('[ScreenScheduler] Could not switch the screen off after a manual wake:', e);
+      }
+    }, MANUAL_WAKE_MS);
+    setManualWake(true);
+
+    try {
+      await KioskModule.turnScreenOn();
+    } catch { /* ignore */ }
+    if (brightnessManagementRef.current) {
+      try {
+        await RNBrightness.setBrightnessLevel(Math.min(defaultBrightness, thermalCapRef.current));
+      } catch { /* ignore */ }
+    }
+  }, [defaultBrightness]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        checkManualWake();
+      } else if (state === 'background' && manualWakeTimerRef.current) {
+        // Switched off before the five minutes were up: the next press gets its own.
+        clearTimeout(manualWakeTimerRef.current);
+        manualWakeTimerRef.current = null;
+        setManualWake(false);
+      }
+    });
+    return () => sub.remove();
+  }, [checkManualWake]);
+
+  useEffect(() => () => {
+    if (manualWakeTimerRef.current) clearTimeout(manualWakeTimerRef.current);
+  }, []);
 
   // Listen for native alarm events (onScheduledWake / onScheduledSleep)
   useEffect(() => {
@@ -1718,6 +1808,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         exitScheduledSleep();
       } else if (!shouldSleep && !isScheduledSleepRef.current) {
         scheduleNativeSleepAlarm();
+      } else {
+        checkManualWake();
       }
     };
 
@@ -1739,7 +1831,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         screenSchedulerTimerRef.current = null;
       }
     };
-  }, [screenSchedulerEnabled, screenSchedulerDailySchedules, screenSchedulerRules, enterScheduledSleep, exitScheduledSleep, scheduleNativeSleepAlarm, isScheduledSleep]);
+  }, [screenSchedulerEnabled, screenSchedulerDailySchedules, screenSchedulerRules, enterScheduledSleep, exitScheduledSleep, scheduleNativeSleepAlarm, checkManualWake, isScheduledSleep]);
 
   // Thermal protection: native lowers the backlight on its own (KioskModule
   // checkAndHandleThermalState); this only mirrors the state for the on-screen hint and
@@ -3448,7 +3540,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       )}
 
       {/* Scheduled Sleep overlay - always black, independent from screensaver */}
-      {isScheduledSleep && (
+      {isScheduledSleep && !manualWake && (
         <TouchableOpacity
           style={[styles.screensaverOverlay, styles.screensaverBlack]}
           activeOpacity={1}

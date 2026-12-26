@@ -32,7 +32,7 @@ Pilih **Tambah tablet** di dashboard, lalu isi alamat server dan token di tablet
 ADB yang ditampilkan. Satu token bisa dipakai banyak tablet. **Pendaftaran menghapus pengaturan
 FreeKiosk yang ada di tablet itu.**
 
-Tablet melapor setiap 30 detik, jadi perintah dan pengaturan butuh sekitar 30 detik. Perintah yang belum
+Tablet melapor setiap 30 detik, dan server menahan laporan itu sampai 25 detik: perintah dan pengaturan yang dikirim selama ditahan langsung sampai, yang lain paling lama sekitar 30 detik. Perintah yang belum
 diambil dalam 10 menit dibatalkan. Screenshot perlu "Izinkan screenshot jarak jauh" diaktifkan dulu.
 
 ## Halaman uji
@@ -46,3 +46,30 @@ sentuh, dan kolom scan. Tidak ada data yang disimpan. Pasang dan ganti lagi lewa
   PIN baru. Jangan buka port ini ke internet.
 - Tidak bisa memasang APK: aplikasi sengaja menolak APK yang diunduh tanpa HTTPS.
 - Playlist digital signage tidak didukung.
+
+## Pemulihan darurat (tanpa server dan internet)
+
+Kalau server mati atau jaringan putus, kunci kiosk bisa dibuka atau dipasang lagi lewat kabel USB:
+
+```
+server\kiosk-darurat.cmd buka  <PIN>
+server\kiosk-darurat.cmd kunci <PIN>
+```
+
+Syaratnya: USB debugging tetap aktif di tablet, dan laptop yang dipakai **sudah pernah diizinkan**
+("Allow USB debugging") sebelum tablet dikunci. Selama kunci kiosk aktif, tablet tidak menampilkan
+dialog izin itu untuk laptop baru. Tanpa laptop, buka layar PIN dengan Volume Atas 5 kali.
+
+## Keamanan dan tablet hilang
+
+Di **Detail** tablet:
+
+- **Paksa kunci**: kunci kiosk dinyalakan, dan setiap kali dimatikan di tablet (lewat PIN), server
+  menyalakannya lagi dalam beberapa detik. Tidak berlaku selama FreeKiosk ditutup lewat
+  *Exit Kiosk Mode*, karena tablet berhenti melapor sampai FreeKiosk terbuka lagi.
+- **Laporkan hilang**: tablet dikunci pada halaman merah berisi pesan, kecerahan penuh, layar
+  selalu menyala, jadwal layar dimatikan, dan pesannya diucapkan setiap 2 menit. **Tablet sudah
+  ditemukan** mengembalikan alamat web, kecerahan, dan jadwal sebelumnya; kunci kiosk tetap aktif.
+- **Lokasi terakhir**: dilaporkan aplikasi (versi dengan laporan lokasi) dan ditautkan ke peta.
+  Sebagai Device Owner, aplikasi menyalakan izin dan layanan lokasi sendiri. Lokasi baru terlihat
+  selama tablet bisa menjangkau server; di staging itu berarti masih di WiFi sekolah.

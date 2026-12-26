@@ -95,6 +95,17 @@ const AUTH_FAILURE_KEY = '@cloud_auth_failure';
  */
 const MIN_HEARTBEAT_GAP_MS = 20_000;
 
+/**
+ * A reply that took this long was held open by the server until it had something to say
+ * (long polling). Such a server is answered with the next heartbeat at once, which keeps a
+ * request waiting there at all times: an action sent from the dashboard reaches the tablet
+ * in a second, also while the screen is off and React Native's timers are stopped. A server
+ * that answers at once is left to the 30 s interval, as before.
+ */
+const HELD_REPLY_MS = 10_000;
+/** Gives up on a heartbeat the network lost, so the chain of held requests is not stuck. */
+const HEARTBEAT_TIMEOUT_MS = 45_000;
+
 interface HeartbeatResponse {
   status: string;
   pending_commands: number;
@@ -128,6 +139,8 @@ async function simpleHash(str: string): Promise<string> {
 
 class CloudSyncServiceClass {
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private heartbeatInFlight = false;
+  private serverHoldsReplies = false;
   private provisioningRetryTimer: ReturnType<typeof setTimeout> | null = null;
   private provisioningAttempts = 0;
   private provisioningStatus: ProvisioningStatus = { state: 'none' };
@@ -224,7 +237,11 @@ class CloudSyncServiceClass {
     // period. Collapse anything that lands too close to the previous beat.
     const now = Date.now();
     if (!options?.force && now - this.lastHeartbeatAtMs < MIN_HEARTBEAT_GAP_MS) return;
+    // One request at a time: a scheduled tick while a held heartbeat waits adds nothing.
+    if (this.heartbeatInFlight && !options?.force) return;
     this.lastHeartbeatAtMs = now;
+    this.heartbeatInFlight = true;
+    let next: Promise<unknown> | null = null;
 
     try {
       const config = await StorageService.exportConfig();
@@ -253,7 +270,10 @@ class CloudSyncServiceClass {
         const capabilities = await getCapabilities().catch(() => [] as string[]);
         // Undefined (nothing reported) until a cloud has spoken of playlists
         const signageVersion = await SignagePlaylist.getVersionForReport();
+        // Where the tablet last was, so a lost or stolen one can be found. Null without a fix.
+        const location = await NativeModules.SystemInfoModule?.getLocation?.().catch(() => null) ?? null;
         telemetry = {
+          ...(location ? { location } : {}),
           // No battery key on a TV or a box: the cloud keeps it empty instead of storing
           // a made-up level and raising a battery alert
           ...(status.battery.present
@@ -279,7 +299,10 @@ class CloudSyncServiceClass {
           },
           app: {
             current_url: status.webview.currentUrl,
-            kiosk_mode: status.device.kioskMode,
+            // The real lock task state, not the JS flag (KioskScreen sets that to true
+            // whenever it is mounted, and it read false on a tablet that was locked):
+            // the server raises a "kiosk unlocked" alert from this.
+            kiosk_mode: await Promise.resolve().then(() => KioskModule.isInLockTaskMode()).catch(() => status.device.kioskMode),
             device_owner: status.device.isDeviceOwner,
             capabilities,
           },
@@ -305,10 +328,13 @@ class CloudSyncServiceClass {
       }
 
       const sentAt = Date.now();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), HEARTBEAT_TIMEOUT_MS);
       const response = await fetch(
         `${c.cloudUrl}/api/v1/devices/${c.deviceId}/heartbeat/`,
         {
           method: 'POST',
+          signal: controller.signal,
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${c.apiKey}`,
@@ -321,7 +347,7 @@ class CloudSyncServiceClass {
             sensitive_config: sensitiveConfig,
           }),
         },
-      );
+      ).finally(() => clearTimeout(timeout));
 
       if (response.status === 401 || response.status === 403) {
         // Possibly removed from the cloud server-side, possibly not: wipe only once the
@@ -368,12 +394,24 @@ class CloudSyncServiceClass {
       // Pull + execute any pending commands / APK updates. Fire-and-forget so
       // the heartbeat loop is never blocked by a long install; the service
       // guards against overlapping polls internally.
-      if (data.pending_commands > 0) {
-        CloudCommandService.poll(c).catch(() => {/* poll() handles its own errors */});
+      const polled = data.pending_commands > 0
+        ? CloudCommandService.poll(c).catch(() => {/* poll() handles its own errors */})
+        : null;
+
+      // Long polling (see HELD_REPLY_MS): ask again at once, after the commands just
+      // announced are fetched so the next request is not answered early for them again.
+      if (receivedAt - sentAt >= HELD_REPLY_MS) this.serverHoldsReplies = true;
+      const work = polled !== null || data.sync_action === 'apply';
+      if (this.isRunning && this.serverHoldsReplies && (receivedAt - sentAt >= HELD_REPLY_MS || work)) {
+        next = polled ?? Promise.resolve();
       }
     } catch (error) {
       console.error('[CloudSync] Heartbeat error:', error);
+    } finally {
+      this.heartbeatInFlight = false;
     }
+    next?.then(() => (this.isRunning && !this.heartbeatInFlight ? this.sendHeartbeat(c, { force: true }) : undefined))
+      .catch(() => {});
   }
 
   // ─── Enrollment ──────────────────────────────────────────────────────────────
@@ -479,12 +517,15 @@ class CloudSyncServiceClass {
         app_version: PC?.appVersion ?? '',
         serial_number: '',
       });
-      if (result.success) {
+      if (result.success && pending.source !== 'adb') {
         // A device provisioned via the setup-wizard QR is a Device Owner kiosk:
         // pin FreeKiosk as the persistent Home launcher so the "choose launcher"
         // prompt never appears and the user can't switch back to the stock one.
         // Best-effort and DO-only (no-op otherwise); the cloud config can still
         // override this later. Only on provisioning auto-enroll, not manual enroll.
+        // Not for an ADB cloud_token either, which queues its token the same way: that
+        // device was set up by hand and keeps its launcher, so "Exit Kiosk Mode" still
+        // leaves to the stock Home instead of relaunching FreeKiosk straight away.
         KioskModule.setDefaultLauncherMode(true).catch(() => {/* DO only */});
       }
       // Clear on success, or on a definitive rejection, so a bad/used token

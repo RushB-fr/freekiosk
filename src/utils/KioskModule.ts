@@ -71,7 +71,13 @@ interface KioskModuleInterface {
   getPendingAdbConfig(): Promise<Record<string, string> | null>;
   clearPendingAdbConfig(): Promise<boolean>;
   // Pending cloud enrollment left by Device Owner provisioning (setup-wizard QR)
-  getPendingCloudEnrollment(): Promise<{ enroll_token: string; cloud_url: string; org_id: string } | null>;
+  getPendingCloudEnrollment(): Promise<{
+    enroll_token: string;
+    cloud_url: string;
+    org_id: string;
+    /** 'qr' from the setup wizard, 'adb' from an ADB cloud_token. */
+    source?: 'qr' | 'adb';
+  } | null>;
   clearPendingCloudEnrollment(): Promise<boolean>;
   // Start the keep-alive foreground service when a feature needs the process to survive
   // being backgrounded (MQTT, or an enrolled device). No-op otherwise.
