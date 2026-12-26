@@ -43,7 +43,9 @@ class Camera2MjpegSource(
     quality: Int,
     private val maxWidth: Int,
     /** Extra clockwise rotation in degrees (0/90/180/270), or null to derive it from the sensor. */
-    private val rotationOverride: Int?
+    private val rotationOverride: Int?,
+    /** Capture only when [requestFrame] asks: the camera hardware rests in between. */
+    private val onDemand: Boolean = false
 ) {
 
     companion object {
@@ -90,7 +92,9 @@ class Camera2MjpegSource(
 
     @Volatile private var running = false
     @Volatile private var lastFrameAt = 0L
-    private var rotationDegrees = 0
+    @Volatile private var rotationDegrees = 0
+    private var characteristics: CameraCharacteristics? = null
+    private var frameRequest: CaptureRequest? = null
 
     /** Size actually used for capture, available once [start] succeeded. */
     var captureSize: Size? = null
@@ -146,6 +150,7 @@ class Camera2MjpegSource(
 
         return try {
             val characteristics = cameraManager.getCameraCharacteristics(cameraId)
+            this.characteristics = characteristics
             rotationDegrees = rotationOverride ?: computeRotation(characteristics)
 
             val size = selectSize(characteristics)
@@ -189,6 +194,15 @@ class Camera2MjpegSource(
             stop()
             false
         }
+    }
+
+    /** With [onDemand]: capture one frame, delivered to the callback of [start]. */
+    fun requestFrame() {
+        val session = captureSession ?: throw IllegalStateException("Camera is not open")
+        val request = frameRequest ?: throw IllegalStateException("Camera is not open")
+        // The screen may have turned since the last frame
+        characteristics?.let { rotationDegrees = rotationOverride ?: computeRotation(it) }
+        session.capture(request, null, handler)
     }
 
     /** Stop the repeating request and release the camera. */
@@ -290,7 +304,8 @@ class Camera2MjpegSource(
             set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
         }.build()
 
-        configured.setRepeatingRequest(request, null, threadHandler)
+        frameRequest = request
+        if (!onDemand) configured.setRepeatingRequest(request, null, threadHandler)
         return true
     }
 

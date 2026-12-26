@@ -7,6 +7,7 @@ import android.media.ExifInterface
 import android.media.FaceDetector
 import android.os.SystemClock
 import com.facebook.react.bridge.*
+import com.freekiosk.camera.MotionCamera
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -14,6 +15,7 @@ import kotlin.math.abs
 
 class MotionDetectionModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
 
+    private val motionCamera = MotionCamera(reactContext.applicationContext)
     private var previousBitmap: Bitmap? = null
     private val bitmapLock = Any()
     private val executor = Executors.newSingleThreadExecutor()
@@ -86,52 +88,87 @@ class MotionDetectionModule(reactContext: ReactApplicationContext) : ReactContex
                     return@execute
                 }
 
-                val triggered: Boolean
-                synchronized(bitmapLock) {
-                    val hasMotion = if (previousBitmap != null && !previousBitmap!!.isRecycled) {
-                        val detected = detectMotion(previousBitmap!!, currentBitmap, threshold)
-                        comparisonsSinceReset++
-                        if (comparisonsSinceReset == 1) {
-                            // Warm-up: the reference was the camera's first frame, which is
-                            // not a picture of the room. See comparisonsSinceReset (#262).
-                            if (detected) {
-                                android.util.Log.d("MotionDetection", "Discarding motion on the first comparison after reset (camera warm-up)")
-                            }
-                            false
-                        } else {
-                            detected
-                        }
-                    } else {
-                        android.util.Log.d("MotionDetection", "First frame captured (${currentBitmap.width}x${currentBitmap.height}), storing reference")
-                        comparisonsSinceReset = 0
-                        false // First image, no comparison
-                    }
-
-                    triggered = if (requireFace) {
-                        // Fail closed: a broken face check must not wake the screen, but say why
-                        runCatching { updateWindowAndCheckFace(hasMotion, currentBitmap, uprightRotation) }
-                            .onFailure { android.util.Log.w("MotionDetection", "Face check failed", it) }
-                            .getOrDefault(false)
-                    } else {
-                        hasMotion
-                    }
-
-                    // Store current for next comparison
-                    previousBitmap?.let { 
-                        if (!it.isRecycled) {
-                            it.recycle()
-                        }
-                    }
-                    previousBitmap = currentBitmap
-                }
-
-                promise.resolve(triggered)
+                promise.resolve(evaluate(currentBitmap, uprightRotation, threshold, requireFace))
 
             } catch (e: Exception) {
                 android.util.Log.e("MotionDetection", "Motion detection error: ${e.message}")
                 promise.reject("ERROR", "Motion detection error: ${e.message}")
             }
         }
+    }
+
+    /** Like [compareImages], with a frame taken here: one single frame, see [MotionCamera]. */
+    @ReactMethod
+    fun compareFrame(cameraPosition: String, threshold: Double, requireFace: Boolean, promise: Promise) {
+        executor.execute {
+            try {
+                val jpeg = motionCamera.capture(cameraPosition)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, bounds)
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = sampleSizeFor(maxOf(bounds.outWidth, bounds.outHeight))
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+                val frame = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, options)
+                    ?: throw IllegalStateException("Failed to decode the frame")
+                // The frame is already turned upright
+                promise.resolve(evaluate(frame, 0, threshold, requireFace))
+            } catch (e: Exception) {
+                promise.reject("CAMERA_ERROR", e.message ?: "Camera error", e)
+            }
+        }
+    }
+
+    /** Lets go of the camera of [compareFrame]; the next call opens it again. */
+    @ReactMethod
+    fun releaseCamera(promise: Promise) {
+        executor.execute {
+            motionCamera.release()
+            promise.resolve(true)
+        }
+    }
+
+    /** Compares the frame with the previous one and keeps it as the next reference. */
+    private fun evaluate(currentBitmap: Bitmap, uprightRotation: Int, threshold: Double, requireFace: Boolean): Boolean {
+        val triggered: Boolean
+        synchronized(bitmapLock) {
+            val hasMotion = if (previousBitmap != null && !previousBitmap!!.isRecycled) {
+                val detected = detectMotion(previousBitmap!!, currentBitmap, threshold)
+                comparisonsSinceReset++
+                if (comparisonsSinceReset == 1) {
+                    // Warm-up: the reference was the camera's first frame, which is
+                    // not a picture of the room. See comparisonsSinceReset (#262).
+                    if (detected) {
+                        android.util.Log.d("MotionDetection", "Discarding motion on the first comparison after reset (camera warm-up)")
+                    }
+                    false
+                } else {
+                    detected
+                }
+            } else {
+                android.util.Log.d("MotionDetection", "First frame captured (${currentBitmap.width}x${currentBitmap.height}), storing reference")
+                comparisonsSinceReset = 0
+                false // First image, no comparison
+            }
+
+            triggered = if (requireFace) {
+                // Fail closed: a broken face check must not wake the screen, but say why
+                runCatching { updateWindowAndCheckFace(hasMotion, currentBitmap, uprightRotation) }
+                    .onFailure { android.util.Log.w("MotionDetection", "Face check failed", it) }
+                    .getOrDefault(false)
+            } else {
+                hasMotion
+            }
+
+            // Store current for next comparison
+            previousBitmap?.let { 
+                if (!it.isRecycled) {
+                    it.recycle()
+                }
+            }
+            previousBitmap = currentBitmap
+        }
+        return triggered
     }
 
     @ReactMethod
@@ -354,6 +391,7 @@ class MotionDetectionModule(reactContext: ReactApplicationContext) : ReactContex
         super.onCatalystInstanceDestroy()
         // On the executor, after any check still running there, which may be using it
         executor.execute {
+            motionCamera.release()
             blazeFaceDetector?.close()
             blazeFaceDetector = null
         }
