@@ -38,6 +38,23 @@ object BrightnessPrefs {
     /** Unset marker. Float, because the window attribute scale is 0f..1f. */
     const val UNSET = -1f
 
+    /** Rounds down to 1 on the 0..255 scale. 1f / 255 could end up just below it, at 0. */
+    private const val MIN_WINDOW_LEVEL = 1.5f / 255f
+
+    /**
+     * The value to put in a window's screenBrightness for [level] (0f..1f).
+     *
+     * Up to Android 10 the platform turns it into an integer from 0 to 255, rounding down,
+     * and Android 9 and 10 then only use an override above 0 (DisplayPowerController:
+     * `screenBrightnessOverride > 0`). Anything below 1/255 is dropped without an error, and
+     * the panel stays at the system brightness instead of going dark. Android 11 and later
+     * take 0 as the darkest level.
+     */
+    fun windowLevel(level: Float, sdkInt: Int = Build.VERSION.SDK_INT): Float {
+        val clamped = level.coerceIn(0f, 1f)
+        return if (sdkInt <= Build.VERSION_CODES.Q) maxOf(clamped, MIN_WINDOW_LEVEL) else clamped
+    }
+
     /**
      * Floor for a *persisted* level. 0f is a legitimate transient value (it is how the
      * screensaver makes the screen look off) but a terrible thing to store: the wake

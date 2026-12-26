@@ -1354,7 +1354,7 @@ class OverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            screenBrightness = if (level >= 0f) level.coerceIn(0f, 1f) else
+            screenBrightness = if (level >= 0f) BrightnessPrefs.windowLevel(level) else
                 WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
 

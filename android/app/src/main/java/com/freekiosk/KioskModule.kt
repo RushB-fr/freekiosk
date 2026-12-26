@@ -1286,7 +1286,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                             } else {
                                 // GLOBAL_ACTION_LOCK_SCREEN failed, fall through to brightness fallback
                                 val layoutParams = activity.window.attributes
-                                layoutParams.screenBrightness = 0.001f
+                                layoutParams.screenBrightness = BrightnessPrefs.windowLevel(0.001f)
                                 activity.window.attributes = layoutParams
                                 android.util.Log.d("KioskModule", "GLOBAL_ACTION_LOCK_SCREEN failed, dimmed brightness as fallback")
                                 promise.resolve(true)
@@ -1297,7 +1297,7 @@ class KioskModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                             // The screen must stay "on" internally so JS timers keep running
                             // and can trigger the wake-up at the scheduled time.
                             val layoutParams = activity.window.attributes
-                            layoutParams.screenBrightness = 0.001f  // Near-zero, screen appears black
+                            layoutParams.screenBrightness = BrightnessPrefs.windowLevel(0.001f)  // Near-zero, screen appears black
                             activity.window.attributes = layoutParams
                             
                             android.util.Log.d("KioskModule", "Screen dimmed to near-0 brightness (no Device Owner, no AccessibilityService)")
