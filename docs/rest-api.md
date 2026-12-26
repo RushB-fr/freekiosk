@@ -401,7 +401,7 @@ curl http://TABLET_IP:8080/api/screenshot -o screenshot.png
 
 Take a photo using the device camera. **(v1.2.5+)**
 
-When no photo can be taken the answer is `503` and the `error` field says why: permission not granted, camera in use (by another app, the live camera stream or motion detection), camera disabled by a device policy, no camera, or a timeout.
+When no photo can be taken the answer is `503` and the `error` field says why: permission not granted, camera in use (by another app or the live camera stream), camera disabled by a device policy, no camera, or a timeout.
 
 **Query Parameters:**
 
@@ -432,7 +432,7 @@ GET /api/camera/photo?camera=front&rotate=90
 - Camera permission must be granted (already included in app permissions)
 - Photo resolution is automatically optimized (~1.2MP) for fast HTTP transfer
 - Higher quality values produce larger files
-- Capture fails while motion detection is using the camera
+- Motion detection pauses while the photo is taken, and needs a few seconds afterwards before it reports movement again. Polling the photo every few seconds therefore keeps it from working: use the camera stream for that
 - Works while another app is in front, or with the screen off, as long as the REST API is on and the camera permission is granted: FreeKiosk then runs a camera foreground service (silent notification "Remote camera available"). If the app in front is itself using the camera, that app keeps it and the capture fails. **Not in Play Store builds**, where the camera works only while FreeKiosk is in front. **(2.1.0+)**
 
 > 💡 Camera snapshots can also be published over MQTT as auto-discovered `image` / `camera` entities (one per camera) with a capture button in Home Assistant — see [MQTT: Images (Screenshot & Camera)](MQTT.md#-images-screenshot--camera).

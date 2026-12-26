@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- 📷 **Camera photos work while motion detection is running.** `GET /api/camera/photo` answered `503` “CameraDevice was already closed”, and an MQTT camera snapshot was not published: the photo took the camera from motion detection, which took it back before the picture was there. Motion detection now lets go of the camera for the photo and goes on afterwards.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23

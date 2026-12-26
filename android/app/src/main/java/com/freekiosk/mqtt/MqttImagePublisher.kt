@@ -159,10 +159,12 @@ class MqttImagePublisher(
 
         submitCapture {
             // #253: upright, like the REST photo, honouring the Camera Rotation setting
-            val stream = cameraModule.capturePhoto(normalized, cameraQuality, CameraPhotoModule.ROTATION_DEFAULT)
+            val stream = cameraModule.capturePhotoPausingMotion(
+                reactContext, normalized, cameraQuality, CameraPhotoModule.ROTATION_DEFAULT
+            )
             val bytes = stream?.readBytes()
             if (bytes == null || bytes.isEmpty()) {
-                // Most common cause: motion detection currently holds the camera (CAMERA_IN_USE)
+                // Most common cause: the live stream or another app holds the camera (CAMERA_IN_USE)
                 Log.w(TAG, "Camera capture failed for $normalized (camera busy or unavailable), nothing published")
             } else {
                 publishImage(cameraTopic(normalized), bytes, "${STREAM_CAMERA}_$normalized")

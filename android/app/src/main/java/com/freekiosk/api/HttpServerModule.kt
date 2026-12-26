@@ -222,7 +222,9 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
                 commandHandler = { command, params -> handleCommand(command, params) },
                 screenshotProvider = { captureScreenshot() },
                 screenshotErrorProvider = { ScreenCapture.lastError },
-                cameraPhotoProvider = { camera, quality, rotation -> cameraPhotoModule?.capturePhoto(camera, quality, rotation) },
+                cameraPhotoProvider = { camera, quality, rotation ->
+                    cameraPhotoModule?.capturePhotoPausingMotion(reactContext, camera, quality, rotation)
+                },
                 cameraPhotoErrorProvider = { cameraPhotoModule?.lastError },
                 cameraStreamProvider = { params -> streamManager.openClient(params) },
                 cameraStreamDefaults = {

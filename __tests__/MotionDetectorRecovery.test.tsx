@@ -14,7 +14,7 @@ export {};
 const React = require('react');
 const TestRenderer = require('react-test-renderer');
 const { act } = TestRenderer;
-const { AppState } = require('react-native');
+const { AppState, DeviceEventEmitter } = require('react-native');
 
 let mockCameraProps: any = null;
 const mockActiveHistory: boolean[] = [];
@@ -140,6 +140,23 @@ describe('MotionDetector camera recovery', () => {
 
     advance(120000); // recovered: no more cycles
     expect(isActive()).toBe(true);
+  });
+
+  it('lets go of the camera while a REST or MQTT photo is taken, then starts again', () => {
+    mount();
+    openCamera();
+    const photo = (active: boolean) =>
+      act(() => { DeviceEventEmitter.emit('onCameraPhotoState', { active }); });
+    photo(true);
+    expect(renderer.toJSON()).toBeNull(); // no Camera view: the camera is closed
+    mockActiveHistory.length = 0;
+    advance(120000); // and no recovery takes it back
+    expect(mockActiveHistory).toEqual([]);
+
+    photo(false);
+    expect(isActive()).toBe(true);
+    openCamera();
+    expect(statuses).toEqual(['active', 'idle', 'active']);
   });
 
   it('treats a stop while the camera should be open as a loss', () => {

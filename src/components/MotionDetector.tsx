@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, AppState } from 'react-native';
+import { View, StyleSheet, AppState, DeviceEventEmitter } from 'react-native';
 import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
 import MotionDetectionModule from '../utils/MotionDetectionModule';
 import { httpServer } from '../utils/HttpServerModule';
@@ -40,7 +40,7 @@ const SENSITIVITY_THRESHOLDS = {
 };
 
 const MotionDetector: React.FC<MotionDetectorProps> = ({
-  enabled,
+  enabled: enabledByParent,
   onMotionDetected,
   sensitivity,
   cameraPosition = 'front',
@@ -48,6 +48,18 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
   onStatusChange,
   referenceKey,
 }) => {
+  // A REST or MQTT photo needs the camera for itself: off until it is taken, then a normal start
+  // with a new reference and the warm-up
+  const [photoActive, setPhotoActive] = useState(false);
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      'onCameraPhotoState',
+      (event: { active: boolean }) => setPhotoActive(event.active),
+    );
+    return () => subscription.remove();
+  }, []);
+  const enabled = enabledByParent && !photoActive;
+
   const device = useCameraDevice(cameraPosition);
   const { hasPermission } = useCameraPermission();
   const cameraRef = useRef<Camera>(null);
