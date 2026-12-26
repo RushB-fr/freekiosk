@@ -378,6 +378,35 @@ class BootReceiver : BroadcastReceiver() {
     }
 
     /**
+     * Called by BootSplashActivity once the user storage is unlocked, seconds before
+     * BOOT_COMPLETED. Reads the settings themselves, not the DE flag: that one is from the last
+     * boot. With apps to launch on boot nothing happens here: the legacy path starts those first,
+     * so that FreeKiosk ends up in front of them.
+     */
+    internal fun launchMainActivityAtUnlock(context: Context) {
+        if (MainActivity.hasStarted) return
+        if (!isAutoLaunchEnabled(context) || getManagedAppsForBoot(context).isNotEmpty()) {
+            DebugLog.d("BootReceiver", "User unlocked: leaving the launch to BOOT_COMPLETED")
+            return
+        }
+        startMainActivity(context)
+    }
+
+    private fun startMainActivity(context: Context) {
+        val launchIntent = Intent(context, MainActivity::class.java)
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        try {
+            context.startActivity(launchIntent)
+            DebugLog.d("BootReceiver", "Successfully launched MainActivity")
+        } catch (e: Exception) {
+            DebugLog.errorProduction("BootReceiver", "Failed to launch app: ${e.message}")
+        }
+    }
+
+    /**
      * Legacy path: delayed launch of MainActivity (for non-Device-Owner installs).
      */
     private fun launchMainActivityLegacy(context: Context) {
@@ -400,17 +429,7 @@ class BootReceiver : BroadcastReceiver() {
                         DebugLog.d("BootReceiver", "Legacy path: MainActivity already running, not relaunching")
                         return@postDelayed
                     }
-                    val launchIntent = Intent(context, MainActivity::class.java)
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-
-                    try {
-                        context.startActivity(launchIntent)
-                        DebugLog.d("BootReceiver", "Successfully launched MainActivity")
-                    } catch (e: Exception) {
-                        DebugLog.errorProduction("BootReceiver", "Failed to launch app: ${e.message}")
-                    }
+                    startMainActivity(context)
                 }, 1000)
             }.start()
         }, BOOT_LAUNCH_DELAY_MS)

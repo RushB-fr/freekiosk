@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- ⚡ **FreeKiosk starts about 7 seconds sooner after a reboot without Device Owner.** With auto-launch on, the app waited for Android's boot-completed broadcast (about 21 s after power-on on an Amazon Fire) and then another 4 s, although its settings can be read from about 16 s on. The boot loading screen now opens the kiosk as soon as the device storage is unlocked. Devices with Device Owner, or with managed apps set to launch on boot, start as before.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23
