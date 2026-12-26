@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "Esta versão do FreeKiosk não consegue ler arquivos fora da sua própria pasta. Copie o arquivo para Android/data/com.freekiosk/files/ no dispositivo ou escolha-o com \"Escolher um arquivo HTML local\".",
       "passwordNotSavedTitle": "Senha não salva",
       "basicAuthNotSavedMessage": "Não foi possível gravar a senha do HTTP Basic Auth no armazenamento seguro deste dispositivo. Todas as outras configurações desta tela foram salvas. Isso acontece em firmwares com o Android Keystore com defeito.",
+      "basicAuthUnprotectedMessage": "O FreeKiosk pode guardar a senha em seu armazenamento privado. Lá ela não é criptografada: outros aplicativos não conseguem lê-la, mas alguém com acesso root a este dispositivo consegue.",
+      "basicAuthUnprotectedDecline": "Não salvar",
+      "basicAuthUnprotectedAccept": "Salvar sem criptografia",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Aguardando o Android iniciar o download…",

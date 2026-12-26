@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "Deze versie van FreeKiosk kan geen bestanden buiten zijn eigen map lezen. Kopieer het bestand naar Android/data/com.freekiosk/files/ op het apparaat of kies het met 'Kies een lokaal HTML-bestand'.",
       "passwordNotSavedTitle": "Wachtwoord niet opgeslagen",
       "basicAuthNotSavedMessage": "Het HTTP Basic Auth-wachtwoord kon niet worden opgeslagen in de beveiligde opslag van dit apparaat. Alle andere instellingen op dit scherm zijn opgeslagen. Dit gebeurt op firmware waarvan de Android Keystore defect is.",
+      "basicAuthUnprotectedMessage": "FreeKiosk kan het wachtwoord in plaats daarvan in zijn privéopslag bewaren. Daar is het niet versleuteld: andere apps kunnen het niet lezen, maar iemand met roottoegang tot dit apparaat wel.",
+      "basicAuthUnprotectedDecline": "Niet opslaan",
+      "basicAuthUnprotectedAccept": "Onversleuteld opslaan",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Wachten tot Android de download start…",

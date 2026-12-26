@@ -28,7 +28,7 @@ import { StorageService } from '../../utils/storage';
 import { formatInactivityMinutes, resolveInactivityDelayMs, StoredInactivityDelay } from '../../utils/inactivityDelay';
 import i18n, { setAppLanguage, resolveSupportedLanguage, SupportedLanguage } from '../../i18n';
 import { useTranslation } from 'react-i18next';
-import { saveSecurePin, hasSecurePin, clearSecurePin, saveSecureBasicAuthPassword, getSecureBasicAuthPassword } from '../../utils/secureStorage';
+import { saveSecurePin, hasSecurePin, clearSecurePin, saveSecureBasicAuthPassword, saveBasicAuthPasswordUnprotected, getSecureBasicAuthPassword, clearSecureBasicAuthPassword } from '../../utils/secureStorage';
 import CertificateModuleTyped, { CertificateInfo } from '../../utils/CertificateModule';
 import { parseMediaImageDuration } from '../../utils/mediaImageDuration';
 import AppLauncherModule, { AppInfo } from '../../utils/AppLauncherModule';
@@ -1794,10 +1794,22 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
     // the password had gone nowhere.
     const basicAuthSaved = await saveSecureBasicAuthPassword(basicAuthPassword);
     if (!basicAuthSaved && basicAuthPassword) {
-      Alert.alert(
-        t('screens.settingsMain.passwordNotSavedTitle'),
-        t('screens.settingsMain.basicAuthNotSavedMessage'),
-      );
+      // The password has to be readable to be sent, so storing it anywhere else is weaker.
+      // That is the user's decision, and saving waits for it.
+      const storeUnprotected = await new Promise<boolean>(resolve => {
+        Alert.alert(
+          t('screens.settingsMain.passwordNotSavedTitle'),
+          `${t('screens.settingsMain.basicAuthNotSavedMessage')}\n\n${t('screens.settingsMain.basicAuthUnprotectedMessage')}`,
+          [
+            { text: t('screens.settingsMain.basicAuthUnprotectedDecline'), style: 'cancel', onPress: () => resolve(false) },
+            { text: t('screens.settingsMain.basicAuthUnprotectedAccept'), onPress: () => resolve(true) },
+          ],
+          { cancelable: false },
+        );
+      });
+      if (storeUnprotected) {
+        await saveBasicAuthPasswordUnprotected(basicAuthPassword);
+      }
     }
     await StorageService.saveAllowPowerButton(allowPowerButton);
     await StorageService.saveBlockFactoryReset(blockFactoryReset);
@@ -2013,6 +2025,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               await StorageService.clearAll();
               await CertificateModuleTyped.clearAcceptedCertificates();
               await clearSecurePin();
+              await clearSecureBasicAuthPassword();
               await CookieManager.clearAll();
 
               // Reset all state
@@ -2149,6 +2162,7 @@ const SettingsScreenNew: React.FC<SettingsScreenProps> = ({ navigation, route })
               await StorageService.clearAll();
               await CertificateModuleTyped.clearAcceptedCertificates();
               await clearSecurePin();
+              await clearSecureBasicAuthPassword();
               await CookieManager.clearAll();
 
               setIsDeviceOwner(false);
