@@ -1668,6 +1668,9 @@
       "allFilesUnavailableMessage": "Ta wersja FreeKiosk nie może odczytywać plików spoza własnego folderu. Skopiuj plik do Android/data/com.freekiosk/files/ na urządzeniu lub wybierz go przez „Wybierz lokalny plik HTML”.",
       "passwordNotSavedTitle": "Hasło nie zostało zapisane",
       "basicAuthNotSavedMessage": "Nie udało się zapisać hasła HTTP Basic Auth w bezpiecznej pamięci tego urządzenia. Wszystkie pozostałe ustawienia na tym ekranie zostały zapisane. Zdarza się to w oprogramowaniu, w którym Android Keystore jest uszkodzony.",
+      "basicAuthUnprotectedMessage": "FreeKiosk może zamiast tego przechować hasło w swojej prywatnej pamięci. Nie jest tam szyfrowane: inne aplikacje nie mogą go odczytać, ale osoba z dostępem root do tego urządzenia może.",
+      "basicAuthUnprotectedDecline": "Nie zapisuj",
+      "basicAuthUnprotectedAccept": "Zapisz bez szyfrowania",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Oczekiwanie, aż Android rozpocznie pobieranie…",

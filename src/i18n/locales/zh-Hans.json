@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "此版本的 FreeKiosk 无法读取自己文件夹之外的文件。请将文件复制到设备上的 Android/data/com.freekiosk/files/，或使用“选择本地 HTML 文件”选择它。",
       "passwordNotSavedTitle": "密码未保存",
       "basicAuthNotSavedMessage": "无法将 HTTP Basic Auth 密码写入此设备的安全存储。此界面上的其他设置均已保存。这种情况出现在 Android Keystore 损坏的固件上。",
+      "basicAuthUnprotectedMessage": "FreeKiosk 可以改为将密码保存在其私有存储中。密码在那里不会加密：其他应用无法读取，但拥有此设备 root 权限的人可以读取。",
+      "basicAuthUnprotectedDecline": "不保存",
+      "basicAuthUnprotectedAccept": "不加密保存",
       "downloadProgress": "{{percent}}%（{{done}} / {{total}} MB）",
       "downloadWait": {
         "pending": "正在等待 Android 开始下载…",

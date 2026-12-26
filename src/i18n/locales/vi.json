@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "Phiên bản FreeKiosk này không đọc được tệp ngoài thư mục riêng. Hãy chép tệp vào Android/data/com.freekiosk/files/ trên thiết bị, hoặc chọn bằng \"Chọn tệp HTML trên máy\".",
       "passwordNotSavedTitle": "Chưa lưu mật khẩu",
       "basicAuthNotSavedMessage": "Không thể ghi mật khẩu HTTP Basic Auth vào bộ nhớ bảo mật trên thiết bị này. Mọi cài đặt khác trên màn hình này đã được lưu. Lỗi này xảy ra trên các firmware có Android Keystore bị hỏng.",
+      "basicAuthUnprotectedMessage": "Thay vào đó, FreeKiosk có thể lưu mật khẩu trong bộ nhớ riêng của ứng dụng. Mật khẩu ở đó không được mã hóa: các ứng dụng khác không đọc được, nhưng người có quyền root trên thiết bị này thì có thể.",
+      "basicAuthUnprotectedDecline": "Không lưu",
+      "basicAuthUnprotectedAccept": "Lưu không mã hóa",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Đang chờ Android bắt đầu tải xuống…",

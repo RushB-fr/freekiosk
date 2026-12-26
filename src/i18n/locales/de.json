@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "Diese Version von FreeKiosk kann keine Dateien außerhalb ihres eigenen Ordners lesen. Kopieren Sie die Datei nach Android/data/com.freekiosk/files/ auf dem Gerät oder wählen Sie sie mit „Lokale HTML-Datei auswählen“.",
       "passwordNotSavedTitle": "Passwort nicht gespeichert",
       "basicAuthNotSavedMessage": "Das HTTP-Basic-Auth-Passwort konnte nicht im sicheren Speicher dieses Geräts abgelegt werden. Alle anderen Einstellungen auf diesem Bildschirm wurden gespeichert. Das passiert bei Firmware mit defektem Android Keystore.",
+      "basicAuthUnprotectedMessage": "FreeKiosk kann das Passwort stattdessen in seinem privaten Speicher ablegen. Dort ist es nicht verschlüsselt: Andere Apps können es nicht lesen, jemand mit Root-Zugriff auf dieses Gerät aber schon.",
+      "basicAuthUnprotectedDecline": "Nicht speichern",
+      "basicAuthUnprotectedAccept": "Unverschlüsselt speichern",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Warte darauf, dass Android den Download startet…",
