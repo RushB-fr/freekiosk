@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.UserManager
 import android.view.WindowManager
 
 /**
@@ -14,8 +15,12 @@ import android.view.WindowManager
  * Without Device Owner, BootReceiver launches MainActivity only after BOOT_LAUNCH_DELAY_MS, and on
  * a busy device the launcher of the system shows in the meantime, for more than ten seconds on an
  * Amazon Fire. This native activity needs no React Native, so it can be in front at once; it has
- * the look of BootLockActivity's screen but neither locks the task nor launches MainActivity, and
- * it finishes as soon as MainActivity has started (or after MAX_SHOW_MS, so it cannot stay).
+ * the look of BootLockActivity's screen but does not lock the task, and it finishes as soon as
+ * MainActivity has started (or after MAX_SHOW_MS, so it cannot stay).
+ *
+ * Shown at LOCKED_BOOT_COMPLETED, it also launches MainActivity as soon as the user storage is
+ * unlocked: BOOT_COMPLETED follows about 5 s later on an Amazon Fire, and the legacy path then
+ * waits another 4 s. That path stays the fallback.
  */
 class BootSplashActivity : Activity() {
 
@@ -27,6 +32,7 @@ class BootSplashActivity : Activity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var shownAt = 0L
+    private var launchTried = false
 
     private val poll = object : Runnable {
         override fun run() {
@@ -35,6 +41,11 @@ class BootSplashActivity : Activity() {
                 DebugLog.d(TAG, "Finishing after ${elapsed} ms (MainActivity started: ${MainActivity.hasStarted})")
                 finish()
                 return
+            }
+            // MainActivity is not directBootAware: before the unlock it does not exist for Android
+            if (!launchTried && getSystemService(UserManager::class.java).isUserUnlocked) {
+                launchTried = true
+                BootReceiver().launchMainActivityAtUnlock(this@BootSplashActivity)
             }
             handler.postDelayed(this, POLL_MS)
         }
