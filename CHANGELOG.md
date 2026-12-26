@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- 🌙 **The screen goes dark again on Android 9 and 10 without Device Owner.** The screen schedule, `POST /api/screen/off` and the dim overlay over an external app ask for a window brightness of 0 or 0.001 when they cannot lock the screen. These Android versions turn it into 0 out of 255 and then ignore it (`screenBrightnessOverride > 0`), so the log said *Screen dimmed to near-0 brightness* while the panel stayed at its normal level. They now get the lowest level Android accepts, 1 out of 255. Android 11 and later are unchanged. Covered by a unit test, and checked with the screen schedule on a Rockchip RK3326 photo frame with Android 9: the backlight went from 215 to 0 and back.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23

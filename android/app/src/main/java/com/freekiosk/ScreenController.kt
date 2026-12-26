@@ -175,7 +175,7 @@ object ScreenController {
         val activity = reactContext.currentActivity ?: return
         activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val layoutParams = activity.window.attributes
-        layoutParams.screenBrightness = 0f
+        layoutParams.screenBrightness = BrightnessPrefs.windowLevel(0f)
         activity.window.attributes = layoutParams
         Log.d(TAG, "Screen dimmed to 0 (no DO, no AccessibilityService)")
     }
