@@ -670,6 +670,11 @@
       "recentApps": "• または、最近使用したアプリの一覧を使います",
       "volumeAlt": "• または、音量の上げ下げボタンを {{count}} 回すばやく押します"
     },
+    "fullyApi": {
+      "title": "Fully Kiosk の JavaScript インターフェース",
+      "enable": "ページによる画面の操作を許可",
+      "hint": "Immich Kiosk など、Fully Kiosk Browser 向けに作られたページ用です。window.fully インターフェースの一部をページに提供し、スクリーンセーバー、画面、明るさの操作と、短いメッセージの表示ができるようにします。ページから設定を変更することはできません。"
+    },
     "intentLinks": {
       "title": "アプリへのリンク（intent://）",
       "enable": "ページ内のアプリリンクを開く",

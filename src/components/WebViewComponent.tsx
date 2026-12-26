@@ -39,6 +39,8 @@ import { useTranslation } from 'react-i18next';
 import { cloudSignupLink } from '../utils/cloudLinks';
 import { onDefaultNetworkChange } from '../utils/NetworkWatch';
 import { isIntentUri, openIntentUri } from '../utils/intentUri';
+import { fullyApiScript, fullyStateScript, parseFullyCommand } from '../utils/fullyApi';
+import type { FullyCommand } from '../utils/fullyApi';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -90,6 +92,10 @@ interface WebViewComponentProps {
   inactive?: boolean; // Kept loaded but hidden (dashboard): no speech, no print
   webNfcEnabled?: boolean;
   allowIntentLinks?: boolean; // #149: a link to an intent: URI starts the app (opt-in)
+  fullyApiEnabled?: boolean; // Give the page a subset of Fully Kiosk's window.fully (opt-in)
+  fullyScreenOn?: boolean; // What window.fully.getScreenOn() answers
+  fullyBrightness?: number; // What window.fully.getScreenBrightness() answers, here 0..1
+  onFullyCommand?: (request: FullyCommand) => void; // A command from the page, except toasts
   webNfcPaused?: boolean;
   initialMediaPaused?: boolean; // #177: mounted while media is paused (behind the screensaver)
   mediaGuard?: boolean; // #177: install the media guard in the page (only when "Pause audio/video when hidden" is on)
@@ -106,7 +112,7 @@ export interface WebViewComponentRef {
 }
 
 // Page messages ignored from a dashboard tile kept loaded in the background.
-const HIDDEN_TILE_IGNORED_MESSAGES = ['SPEECH_SYNTH_SPEAK', 'SPEECH_SYNTH_CANCEL', 'PRINT_REQUEST'];
+const HIDDEN_TILE_IGNORED_MESSAGES = ['SPEECH_SYNTH_SPEAK', 'SPEECH_SYNTH_CANCEL', 'PRINT_REQUEST', 'FULLY_API'];
 
 // Only has to be unguessable to the page, which cannot observe this generator.
 const makePrinterNonce = (): string =>
@@ -174,6 +180,10 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   inactive = false,
   webNfcEnabled = false,
   allowIntentLinks = false,
+  fullyApiEnabled = false,
+  fullyScreenOn = true,
+  fullyBrightness = 0.5,
+  onFullyCommand,
   webNfcPaused = false,
   initialMediaPaused = false,
   mediaGuard = false,
@@ -234,6 +244,17 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
   // Same reasoning: only the main frame's pull to refresh script knows it, so an iframe cannot
   // post a reload.
   const [pullRefreshToken] = useState<string>(makePrinterNonce);
+  const [fullyApiToken] = useState<string>(makePrinterNonce);
+  const documentStartScript = useMemo(() => [
+    mediaGuard ? (mediaPaused ? MEDIA_PAUSE_JS : MEDIA_GUARD_JS) : '',
+    fullyApiEnabled ? fullyApiScript(fullyApiToken, String((Platform.constants as any)?.Release ?? ''),
+      { screenOn: fullyScreenOn, brightness: fullyBrightness }) : '',
+  ].filter(Boolean).join('\n') || undefined, [mediaGuard, mediaPaused, fullyApiEnabled, fullyApiToken, fullyScreenOn, fullyBrightness]);
+  // The script above only reaches the next page: tell the loaded one too
+  React.useEffect(() => {
+    if (!fullyApiEnabled) return;
+    webViewRef.current?.injectJavaScript?.(fullyStateScript({ screenOn: fullyScreenOn, brightness: fullyBrightness }));
+  }, [fullyApiEnabled, fullyScreenOn, fullyBrightness]);
 
   // Pre-compile URL filter patterns into RegExp for performance
   const compiledFilterPatterns = useMemo(() => {
@@ -1416,6 +1437,14 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
             });
         } else if (data.type === 'FK_PRINTER') {
           handlePrinterRequest(data, event.nativeEvent?.url);
+        } else if (data.type === 'FULLY_API' && fullyApiEnabled) {
+          const request = parseFullyCommand(data, fullyApiToken);
+          if (request?.command === 'showToast') {
+            HttpServerModule?.showToast?.(request.text)
+              .catch((err: any) => console.error('[WebView] Toast failed:', err));
+          } else if (request) {
+            onFullyCommand?.(request);
+          }
         } else if (data.type === 'PDF_BLOB' && pdfViewerEnabled) {
           openBlobPdf(data.data);
         } else if (data.type === 'PDF_VIEWER_CLOSE') {
@@ -1743,7 +1772,7 @@ const WebViewComponent = forwardRef<WebViewComponentRef, WebViewComponentProps>(
         // too (our react-native-webview patch); main frame only without DOCUMENT_START_SCRIPT.
         // Only with the option on: the guard wraps play(), Audio, AudioContext and getUserMedia, which
         // a page should not see changed when nobody asked to pause its media.
-        injectedJavaScriptBeforeContentLoaded={mediaGuard ? (mediaPaused ? MEDIA_PAUSE_JS : MEDIA_GUARD_JS) : undefined}
+        injectedJavaScriptBeforeContentLoaded={documentStartScript}
         injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
         // Android ignores this (injection runs from onPageFinished), but the nonce rests on it.
         injectedJavaScriptForMainFrameOnly={true}

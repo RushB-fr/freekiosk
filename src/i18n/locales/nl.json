@@ -670,6 +670,11 @@
       "recentApps": "• Of gebruik de selector voor recente apps",
       "volumeAlt": "• Of druk {{count}} keer snel op Volume omhoog/omlaag"
     },
+    "fullyApi": {
+      "title": "JavaScript-interface van Fully Kiosk",
+      "enable": "Pagina het scherm laten bedienen",
+      "hint": "Voor pagina's die voor Fully Kiosk Browser zijn gemaakt, zoals Immich Kiosk: geeft de pagina een klein deel van de interface window.fully, om de schermbeveiliging, het scherm en de helderheid te bedienen en korte meldingen te tonen. De pagina kan geen instellingen wijzigen."
+    },
     "intentLinks": {
       "title": "Links naar apps (intent://)",
       "enable": "App-links vanuit de pagina openen",

@@ -670,6 +670,11 @@
       "recentApps": "• Hoặc dùng bộ chọn ứng dụng gần đây",
       "volumeAlt": "• Hoặc nhấn nhanh nút Tăng/Giảm âm lượng {{count}} lần"
     },
+    "fullyApi": {
+      "title": "Giao diện JavaScript của Fully Kiosk",
+      "enable": "Cho phép trang điều khiển màn hình",
+      "hint": "Dành cho các trang được làm cho Fully Kiosk Browser, chẳng hạn như Immich Kiosk: cung cấp cho trang một phần nhỏ của giao diện window.fully để điều khiển trình bảo vệ màn hình, màn hình và độ sáng, đồng thời hiển thị thông báo ngắn. Trang không thể thay đổi cài đặt."
+    },
     "intentLinks": {
       "title": "Liên kết đến ứng dụng (intent://)",
       "enable": "Mở liên kết ứng dụng từ trang",

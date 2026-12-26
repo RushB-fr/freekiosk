@@ -670,6 +670,11 @@
       "recentApps": "• Oder verwende die Auswahl der letzten Apps",
       "volumeAlt": "• Oder drücke {{count}}-mal schnell Lauter/Leiser"
     },
+    "fullyApi": {
+      "title": "Fully-Kiosk-JavaScript-Schnittstelle",
+      "enable": "Seite darf den Bildschirm steuern",
+      "hint": "Für Seiten, die für Fully Kiosk Browser gemacht sind, zum Beispiel Immich Kiosk: Die Seite erhält einen kleinen Teil der Schnittstelle window.fully, um Bildschirmschoner, Bildschirm und Helligkeit zu steuern und kurze Meldungen anzuzeigen. Einstellungen kann sie nicht ändern."
+    },
     "intentLinks": {
       "title": "Links zu Apps (intent://)",
       "enable": "App-Links aus der Seite öffnen",
