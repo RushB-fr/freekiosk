@@ -670,6 +670,11 @@
       "recentApps": "• 或使用最近应用选择器",
       "volumeAlt": "• 或快速按音量加/减键 {{count}} 次"
     },
+    "fullyApi": {
+      "title": "Fully Kiosk JavaScript 接口",
+      "enable": "允许页面控制屏幕",
+      "hint": "适用于为 Fully Kiosk Browser 制作的页面，例如 Immich Kiosk：向页面提供 window.fully 接口的一小部分，用于控制屏幕保护程序、屏幕和亮度以及显示简短消息。页面无法更改设置。"
+    },
     "intentLinks": {
       "title": "应用链接（intent://）",
       "enable": "从页面打开应用链接",

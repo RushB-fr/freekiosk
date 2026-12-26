@@ -14,6 +14,7 @@
 - [REST API](#rest-api)
 - [MQTT](#mqtt)
 - [ioBroker](#iobroker)
+- [Pages Made for Fully Kiosk Browser](#pages-made-for-fully-kiosk-browser)
 - [Headless Setup](#headless-setup)
 - [Choosing Your Integration](#choosing-your-integration)
 
@@ -180,6 +181,23 @@ The adapter's broker ignores the Home Assistant discovery messages, so nothing h
 
 > [!TIP]
 > Setup steps, the device table and the full list of states are in the [adapter README](https://github.com/typhosj/ioBroker.freekiosk#readme).
+
+
+## Pages Made for Fully Kiosk Browser
+
+Some web apps use the JavaScript interface of Fully Kiosk Browser (`window.fully`) to control the device. **Settings > Security > Fully Kiosk JavaScript interface** (ADB `--ez fully_api_enabled true`, off by default) gives the page a small part of it. Immich Kiosk, for example, then dims the screen during its sleep hours when `sleep_dim_screen` is on.
+
+| Method | In FreeKiosk |
+|--------|--------------|
+| `startScreensaver()`, `stopScreensaver()` | Start and stop the screensaver chosen in Settings > Display, even when it is not enabled there. A touch still wakes the screen. Ignored during scheduled sleep |
+| `turnScreenOff()`, `turnScreenOn()`, `getScreenOn()` | Turn the screen off and on, and tell whether it is on. Without Device Owner, Device Admin or the accessibility service the screen is only dimmed, and a touch wakes it. A locked screen can suspend the page's timers, so do not rely on the page alone to turn it on again. Ignored during scheduled sleep |
+| `setScreenBrightness(level)`, `getScreenBrightness()` | The brightness, 0 to 255. A level set by the page is not stored: it lasts until FreeKiosk loads its settings again. Ignored with auto-brightness |
+| `showToast(text)` | Shows a short message |
+| `getDisplayWidth()`, `getDisplayHeight()`, `getScreenOrientation()` | Screen size in pixels and rotation in degrees |
+| `getFullyVersion()`, `getAndroidVersion()`, `getWebviewVersion()` | `FreeKiosk`, the Android version, and the Chrome version in the user agent |
+| `getStringSetting()`, `getBooleanSetting()`, `setStringSetting()`, `setBooleanSetting()` | Accepted so that pages do not fail, without effect: a page cannot read or change settings |
+
+Other methods do not exist. Frames inside the page do not get the interface. The screensaver and `setScreenBrightness()` only change the backlight when FreeKiosk manages the brightness; otherwise the screensaver just turns the screen black.
 
 
 ## Headless Setup

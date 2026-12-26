@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🌙 **Pages made for Fully Kiosk Browser can control the screen.** **Settings > Security > Fully Kiosk JavaScript interface** (ADB `--ez fully_api_enabled true`, off by default) gives the page a small part of `window.fully`: `startScreensaver()`, `stopScreensaver()`, `turnScreenOn()`, `turnScreenOff()`, `getScreenOn()`, `setScreenBrightness()`, `showToast()` and a few getters. Immich Kiosk's `sleep_dim_screen` works with it. The screensaver starts even when the automatic one is off, a touch wakes it, and the page can neither read nor change settings. Main frame only. See [Integrations](docs/INTEGRATIONS.md#pages-made-for-fully-kiosk-browser).
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23

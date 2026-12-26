@@ -55,6 +55,8 @@ interface SecurityTabProps {
   onWebNfcEnabledChange: (value: boolean) => void;
   allowIntentLinks: boolean;
   onAllowIntentLinksChange: (value: boolean) => void;
+  fullyApiEnabled: boolean;
+  onFullyApiEnabledChange: (value: boolean) => void;
   
   // Notifications (NFC support)
   allowNotifications: boolean;
@@ -159,6 +161,8 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
   onWebNfcEnabledChange,
   allowIntentLinks,
   onAllowIntentLinksChange,
+  fullyApiEnabled,
+  onFullyApiEnabledChange,
   allowNotifications,
   onAllowNotificationsChange,
   allowSystemInfo,
@@ -407,6 +411,18 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
             hint={t('security.webNfcHint')}
             value={webNfcEnabled}
             onValueChange={onWebNfcEnabledChange}
+          />
+        </SettingsSection>
+      )}
+
+      {/* window.fully for pages written for Fully Kiosk Browser */}
+      {displayMode === 'webview' && (
+        <SettingsSection title={t('security.fullyApi.title')} icon="weather-night">
+          <SettingsSwitch
+            label={t('security.fullyApi.enable')}
+            hint={t('security.fullyApi.hint')}
+            value={fullyApiEnabled}
+            onValueChange={onFullyApiEnabledChange}
           />
         </SettingsSection>
       )}

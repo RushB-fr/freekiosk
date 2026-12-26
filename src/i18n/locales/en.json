@@ -670,6 +670,11 @@
       "recentApps": "• Or use the recent apps selector",
       "volumeAlt": "• Or press Volume Up/Down {{count}} times rapidly"
     },
+    "fullyApi": {
+      "title": "Fully Kiosk JavaScript interface",
+      "enable": "Let the page control the screen",
+      "hint": "For pages made for Fully Kiosk Browser, such as Immich Kiosk: gives the page a small part of the window.fully interface, to control the screensaver, the screen and the brightness and show short messages. The page cannot change settings."
+    },
     "intentLinks": {
       "title": "Links to apps (intent://)",
       "enable": "Open app links from the page",

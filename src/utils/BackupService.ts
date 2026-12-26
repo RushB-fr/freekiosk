@@ -224,6 +224,7 @@ const BACKUP_KEYS = [
   '@kiosk_allow_overview',
   '@kiosk_web_nfc_enabled',
   '@kiosk_allow_intent_links',
+  '@kiosk_fully_api_enabled',
   '@screensaver_proximity_enabled',
   '@screensaver_motion_require_face',
   '@kiosk_restart_button_enabled',

@@ -35,6 +35,8 @@ export const KEYS = {
   WEB_NFC_ENABLED: '@kiosk_web_nfc_enabled',
   // #149: links to intent: URIs in the page start apps (off by default)
   ALLOW_INTENT_LINKS: '@kiosk_allow_intent_links',
+  // The page gets a subset of Fully Kiosk's window.fully (off by default)
+  FULLY_API_ENABLED: '@kiosk_fully_api_enabled',
   DEFAULT_LAUNCHER: '@kiosk_default_launcher',
   INTERCOM_MODE: '@kiosk_intercom_mode',
   SCREENSAVER_ENABLED: '@screensaver_enabled',
@@ -589,6 +591,14 @@ export const StorageService = {
     return (await AsyncStorage.getItem(KEYS.ALLOW_INTENT_LINKS)) === 'true';
   },
 
+  saveFullyApiEnabled: async (value: boolean): Promise<void> => {
+    await AsyncStorage.setItem(KEYS.FULLY_API_ENABLED, JSON.stringify(value));
+  },
+
+  getFullyApiEnabled: async (): Promise<boolean> => {
+    return (await AsyncStorage.getItem(KEYS.FULLY_API_ENABLED)) === 'true';
+  },
+
   getAllowUsbDebugDialog: async (): Promise<boolean> => {
     try {
       const value = await AsyncStorage.getItem(KEYS.ALLOW_USB_DEBUG_DIALOG);
@@ -710,6 +720,7 @@ export const StorageService = {
         KEYS.ALLOW_OVERVIEW,
         KEYS.WEB_NFC_ENABLED,
         KEYS.ALLOW_INTENT_LINKS,
+        KEYS.FULLY_API_ENABLED,
         KEYS.SCREEN_LOCK_COMPAT,
         KEYS.BLOCK_FACTORY_RESET,
         KEYS.DEFAULT_LAUNCHER,
@@ -4542,6 +4553,7 @@ export const StorageService = {
         allowOverview: bool(KEYS.ALLOW_OVERVIEW),
         webNfcEnabled: bool(KEYS.WEB_NFC_ENABLED),
         allowIntentLinks: bool(KEYS.ALLOW_INTENT_LINKS),
+        fullyApiEnabled: bool(KEYS.FULLY_API_ENABLED),
         allowRemoteScreenshot: bool(KEYS.ALLOW_REMOTE_SCREENSHOT),
         defaultLauncher: bool(KEYS.DEFAULT_LAUNCHER),
         screenLockCompat: bool(KEYS.SCREEN_LOCK_COMPAT),
@@ -4884,6 +4896,7 @@ export const StorageService = {
       set(KEYS.ALLOW_OVERVIEW, sec.allowOverview);
       set(KEYS.WEB_NFC_ENABLED, sec.webNfcEnabled);
       set(KEYS.ALLOW_INTENT_LINKS, sec.allowIntentLinks);
+      set(KEYS.FULLY_API_ENABLED, sec.fullyApiEnabled);
       set(KEYS.ALLOW_REMOTE_SCREENSHOT, sec.allowRemoteScreenshot);
       set(KEYS.DEFAULT_LAUNCHER, sec.defaultLauncher);
       set(KEYS.SCREEN_LOCK_COMPAT, sec.screenLockCompat);

@@ -670,6 +670,11 @@
       "recentApps": "• Ou utilisez le sélecteur d'applications récentes",
       "volumeAlt": "• Ou appuyez sur Volume haut/bas {{count}} fois rapidement"
     },
+    "fullyApi": {
+      "title": "Interface JavaScript de Fully Kiosk",
+      "enable": "Laisser la page contrôler l'écran",
+      "hint": "Pour les pages conçues pour Fully Kiosk Browser, comme Immich Kiosk : donne à la page une petite partie de l'interface window.fully, pour contrôler l'économiseur d'écran, l'écran et la luminosité et afficher de courts messages. La page ne peut pas modifier les réglages."
+    },
     "intentLinks": {
       "title": "Liens vers des applications (intent://)",
       "enable": "Ouvrir les liens vers des applications depuis la page",

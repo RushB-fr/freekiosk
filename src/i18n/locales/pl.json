@@ -670,6 +670,11 @@
       "recentApps": "• Lub użyj przełącznika ostatnich aplikacji",
       "volumeAlt": "• Lub szybko naciśnij Głośniej/Ciszej {{count}} razy"
     },
+    "fullyApi": {
+      "title": "Interfejs JavaScript Fully Kiosk",
+      "enable": "Pozwól stronie sterować ekranem",
+      "hint": "Dla stron przygotowanych dla Fully Kiosk Browser, takich jak Immich Kiosk: udostępnia stronie niewielką część interfejsu window.fully, aby mogła sterować wygaszaczem ekranu, ekranem i jasnością oraz wyświetlać krótkie komunikaty. Strona nie może zmieniać ustawień."
+    },
     "intentLinks": {
       "title": "Linki do aplikacji (intent://)",
       "enable": "Otwieraj linki do aplikacji ze strony",

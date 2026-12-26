@@ -15,6 +15,7 @@ import MotionDetector from '../components/MotionDetector';
 import ProximityDetectionModule, { onProximityNear as onProximityNearEvent } from '../utils/ProximityDetectionModule';
 import ExternalAppOverlay, { returnButtonPositionStyle } from '../components/ExternalAppOverlay';
 import { DEFAULT_MULTI_APP_APPEARANCE, MultiAppAppearance, parseMultiAppAppearance } from '../types/multiAppAppearance';
+import type { FullyCommand } from '../utils/fullyApi';
 import { StorageService, toPrintOrigins, clampScreensaverFadeSeconds } from '../utils/storage';
 import { saveSecurePin, saveSecureMqttPassword, saveSecureApiKey, getSecureBasicAuthPassword } from '../utils/secureStorage';
 import KioskModule from '../utils/KioskModule';
@@ -341,6 +342,19 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [disableUserZoom, setDisableUserZoom] = useState<boolean>(false);
   const [webNfcEnabled, setWebNfcEnabled] = useState(false);
   const [allowIntentLinks, setAllowIntentLinks] = useState(false); // #149
+  const [fullyApiEnabled, setFullyApiEnabled] = useState(false);
+  const [screenOn, setScreenOn] = useState(true);
+  // The page called window.fully.turnScreenOff(). Without the right to lock the screen this only
+  // dims it, so until it is woken nothing else may write the brightness. The ref is for effects.
+  const [pageScreenOff, setPageScreenOffState] = useState(false);
+  const pageScreenOffRef = useRef(false);
+  const setPageScreenOff = (off: boolean) => {
+    pageScreenOffRef.current = off;
+    setPageScreenOffState(off);
+  };
+  // The page set the brightness: it is not stored, so a native wake does not bring it back
+  const pageBrightnessRef = useRef(false);
+  const endPageScreenOffRef = useRef<() => Promise<void>>(async () => {});
   const [disableOverscroll, setDisableOverscroll] = useState<boolean>(false);
   const [darkWebViewBackground, setDarkWebViewBackground] = useState<boolean>(false);
   const [pullToRefresh, setPullToRefresh] = useState<boolean>(false);
@@ -632,7 +646,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       // Skip if brightness management is disabled
       if (!brightnessManagementRef.current) return;
       // Skip if scheduled sleep is active (handled separately)
-      if (isScheduledSleep) return;
+      if (isScheduledSleep || pageScreenOffRef.current) return;
       if (!autoBrightnessEnabled) return;
       // Skip when screensaver shows content (URL/video) unless user opted in to dim it
       if (isScreensaverActive && screensaverType !== 'dim' && !screensaverDimContent) return;
@@ -740,6 +754,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         setIsPreCheckingMotion(false);
       }
       clearTimer();
+      setPageScreenOff(false);
       // Restore normal brightness (or restart auto-brightness)
       if (brightnessManagementRef.current) {
         (async () => {
@@ -827,6 +842,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
           setIsScreensaverActive(false);
           resetTimerRef.current();
           KioskModule.turnScreenOn()
+            .then(() => endPageScreenOffRef.current())
             .catch((e: any) => console.warn('[API] turnScreenOn failed:', e));
         },
         onScreenOff: () => {
@@ -837,6 +853,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
         onWake: () => {
           setIsScreensaverActive(false);
           resetTimerRef.current();
+          endPageScreenOffRef.current();
           console.log('[API] Wake');
         },
         onReload: () => {
@@ -1167,6 +1184,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
           const isOn = await KioskModule.isScreenOn();
           console.log('[KioskScreen] Initial screen state:', isOn ? 'ON' : 'OFF');
           ApiService.updateStatus({ screenOn: isOn });
+          setScreenOn(isOn);
         }
       } catch (error) {
         console.error('[KioskScreen] Error checking initial screen state:', error);
@@ -1187,6 +1205,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
           ApiService.updateStatus({
             screenOn: isScreenOn,
           });
+          setScreenOn(isScreenOn);
+          if (isScreenOn) endPageScreenOffRef.current();
 
           // If screen turned on, deactivate screensaver
           if (isScreenOn && isScreensaverActiveRef.current) {
@@ -1433,6 +1453,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     if (autoBrightnessEnabled) return;
     // Don't apply if brightness management is disabled
     if (!brightnessManagementEnabled) return;
+    // A screensaver stopped during scheduled sleep must not light the screen; the wake restores it
+    if (isScheduledSleepRef.current || pageScreenOffRef.current) return;
     
     if (!isScreensaverActive) {
       (async () => {
@@ -1723,6 +1745,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     console.log('[ScreenScheduler] Exiting scheduled sleep — waking screen');
     setIsScheduledSleep(false);
     isScheduledSleepRef.current = false;
+    setPageScreenOff(false);
     ApiService.updateStatus({ scheduledSleep: false });
     DeviceControlService.setScheduledSleep(false);
     resetTimer(); // Restart inactivity timer
@@ -2120,6 +2143,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       setPdfViewerEnabled(savedPdfViewerEnabled);
       setWebNfcEnabled(bool(K.WEB_NFC_ENABLED, false));
       setAllowIntentLinks(bool(K.ALLOW_INTENT_LINKS, false));
+      setFullyApiEnabled(bool(K.FULLY_API_ENABLED, false));
 
       if (savedUrl) setUrl(savedUrl);
       setAutoReload(savedAutoReload);
@@ -2974,6 +2998,9 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       await exitScheduledSleep();
     }
     
+    // Off by the page: a touch wakes it (a scroll without one can come from the page itself)
+    if (event?.isTap && pageScreenOffRef.current) await endPageScreenOffRef.current();
+
     // Toute interaction utilisateur sort du mode surveillance et relance le timer normal
     if (isPreCheckingMotionRef.current) {
       console.log('[KioskScreen] Interaction utilisateur - sortie mode surveillance');
@@ -3089,6 +3116,8 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       await exitScheduledSleep();
     }
     
+    if (pageScreenOffRef.current) await endPageScreenOffRef.current();
+
     // Exit pre-check mode if active
     if (isPreCheckingMotionRef.current) {
       console.log('[KioskScreen] Screensaver tap — exiting motion pre-check');
@@ -3270,6 +3299,68 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     await rampBrightness(() => RNBrightness.getBrightnessLevel(), screensaverBrightness, screensaverFadeMs,
       RNBrightness.setBrightnessLevel);
   };
+
+  // The screen is back on: end the page's turnScreenOff(), and apply again the level the native
+  // wake replaced with the stored one
+  endPageScreenOffRef.current = async () => {
+    if (!pageScreenOffRef.current && !pageBrightnessRef.current) return;
+    setPageScreenOff(false);
+    if (isScheduledSleepRef.current || isScreensaverActiveRef.current || !brightnessManagementRef.current) return;
+    try {
+      if (autoBrightnessEnabled) {
+        await AutoBrightnessModule.startAutoBrightness(autoBrightnessMin, autoBrightnessMax, autoBrightnessInterval, autoBrightnessOffset);
+      } else {
+        await setBrightnessLevel(defaultBrightness);
+      }
+    } catch (error) {
+      console.error('[KioskScreen] Error restoring brightness after the page turned the screen off:', error);
+    }
+  };
+
+  // A command from window.fully in the page. Unlike the REST commands these leave the settings
+  // alone: the screensaver also starts with the automatic one off, a brightness is not stored.
+  const onFullyCommand = useCallback(async (request: FullyCommand) => {
+    // Not over the PIN page or the settings; in scheduled sleep the schedule decides
+    const blocked = !isFocused || isScheduledSleepRef.current;
+    try {
+      switch (request.command) {
+        case 'startScreensaver':
+          if (blocked || pageScreenOffRef.current) return;
+          clearTimer();
+          setIsScreensaverActive(true);
+          break;
+        case 'stopScreensaver':
+          if (!isScreensaverActiveRef.current) return;
+          setIsScreensaverActive(false);
+          resetTimerRef.current();
+          break;
+        case 'setScreenBrightness':
+          if (!brightnessManagementRef.current || autoBrightnessEnabled) return;
+          pageBrightnessRef.current = true;
+          setDefaultBrightness(request.level); // applied by its effect, or by the next wake
+          break;
+        case 'turnScreenOff':
+          if (blocked) return;
+          clearTimer();
+          cancelBrightnessRamp();
+          setPageScreenOff(true);
+          setIsScreensaverActive(false);
+          if (autoBrightnessEnabled) await AutoBrightnessModule.stopAutoBrightness();
+          await KioskModule.turnScreenOff();
+          break;
+        case 'turnScreenOn':
+          if (blocked) return;
+          setIsScreensaverActive(false);
+          isScreensaverActiveRef.current = false;
+          await KioskModule.turnScreenOn();
+          await endPageScreenOffRef.current();
+          resetTimerRef.current();
+          break;
+      }
+    } catch (error) {
+      console.error(`[KioskScreen] window.fully.${request.command} failed:`, error);
+    }
+  }, [isFocused, clearTimer, autoBrightnessEnabled]);
 
   const launchExternalApp = async (packageName: string, tapCount?: number, tapTimeout?: number, mode?: string, buttonPos?: string): Promise<void> => {
     try {
@@ -3653,13 +3744,17 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
     mediaGuard: pauseWebMediaWhenHidden,
     webNfcEnabled,
     allowIntentLinks,
+    fullyApiEnabled,
+    fullyScreenOn: screenOn && !pageScreenOff && !isScheduledSleep,
+    fullyBrightness: defaultBrightness,
+    onFullyCommand,
     webNfcPaused: !isFocused || isScreensaverActive || isScheduledSleep,
   }), [autoReload, hideErrorUrl, alwaysLoadFromNetwork, disableOverscroll, darkWebViewBackground, pullToRefresh, silentPrintWindowPrint,
     keyboardMode, onJsExecuted, webViewBackButtonEnabled, urlFilterEnabled, urlFilterMode,
     urlFilterList, urlFilterShowFeedback, pdfViewerEnabled, windowPrintEnabled, printPaperSize,
     silentPrintEnabled, escPosWidthDots, escPosCut, escPosFeedLines, printOrigins, zoomLevel, zoomMode,
     disableUserZoom, customUserAgent, basicAuthCredential, handleWebViewRenderProcessGone, pauseWebMediaWhenHidden,
-    webNfcEnabled, allowIntentLinks, isFocused, isScreensaverActive, isScheduledSleep]);
+    webNfcEnabled, allowIntentLinks, fullyApiEnabled, screenOn, pageScreenOff, defaultBrightness, onFullyCommand, isFocused, isScreensaverActive, isScheduledSleep]);
 
   // Latest callbacks for the kept tiles' handlers, which are created once per tile.
   const keptTileCallbacksRef = useRef({ onUserInteraction, markUserInteraction });
@@ -3943,7 +4038,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       )}
 
       {/* Screensaver overlay - dim mode uses black/transparent based on brightness; URL/video modes render content */}
-      {isScreensaverActive && screensaverEnabled && (
+      {isScreensaverActive && (
         <TouchableOpacity
           style={[
             styles.screensaverOverlay,
