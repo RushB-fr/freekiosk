@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- ⚡ **Camera motion detection needs about half the CPU in a lit room.** The camera ran at up to 30 frames per second, although only one photo per second is compared. It now runs at 10, with photos of about 640x480 instead of the largest size. On an Amazon Fire the load of the whole device with the screensaver on dropped from about two CPU cores to one; in a dark room the camera had already slowed down by itself.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23

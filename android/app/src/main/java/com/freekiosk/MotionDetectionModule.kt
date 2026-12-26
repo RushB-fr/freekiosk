@@ -65,8 +65,10 @@ class MotionDetectionModule(reactContext: ReactApplicationContext) : ReactContex
                 }
 
                 // Load and resize image for performance
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(imagePath, bounds)
                 val options = BitmapFactory.Options().apply {
-                    inSampleSize = 4 // Reduce to 1/4 size (was 1/8 - too aggressive)
+                    inSampleSize = sampleSizeFor(maxOf(bounds.outWidth, bounds.outHeight))
                     inPreferredConfig = Bitmap.Config.RGB_565 // Use less memory
                 }
                 val currentBitmap = BitmapFactory.decodeFile(imagePath, options)
@@ -167,7 +169,7 @@ class MotionDetectionModule(reactContext: ReactApplicationContext) : ReactContex
         val width = previous.width
         val height = previous.height
         // Sample every 4 pixels - images are already downscaled so we need thorough sampling
-        // With inSampleSize=4, a 4000x3000 image becomes ~1000x750, sampled every 4px = ~47K samples
+        // A 640x480 photo is decoded to 320x240, sampled every 4px = 4800 samples
         val sampleSize = 4
 
         var differences = 0
@@ -309,6 +311,16 @@ class MotionDetectionModule(reactContext: ReactApplicationContext) : ReactContex
 
     companion object {
         /**
+         * 1/4 for a large photo, less for a small one, so that the decoded frame keeps a long
+         * side of 320 or more: the face model takes 128x128.
+         */
+        internal fun sampleSizeFor(longSide: Int): Int = when {
+            longSide >= 1280 -> 4
+            longSide >= 640 -> 2
+            else -> 1
+        }
+
+        /**
          * Clockwise turn that makes a photo with this EXIF orientation upright, leaving out the
          * mirroring (the detector does not care about left and right). A mirrored front camera
          * photo is tagged TRANSPOSE or TRANSVERSE, and those need the opposite turn to the one
@@ -322,10 +334,9 @@ class MotionDetectionModule(reactContext: ReactApplicationContext) : ReactContex
             else -> 0
         }
 
-        // NOTE: fixed values, tune on real devices. The frame is already decoded at
-        // inSampleSize=4 (1/4 of the capture), so FACE_MAX_SIDE only caps it further; on the
-        // Camera2 fallback (~1280x960 capture) detection runs on ~320x240. More range would need
-        // decoding the file at a smaller inSampleSize for the face check.
+        // NOTE: fixed values, tune on real devices. The frame is already decoded smaller
+        // (sampleSizeFor), so FACE_MAX_SIDE only caps it further: detection runs on ~320x240, from
+        // the 640x480 photo as well as from the Camera2 fallback (~1280x960 capture).
         private const val FACE_MAX_SIDE = 640
         private const val FACE_WINDOW_MS = 10_000L
         // From a first test (7 frames): faces scored 0.87-0.93 at 29-37% of the frame width,

@@ -1,6 +1,6 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { View, StyleSheet, AppState } from 'react-native';
-import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
+import { Camera, useCameraDevice, useCameraPermission, type CameraDeviceFormat } from 'react-native-vision-camera';
 import MotionDetectionModule from '../utils/MotionDetectionModule';
 import { httpServer } from '../utils/HttpServerModule';
 
@@ -32,6 +32,25 @@ const RECOVERY_DELAYS = [2000, 5000, 15000, 30000, 60000];
 const RECOVERY_RETURN_DELAY = 500; // after the app comes back to the foreground
 const RECOVERY_REOPEN_PAUSE = 500; // camera held inactive between the close and the reopen
 
+// The frames are compared at about 320x240 and the face model takes 128x128: no need for more
+const PHOTO_PIXELS = 640 * 480;
+// The camera streams between two photos, and that is what costs CPU: on an Amazon Fire (KFTRWI) the
+// camera service takes 112 % of a core at 30 fps and 38 % at 10 fps, whatever the resolution
+const CAMERA_FPS = 10;
+
+/** The format whose photo size is closest to PHOTO_PIXELS, undefined (camera default) without formats. */
+export const pickPhotoFormat = (formats: CameraDeviceFormat[] = []): CameraDeviceFormat | undefined => {
+  const distance = (f: CameraDeviceFormat) => Math.abs(f.photoWidth * f.photoHeight - PHOTO_PIXELS);
+  return formats.reduce<CameraDeviceFormat | undefined>(
+    (best, f) => (!best || distance(f) < distance(best) ? f : best),
+    undefined
+  );
+};
+
+/** CAMERA_FPS within what the format can do: outside of it the camera session throws. */
+export const pickFps = (format?: CameraDeviceFormat): number | undefined =>
+  format && Math.min(Math.max(CAMERA_FPS, format.minFps), format.maxFps);
+
 // Seuils de sensibilité : ratio de pixels qui doivent changer
 const SENSITIVITY_THRESHOLDS = {
   low: 0.15,    // 15% de changement
@@ -50,6 +69,7 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
 }) => {
   const device = useCameraDevice(cameraPosition);
   const { hasPermission } = useCameraPermission();
+  const format = useMemo(() => pickPhotoFormat(device?.formats), [device]);
   const cameraRef = useRef<Camera>(null);
   const lastMotionTime = useRef<number>(0);
   const detectionInterval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -505,6 +525,8 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
         device={device}
         isActive={isCameraActive}
         photo={true}
+        format={format}
+        fps={pickFps(format)}
         // The face check needs the photo upright. 'device' reads the accelerometer, which reports
         // nothing for a tablet leaning back on a stand, and then stays at portrait; the screen
         // rotation is what a kiosk is mounted by.
