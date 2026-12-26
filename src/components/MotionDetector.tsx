@@ -1,6 +1,6 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { View, StyleSheet, AppState } from 'react-native';
-import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
+import { Camera, useCameraDevice, useCameraPermission, type CameraDeviceFormat } from 'react-native-vision-camera';
 import MotionDetectionModule from '../utils/MotionDetectionModule';
 import { httpServer } from '../utils/HttpServerModule';
 
@@ -32,6 +32,25 @@ const RECOVERY_DELAYS = [2000, 5000, 15000, 30000, 60000];
 const RECOVERY_RETURN_DELAY = 500; // after the app comes back to the foreground
 const RECOVERY_REOPEN_PAUSE = 500; // camera held inactive between the close and the reopen
 
+// The frames are compared at about 320x240 and the face model takes 128x128: no need for more
+const PHOTO_PIXELS = 640 * 480;
+// The camera streams between two photos, and that is what costs CPU: on an Amazon Fire (KFTRWI) the
+// camera service takes 112 % of a core at 30 fps and 38 % at 10 fps, whatever the resolution
+const CAMERA_FPS = 10;
+
+/** The format whose photo size is closest to PHOTO_PIXELS, undefined (camera default) without formats. */
+export const pickPhotoFormat = (formats: CameraDeviceFormat[] = []): CameraDeviceFormat | undefined => {
+  const distance = (f: CameraDeviceFormat) => Math.abs(f.photoWidth * f.photoHeight - PHOTO_PIXELS);
+  return formats.reduce<CameraDeviceFormat | undefined>(
+    (best, f) => (!best || distance(f) < distance(best) ? f : best),
+    undefined
+  );
+};
+
+/** CAMERA_FPS within what the format can do: outside of it the camera session throws. */
+export const pickFps = (format?: CameraDeviceFormat): number | undefined =>
+  format && Math.min(Math.max(CAMERA_FPS, format.minFps), format.maxFps);
+
 // Seuils de sensibilité : ratio de pixels qui doivent changer
 const SENSITIVITY_THRESHOLDS = {
   low: 0.15,    // 15% de changement
@@ -50,6 +69,7 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
 }) => {
   const device = useCameraDevice(cameraPosition);
   const { hasPermission } = useCameraPermission();
+  const format = useMemo(() => pickPhotoFormat(device?.formats), [device]);
   const cameraRef = useRef<Camera>(null);
   const lastMotionTime = useRef<number>(0);
   const detectionInterval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -89,6 +109,14 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
   // (e.g. MediaTek LEGACY front-only cameras where CameraValidator rejects the device)
   const [useCamera2Fallback, setUseCamera2Fallback] = useState(false);
   const camera2CheckDone = useRef<boolean>(false);
+
+  // One frame per second taken natively, instead of a camera that streams between two photos:
+  // less than half the CPU. Only where the hardware level promises control over each single frame;
+  // the others keep vision-camera.
+  const singleFrames = device?.hardwareLevel === 'full';
+  const withoutCameraView = singleFrames || useCamera2Fallback;
+  const frameFailures = useRef<number>(0);
+  const nextFrameAt = useRef<number>(0); // after a failure, see RECOVERY_DELAYS
 
   // Track mounted state
   useEffect(() => {
@@ -171,7 +199,12 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
     captureCount.current = 0;
     // Reset native module
     MotionDetectionModule?.reset().catch(() => {});
-  }, []);
+    if (singleFrames) {
+      frameFailures.current = 0;
+      nextFrameAt.current = 0;
+      MotionDetectionModule?.releaseCamera().catch(() => {});
+    }
+  }, [singleFrames]);
 
   // Reopen a lost camera. Only runs in the foreground (a background app must not take the
   // camera from the app the person just opened) and repeats until onStarted clears the loss.
@@ -225,20 +258,35 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
     return () => subscription.remove();
   }, [scheduleRecovery]);
 
-  // Camera2 fallback capture — uses Camera2 API via HttpServerModule
+  // Single frames: another app gets the camera as soon as it is in front
+  useEffect(() => {
+    if (!singleFrames) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      frameFailures.current = 0;
+      nextFrameAt.current = 0;
+      warmupFrames.current = 0;
+      if (state !== 'active') MotionDetectionModule?.releaseCamera().catch(() => {});
+    });
+    return () => subscription.remove();
+  }, [singleFrames]);
+
+  // Capture without a camera view: a single frame, or the Camera2 fallback via HttpServerModule
   const captureAndCompareCamera2 = useCallback(async () => {
     if (!isMounted.current || !enabled || isCapturing.current) {
+      return;
+    }
+    if (singleFrames && (AppState.currentState !== 'active' || Date.now() < nextFrameAt.current)) {
       return;
     }
 
     isCapturing.current = true;
 
     try {
-      const photoPath = await httpServer.captureCamera2Photo(cameraPosition, 50);
+      const photoPath = singleFrames ? null : await httpServer.captureCamera2Photo(cameraPosition, 50);
 
       if (!isMounted.current || !enabled) return;
 
-      if (!photoPath) {
+      if (!photoPath && !singleFrames) {
         console.warn('[MotionDetection] Camera2 fallback: capture returned null');
         return;
       }
@@ -251,11 +299,16 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
         warmupFrames.current += 1;
         console.log(`[MotionDetection] Camera2 warmup frame ${warmupFrames.current}/${WARMUP_FRAMES}`);
       }
-      const hasMotion = await MotionDetectionModule.compareImages(
-        photoPath,
-        SENSITIVITY_THRESHOLDS[sensitivity],
-        requireFace && !isWarmup
-      );
+      const threshold = SENSITIVITY_THRESHOLDS[sensitivity];
+      const checkFace = requireFace && !isWarmup;
+      const hasMotion = photoPath
+        ? await MotionDetectionModule.compareImages(photoPath, threshold, checkFace)
+        : await MotionDetectionModule.compareFrame(cameraPosition, threshold, checkFace);
+      if (frameFailures.current > 0) {
+        console.log(`[MotionDetection] Camera is back (${cameraPosition})`);
+        frameFailures.current = 0;
+        onStatusChange?.('active');
+      }
       if (isWarmup) return;
 
       if (captureCount.current % 10 === 0) {
@@ -265,7 +318,7 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
       if (!isMounted.current || !enabled) return;
 
       if (hasMotion) {
-        console.log('[MotionDetection] Camera2 fallback: Motion detected!');
+        console.log('[MotionDetection] Camera2: Motion detected!');
         const now = Date.now();
         if (now - lastMotionTime.current > THROTTLE_INTERVAL) {
           lastMotionTime.current = now;
@@ -276,10 +329,18 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
       if (error?.message) {
         console.warn(`[MotionDetection] Camera2 capture error: ${error.message}`);
       }
+      // Another app, or a photo over the REST API, has the camera: wait before taking it back (#301)
+      if (singleFrames && isMounted.current && enabled) {
+        const wait = RECOVERY_DELAYS[Math.min(frameFailures.current, RECOVERY_DELAYS.length - 1)];
+        nextFrameAt.current = Date.now() + wait;
+        warmupFrames.current = 0;
+        if (frameFailures.current === 0) onStatusChange?.('error');
+        frameFailures.current += 1;
+      }
     } finally {
       isCapturing.current = false;
     }
-  }, [enabled, sensitivity, requireFace, cameraPosition]);
+  }, [enabled, sensitivity, requireFace, cameraPosition, singleFrames, onStatusChange]);
 
   const captureAndCompare = useCallback(async () => {
     // Guard against multiple concurrent captures and unmounted state
@@ -360,11 +421,11 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
     }
   }, [enabled, sensitivity, requireFace, isCameraReady]);
 
-  // Start detection in Camera2 fallback mode
+  // Start detection without a camera view (single frames or Camera2 fallback)
   const startCamera2Detection = useCallback(() => {
     stopDetection();
 
-    console.log('[MotionDetection] Starting Camera2 fallback detection');
+    console.log(`[MotionDetection] Starting Camera2 detection (${singleFrames ? 'single frames' : 'fallback'})`);
     onStatusChange?.('active');
 
     // Slightly longer delay for Camera2 — first capture includes camera open time
@@ -376,9 +437,9 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
         if (isMounted.current && enabled) {
           captureAndCompareCamera2();
         }
-      }, CAMERA2_CAPTURE_INTERVAL);
-    }, CAMERA_READY_DELAY);
-  }, [stopDetection, captureAndCompareCamera2, enabled, onStatusChange]);
+      }, singleFrames ? CAPTURE_INTERVAL : CAMERA2_CAPTURE_INTERVAL);
+    }, singleFrames ? 0 : CAMERA_READY_DELAY);
+  }, [stopDetection, captureAndCompareCamera2, enabled, singleFrames, onStatusChange]);
 
   const startDetection = useCallback(() => {
     stopDetection();
@@ -396,21 +457,21 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
     }, CAMERA_READY_DELAY);
   }, [stopDetection, captureAndCompare, enabled, isCameraReady]);
 
-  // Camera2 fallback detection lifecycle
+  // Lifecycle without a camera view
   useEffect(() => {
-    if (useCamera2Fallback && enabled && hasPermission) {
+    if (withoutCameraView && enabled && hasPermission) {
       startCamera2Detection();
     }
     return () => {
-      if (useCamera2Fallback) {
+      if (withoutCameraView) {
         stopDetection();
       }
     };
-  }, [useCamera2Fallback, enabled, hasPermission, startCamera2Detection, stopDetection]);
+  }, [withoutCameraView, enabled, hasPermission, startCamera2Detection, stopDetection]);
 
   // Vision-camera lifecycle (original)
   useEffect(() => {
-    if (enabled && hasPermission && device && !useCamera2Fallback) {
+    if (enabled && hasPermission && device && !withoutCameraView) {
       wantActive.current = true;
       setIsCameraActive(true);
     } else {
@@ -419,29 +480,29 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
       clearRecovery();
       setIsCameraActive(false);
       setIsCameraReady(false);
-      if (!useCamera2Fallback) {
+      if (!withoutCameraView) {
         stopDetection();
       }
     }
 
     return () => {
-      if (!useCamera2Fallback) {
+      if (!withoutCameraView) {
         stopDetection();
       }
     };
-  }, [enabled, hasPermission, device, useCamera2Fallback, stopDetection, clearRecovery]);
+  }, [enabled, hasPermission, device, withoutCameraView, stopDetection, clearRecovery]);
 
   // Start detection only when camera is ready (vision-camera mode)
   useEffect(() => {
-    if (isCameraReady && enabled && hasPermission && !useCamera2Fallback) {
+    if (isCameraReady && enabled && hasPermission && !withoutCameraView) {
       startDetection();
     }
     return () => {
-      if (!useCamera2Fallback) {
+      if (!withoutCameraView) {
         stopDetection();
       }
     };
-  }, [isCameraReady, enabled, hasPermission, useCamera2Fallback, startDetection, stopDetection]);
+  }, [isCameraReady, enabled, hasPermission, withoutCameraView, startDetection, stopDetection]);
 
   const handleCameraInitialized = useCallback(() => {
     if (isMounted.current) {
@@ -479,16 +540,16 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
 
   // Check if camera is available and notify status
   useEffect(() => {
-    if (!device && enabled && !useCamera2Fallback) {
+    if (!device && enabled && !withoutCameraView) {
       console.warn(`[MotionDetection] No ${cameraPosition} camera available on this device`);
       onStatusChange?.('no-camera');
     } else if (!enabled) {
       onStatusChange?.('idle');
     }
-  }, [device, enabled, cameraPosition, useCamera2Fallback, onStatusChange]);
+  }, [device, enabled, cameraPosition, withoutCameraView, onStatusChange]);
 
-  // Camera2 fallback mode — no vision-camera component needed, just run detection
-  if (useCamera2Fallback && enabled && hasPermission) {
+  // Single frames or Camera2 fallback — no vision-camera component needed, just run detection
+  if (withoutCameraView && enabled && hasPermission) {
     // Return an empty View — Camera2 captures are done via native module, no UI component needed
     return <View style={styles.container} pointerEvents="none" />;
   }
@@ -505,6 +566,8 @@ const MotionDetector: React.FC<MotionDetectorProps> = ({
         device={device}
         isActive={isCameraActive}
         photo={true}
+        format={format}
+        fps={pickFps(format)}
         // The face check needs the photo upright. 'device' reads the accelerometer, which reports
         // nothing for a tablet leaning back on a stand, and then stays at portrait; the screen
         // rotation is what a kiosk is mounted by.

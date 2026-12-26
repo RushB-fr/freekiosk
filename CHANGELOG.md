@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- ⚡ **Camera motion detection needs far less CPU.** The camera ran at up to 30 frames per second, although only one photo per second is compared, and its load follows the frame rate. On cameras with full hardware support (Camera2 level `FULL`) FreeKiosk now takes one single small frame per second and lets the camera rest in between; on the others the camera runs at 10 frames per second, with photos of about 640x480. On an Amazon Fire the camera service went from 112 % of a CPU core at 30 frames per second to 17 % with single frames.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23
