@@ -188,6 +188,7 @@ A JSON object published periodically (default: every 30 seconds) containing all 
     "motionDetected": false
   },
   "displayMode": "webview",
+  "foregroundApp": "com.freekiosk",
   "images": {
     "screenshotEnabled": true,
     "screenshotAuto": false,
@@ -201,6 +202,11 @@ A JSON object published periodically (default: every 30 seconds) containing all 
 
 > 💡 The `images` block is only present when MQTT image publishing is available (see
 > [Images (Screenshot & Camera)](#-images-screenshot--camera)).
+
+> 💡 `foregroundApp` is the package of the app in front. It is `null` until FreeKiosk has Android's
+> Usage Access: grant it in the Android settings (Usage access > FreeKiosk) or with
+> `adb shell appops set com.freekiosk GET_USAGE_STATS allow`. Opening another app does not trigger a
+> publish, the new value comes with the next status update.
 
 
 
@@ -247,7 +253,7 @@ switches read their value from the [state](#state) topic `.../state` through the
 template shown; numbers, switches, buttons and texts send commands to their own `.../set/...`
 topic.
 
-#### Sensors (17)
+#### Sensors (18)
 
 
 
@@ -264,6 +270,7 @@ topic.
 | **Storage Free** | `storage_free` | `storage.availableMB` | - | MB |
 | **Current URL** | `current_url` | `webview.currentUrl` | - | - |
 | **Display Mode** *(next release, not in 2.1.0)* | `display_mode` | `displayMode` (`webview`, `external_app` or `media_player`) | - | - |
+| **Foreground App** *(next release)* | `foreground_app` | `foregroundApp` (package name, needs Usage Access) | - | - |
 | **Volume** | `volume` | `audio.volume` | - | % |
 | **Manufacturer** | `device_manufacturer` | `device.manufacturer` | - | - |
 | **Model** | `device_model` | `device.model` | - | - |
@@ -406,8 +413,8 @@ They share the same topic, so both show the same picture.
 > These are still images, not a video stream. A capture takes ~1-2 s for the camera
 > (sensor warm-up), so intervals below 5 s are rejected and repeated requests within 2 s are ignored.
 
-**Total: 50 entities** auto-discovered in Home Assistant (17 sensors, 6 binary sensors,
-2 numbers, 4 switches, 15 buttons, 6 texts; 49 in 2.1.0, which has no Display Mode sensor),
+**Total: 51 entities** auto-discovered in Home Assistant (18 sensors, 6 binary sensors,
+2 numbers, 4 switches, 15 buttons, 6 texts; 49 in 2.1.0, without Display Mode and Foreground App),
 plus up to 13 image entities when screenshot and camera publishing are enabled: 5 for the
 screenshot (image, camera, capture button, auto-publish switch, interval number), 3 per camera
 present (image, camera, capture button) and the shared camera auto-publish switch and interval

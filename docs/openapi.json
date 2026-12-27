@@ -3830,6 +3830,12 @@
             },
             "additionalProperties": true
           },
+          "foregroundApp": {
+            "type": "string",
+            "nullable": true,
+            "description": "Package of the app in front. Null without Android's Usage Access",
+            "example": "com.android.chrome"
+          },
           "device": {
             "$ref": "#/components/schemas/DeviceInfo"
           },
