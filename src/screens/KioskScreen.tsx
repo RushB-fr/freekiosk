@@ -2102,6 +2102,15 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedStatusBarTheme = (str(K.STATUS_BAR_THEME) === 'light' ? 'light' : 'dark') as 'dark' | 'light';
       const savedDashboardNavButtonSize = num(K.DASHBOARD_NAV_BUTTON_SIZE, 18);
 
+      // #535: the password has to be known before the page renders, for the same reason as
+      // the PDF flag below. A first request without it gets a 401 that nothing retries.
+      const savedBasicAuthUsername = str(K.HTTP_BASIC_AUTH_USERNAME) ?? '';
+      // Without a username the password is never sent (see basicAuthCredential), and a
+      // Keystore read is slow on cheap devices and throws on broken ones (#258).
+      const savedBasicAuthPassword = savedBasicAuthUsername ? await getSecureBasicAuthPassword() : '';
+      setBasicAuthUsername(savedBasicAuthUsername);
+      setBasicAuthPassword(savedBasicAuthPassword);
+
       // #239: this MUST be applied before the URL. It drives allowFileAccess,
       // allowFileAccessFromFileURLs, allowUniversalAccessFromFileURLs and the file://*
       // entry of originWhitelist. It used to be read 200 lines below, past five awaits,
@@ -2400,13 +2409,6 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       // Load Custom User Agent
       const savedCustomUserAgent = str(K.CUSTOM_USER_AGENT) ?? '';
       setCustomUserAgent(savedCustomUserAgent);
-
-      const savedBasicAuthUsername = str(K.HTTP_BASIC_AUTH_USERNAME) ?? '';
-      // Without a username the password is never sent (see basicAuthCredential), and a
-      // Keystore read is slow on cheap devices and throws on broken ones (#258).
-      const savedBasicAuthPassword = savedBasicAuthUsername ? await getSecureBasicAuthPassword() : '';
-      setBasicAuthUsername(savedBasicAuthUsername);
-      setBasicAuthPassword(savedBasicAuthPassword);
       
       // Load Media Player settings
       if (savedDisplayMode === 'media_player') {

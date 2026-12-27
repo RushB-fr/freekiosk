@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A page behind HTTP Basic Auth loads at startup (#535).** The username and password set in **Settings > General** are now read before the page is shown. Before, the first request could go out without them, the server answered 401 and the page stayed on its error until the settings were saved again.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23
