@@ -86,4 +86,33 @@ describe('KioskScreen startup and the Basic Auth password', () => {
     await mount();
     expect(basicAuthReads()).toBe(1);
   });
+
+  // #535: the server answers 401 to a first request sent without the credential.
+  it('does not load the page before the password is read', async () => {
+    await store.setItem(K.HTTP_BASIC_AUTH_USERNAME, 'kiosk');
+    let resolveRead: (value: unknown) => void = () => {};
+    const read = Keychain.getGenericPassword as jest.Mock;
+    const original = read.getMockImplementation()!;
+    read.mockImplementation((options?: { service?: string }) =>
+      options?.service === BASIC_AUTH_SERVICE
+        ? new Promise(resolve => { resolveRead = resolve; })
+        : original(options),
+    );
+
+    // Not mount(): it waits for loadSettings(), which is waiting for the read.
+    act(() => { renderer = TestRenderer.create(React.createElement(KioskScreen, { navigation })); });
+    act(() => { listeners.focus?.forEach(cb => { cb(); }); });
+    for (let i = 0; i < 20; i++) { await act(async () => {}); }
+    const page = () => renderer.root.findAll(
+      (node: any) => node.type === 'View' && node.props.source?.uri === 'https://example.com',
+    );
+    expect(page()).toHaveLength(0);
+
+    await act(async () => { resolveRead({ username: 'kiosk', password: 'secret' }); });
+    for (let i = 0; i < 20; i++) { await act(async () => {}); }
+
+    expect(page()).toHaveLength(1);
+    expect(page()[0].props.basicAuthCredential).toEqual({ username: 'kiosk', password: 'secret' });
+    read.mockImplementation(original);
+  });
 });
