@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 📱 **The app in front is reported in the status.** `GET /api/status` and the MQTT state now carry `foregroundApp`, the package of the app in front (for example `com.android.chrome`), and Home Assistant gets a "Foreground App" sensor. `displayMode` only tells the configured mode, not which app is open. Needs Android's Usage Access, without it the value is `null`.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23

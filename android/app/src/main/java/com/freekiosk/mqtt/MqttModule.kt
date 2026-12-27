@@ -670,6 +670,9 @@ class MqttModule(private val reactContext: ReactApplicationContext) :
         status.put("displayMode", com.freekiosk.VolumePolicy.readAsyncStorageValue(
             reactContext, "@kiosk_display_mode", "webview"))
 
+        // Package of the app in front; null without Usage Access
+        status.put("foregroundApp", com.freekiosk.ForegroundApp.packageName(reactContext) ?: JSONObject.NULL)
+
         // Device
         val deviceStatus = JSONObject().apply {
             put("ip", getLocalIpAddress())

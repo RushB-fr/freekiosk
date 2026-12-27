@@ -467,6 +467,9 @@ class HttpServerModule(private val reactContext: ReactApplicationContext) :
         // webview.currentUrl is the saved URL in every mode, so it cannot tell them apart.
         status.put("displayMode", com.freekiosk.VolumePolicy.readAsyncStorageValue(
             reactContext, "@kiosk_display_mode", "webview"))
+
+        // Package of the app in front; null without Usage Access
+        status.put("foregroundApp", com.freekiosk.ForegroundApp.packageName(reactContext) ?: JSONObject.NULL)
         
         // Device
         val deviceStatus = JSONObject().apply {

@@ -96,6 +96,7 @@ Returns complete device status in one call.
     "screen": { "on": true, "brightness": 75, "screensaverActive": false },
     "webview": { "currentUrl": "http://...", "canGoBack": false, "loading": false },
     "displayMode": "webview",
+    "foregroundApp": "com.freekiosk",
     "device": { "ip": "192.168.1.50", "hostname": "freekiosk", "version": "2.1.0", "isDeviceOwner": true, "kioskMode": true, "manufacturer": "samsung", "model": "SM-T510", "androidVersion": "11", "apiLevel": 30, "processor": "qcom", "deviceName": "gta3xl", "product": "gta3xlwifixx", "uptime": 86400, "androidId": "a1b2c3d4e5f60718", "serialNumber": "R52N1234567" },
     "wifi": { "connected": true, "ssid": "Home", "rssi": -45, "ip": "192.168.1.50" },
     "sensors": { "light": 150.5, "proximity": 5, "accelerometer": {...} },
@@ -108,6 +109,11 @@ Returns complete device status in one call.
   "timestamp": 1704672000
 }
 ```
+
+`foregroundApp` is the package of the app in front, for example `com.android.chrome`, and `com.freekiosk`
+while FreeKiosk itself is in front. It is the app that was opened last, so it stays the same while the
+screen is off. It is `null` until FreeKiosk has Android's Usage Access: grant it in the Android settings
+(Usage access > FreeKiosk) or with `adb shell appops set com.freekiosk GET_USAGE_STATS allow`.
 
 
 
