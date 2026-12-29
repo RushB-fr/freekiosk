@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Wykrywaj ruch kamerą bez przerwy (większe zużycie baterii). Bez tego ruch jest wykrywany tylko podczas wygaszacza ekranu.",
       "haInfo": "Urządzenia są automatycznie wykrywane w Home Assistant przez MQTT Discovery. Upewnij się, że integracja MQTT w HA jest skonfigurowana.",
       "passwordNotSavedTitle": "Hasło nie zostało zapisane",
-      "passwordNotSavedMessage": "Nie udało się zapisać hasła MQTT w bezpiecznej pamięci tego urządzenia, więc broker odrzuci połączenie. Zdarza się to w oprogramowaniu, w którym Android Keystore jest uszkodzony. Pole zostało wyczyszczone, aby nie pokazywało hasła, które nigdy nie zostało zapisane.",
+      "passwordNotSavedMessage": "Nie udało się zapisać hasła MQTT w bezpiecznej pamięci tego urządzenia, więc broker odrzuci połączenie. Zdarza się to w oprogramowaniu, w którym Android Keystore jest uszkodzony.",
       "discoveryReconnectMessage": "Encje Home Assistant są publikowane przy łączeniu. Połączyć ponownie teraz, aby zastosować tę zmianę?",
       "cameraPermissionTitle": "Wymagane uprawnienie do kamery",
       "cameraPermissionMessage": "FreeKiosk potrzebuje dostępu do kamery, aby publikować zdjęcia z kamery przez MQTT.",

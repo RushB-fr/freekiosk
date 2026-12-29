@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Chạy phát hiện chuyển động bằng camera liên tục (tốn pin hơn). Nếu không bật, chỉ phát hiện chuyển động khi bảo vệ màn hình đang chạy.",
       "haInfo": "Thiết bị tự động được phát hiện trong Home Assistant qua MQTT Discovery. Hãy đảm bảo tích hợp MQTT trong HA đã được cấu hình.",
       "passwordNotSavedTitle": "Không lưu được mật khẩu",
-      "passwordNotSavedMessage": "Không thể ghi mật khẩu MQTT vào bộ nhớ bảo mật của thiết bị này, nên broker sẽ từ chối kết nối. Tình trạng này xảy ra trên các firmware có Android Keystore bị hỏng. Ô mật khẩu đã được xóa để không hiển thị một mật khẩu chưa từng được lưu.",
+      "passwordNotSavedMessage": "Không thể ghi mật khẩu MQTT vào bộ nhớ bảo mật của thiết bị này, nên broker sẽ từ chối kết nối. Tình trạng này xảy ra trên các firmware có Android Keystore bị hỏng.",
       "discoveryReconnectMessage": "Các thực thể Home Assistant được gửi khi kết nối. Kết nối lại ngay để áp dụng thay đổi này?",
       "cameraPermissionTitle": "Cần quyền truy cập camera",
       "cameraPermissionMessage": "FreeKiosk cần quyền truy cập camera để gửi ảnh chụp từ camera qua MQTT.",

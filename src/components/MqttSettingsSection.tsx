@@ -21,7 +21,7 @@ import Icon from './Icon';
 import { useThemedStyles, type ThemeTokens } from '../theme';
 import { StorageService } from '../utils/storage';
 import { mqttClient } from '../utils/MqttModule';
-import { getSecureMqttPassword, saveSecureMqttPassword } from '../utils/secureStorage';
+import { getSecureMqttPassword, saveSecureMqttPassword, saveMqttPasswordUnprotected } from '../utils/secureStorage';
 import { ApiService } from '../utils/ApiService';
 import KioskModule from '../utils/KioskModule';
 import { askPermissions } from '../utils/runtimePermissions';
@@ -41,6 +41,9 @@ export const MqttSettingsSection: React.FC<MqttSettingsSectionProps> = ({
   const [port, setPort] = useState('1883');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  // Typed since finishPassword() last ran, null when nothing was
+  const typedPassword = useRef<string | null>(null);
+  const passwordFinished = useRef<Promise<boolean>>(Promise.resolve(true));
   const [clientId, setClientId] = useState('');
   const [baseTopic, setBaseTopic] = useState('freekiosk');
   const [discoveryPrefix, setDiscoveryPrefix] = useState('homeassistant');
@@ -221,6 +224,7 @@ export const MqttSettingsSection: React.FC<MqttSettingsSectionProps> = ({
   };
 
   const handleConnect = async () => {
+    if (!await finishPassword()) return;
     setIsLoading(true);
     setConnectionError(null);
     try {
@@ -309,21 +313,48 @@ export const MqttSettingsSection: React.FC<MqttSettingsSectionProps> = ({
     onSettingsChanged?.();
   };
 
+  // The password has to be readable to be sent, so storing it outside the Keystore is weaker.
+  // That is the user's decision.
+  const askToStoreUnprotected = () => new Promise<boolean>(resolve => {
+    Alert.alert(
+      t('components.mqtt.passwordNotSavedTitle'),
+      `${t('components.mqtt.passwordNotSavedMessage')}\n\n${t('screens.settingsMain.basicAuthUnprotectedMessage')}`,
+      [
+        { text: t('screens.settingsMain.basicAuthUnprotectedDecline'), style: 'cancel', onPress: () => resolve(false) },
+        { text: t('screens.settingsMain.basicAuthUnprotectedAccept'), onPress: () => resolve(true) },
+      ],
+      { cancelable: false },
+    );
+  });
+
   const handlePasswordChange = async (value: string) => {
     setPassword(value);
-    // The return value used to be thrown away. When secure storage fails (#258) nothing
-    // was written, yet the field kept showing what had just been typed, so the password
-    // looked saved until the screen was reloaded and the broker answered NOT_AUTHORIZED.
-    const saved = await saveSecureMqttPassword(value);
-    if (!saved && value) {
-      Alert.alert(
-        t('components.mqtt.passwordNotSavedTitle'),
-        t('components.mqtt.passwordNotSavedMessage'),
-      );
-      setPassword('');
-    }
+    typedPassword.current = value;
+    // A failure is dealt with in finishPassword(), not in the middle of typing.
+    await saveSecureMqttPassword(value);
     onSettingsChanged?.();
   };
+
+  /**
+   * Runs when the user is done typing: the field lost the focus, Connect was tapped (which does
+   * not take the focus away) or the screen is left. When secure storage fails (#258) the field
+   * must not keep showing a password that is stored nowhere. Resolves to false when it was dropped.
+   */
+  const finishPassword = (): Promise<boolean> => {
+    passwordFinished.current = passwordFinished.current.then(async () => {
+      const value = typedPassword.current;
+      typedPassword.current = null;
+      if (!value || await saveSecureMqttPassword(value)) return true;
+      if (await askToStoreUnprotected() && await saveMqttPasswordUnprotected(value)) return true;
+      setPassword('');
+      return false;
+    });
+    return passwordFinished.current;
+  };
+
+  // Leaving the screen does not always blur the field first.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => { finishPassword(); }, []);
 
   const handleClientIdChange = async (value: string) => {
     setClientId(value);
@@ -662,6 +693,7 @@ export const MqttSettingsSection: React.FC<MqttSettingsSectionProps> = ({
             label={t('components.mqtt.password')}
             value={password}
             onChangeText={handlePasswordChange}
+            onBlur={finishPassword}
             placeholder={t('components.mqtt.leaveEmptyIfNotRequired')}
             secureTextEntry
             icon="lock"

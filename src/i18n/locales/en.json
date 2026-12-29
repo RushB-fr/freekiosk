@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Run camera-based motion detection continuously (higher battery usage). Without this, motion is only detected during screensaver.",
       "haInfo": "Devices auto-discover in Home Assistant via MQTT Discovery. Ensure your HA MQTT integration is configured.",
       "passwordNotSavedTitle": "Password not saved",
-      "passwordNotSavedMessage": "The MQTT password could not be written to secure storage on this device, so the broker will refuse the connection. This happens on firmwares whose Android Keystore is broken. The field is cleared so it does not show a password that was never stored.",
+      "passwordNotSavedMessage": "The MQTT password could not be written to secure storage on this device, so the broker will refuse the connection. This happens on firmwares whose Android Keystore is broken.",
       "discoveryReconnectMessage": "Home Assistant entities are published when connecting. Reconnect now to apply this change?",
       "cameraPermissionTitle": "Camera Permission Required",
       "cameraPermissionMessage": "FreeKiosk needs camera access to publish camera snapshots over MQTT.",

@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Esegue di continuo il rilevamento del movimento con la fotocamera (maggiore consumo di batteria). Senza questa opzione, il movimento viene rilevato solo durante il salvaschermo.",
       "haInfo": "I dispositivi vengono rilevati automaticamente in Home Assistant tramite MQTT Discovery. Assicurati che l'integrazione MQTT di HA sia configurata.",
       "passwordNotSavedTitle": "Password non salvata",
-      "passwordNotSavedMessage": "Non è stato possibile scrivere la password MQTT nell'archivio sicuro di questo dispositivo, quindi il broker rifiuterà la connessione. Succede sui firmware con Android Keystore difettoso. Il campo viene svuotato per non mostrare una password che non è mai stata salvata.",
+      "passwordNotSavedMessage": "Non è stato possibile scrivere la password MQTT nell'archivio sicuro di questo dispositivo, quindi il broker rifiuterà la connessione. Succede sui firmware con Android Keystore difettoso.",
       "discoveryReconnectMessage": "Le entità di Home Assistant vengono pubblicate al momento della connessione. Riconnettere ora per applicare questa modifica?",
       "cameraPermissionTitle": "Autorizzazione fotocamera necessaria",
       "cameraPermissionMessage": "FreeKiosk ha bisogno di accedere alla fotocamera per pubblicare le istantanee via MQTT.",

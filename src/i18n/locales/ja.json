@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "カメラによる動体検知を継続して実行します（バッテリーの消費が増えます）。無効の場合、動きはスクリーンセーバーの動作中にしか検知されません。",
       "haInfo": "端末は MQTT ディスカバリーにより、Home Assistant で自動的に検出されます。Home Assistant の MQTT 連携が設定されていることを確認してください。",
       "passwordNotSavedTitle": "パスワードが保存されていません",
-      "passwordNotSavedMessage": "この端末の安全なストレージに MQTT のパスワードを書き込めなかったため、ブローカーは接続を拒否します。これは、Android Keystore が壊れているファームウェアで起こります。保存されなかったパスワードが表示されたままにならないよう、入力欄は消去されました。",
+      "passwordNotSavedMessage": "この端末の安全なストレージに MQTT のパスワードを書き込めなかったため、ブローカーは接続を拒否します。これは、Android Keystore が壊れているファームウェアで起こります。",
       "discoveryReconnectMessage": "Home Assistant のエンティティは、接続時に公開されます。この変更を反映するため、今すぐ再接続しますか？",
       "cameraPermissionTitle": "カメラの権限が必要です",
       "cameraPermissionMessage": "MQTT でカメラのスナップショットを公開するには、FreeKiosk がカメラにアクセスできる必要があります。",
