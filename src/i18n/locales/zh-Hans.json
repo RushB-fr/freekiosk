@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "持续运行基于摄像头的动作检测（耗电量更高）。否则，仅在屏幕保护程序期间检测动作。",
       "haInfo": "设备会通过 MQTT Discovery 在 Home Assistant 中被自动发现。请确保已配置 HA 的 MQTT 集成。",
       "passwordNotSavedTitle": "密码未保存",
-      "passwordNotSavedMessage": "无法将 MQTT 密码写入此设备的安全存储，因此代理将拒绝连接。这种情况出现在 Android Keystore 损坏的固件上。该字段已清空，以免显示从未存储过的密码。",
+      "passwordNotSavedMessage": "无法将 MQTT 密码写入此设备的安全存储，因此代理将拒绝连接。这种情况出现在 Android Keystore 损坏的固件上。",
       "discoveryReconnectMessage": "Home Assistant 实体在连接时发布。是否立即重新连接以应用此更改？",
       "cameraPermissionTitle": "需要摄像头权限",
       "cameraPermissionMessage": "FreeKiosk 需要摄像头访问权限才能通过 MQTT 发布摄像头快照。",
@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "此版本的 FreeKiosk 无法读取自己文件夹之外的文件。请将文件复制到设备上的 Android/data/com.freekiosk/files/，或使用“选择本地 HTML 文件”选择它。",
       "passwordNotSavedTitle": "密码未保存",
       "basicAuthNotSavedMessage": "无法将 HTTP Basic Auth 密码写入此设备的安全存储。此界面上的其他设置均已保存。这种情况出现在 Android Keystore 损坏的固件上。",
+      "basicAuthUnprotectedMessage": "FreeKiosk 可以改为将密码保存在其私有存储中。密码在那里不会加密：其他应用无法读取，但拥有此设备 root 权限的人可以读取。",
+      "basicAuthUnprotectedDecline": "不保存",
+      "basicAuthUnprotectedAccept": "不加密保存",
       "downloadProgress": "{{percent}}%（{{done}} / {{total}} MB）",
       "downloadWait": {
         "pending": "正在等待 Android 开始下载…",

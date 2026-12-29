@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Camerabewegingsdetectie continu uitvoeren (hoger batterijverbruik). Zonder deze optie wordt beweging alleen gedetecteerd tijdens de schermbeveiliging.",
       "haInfo": "Apparaten worden automatisch gevonden in Home Assistant via MQTT Discovery. Zorg dat je HA MQTT-integratie is geconfigureerd.",
       "passwordNotSavedTitle": "Wachtwoord niet opgeslagen",
-      "passwordNotSavedMessage": "Het MQTT-wachtwoord kon niet naar de beveiligde opslag van dit apparaat worden geschreven, waardoor de broker de verbinding weigert. Dit gebeurt bij firmware met een defecte Android Keystore. Het veld is leeggemaakt zodat er geen wachtwoord wordt getoond dat nooit is opgeslagen.",
+      "passwordNotSavedMessage": "Het MQTT-wachtwoord kon niet naar de beveiligde opslag van dit apparaat worden geschreven, waardoor de broker de verbinding weigert. Dit gebeurt bij firmware met een defecte Android Keystore.",
       "discoveryReconnectMessage": "Home Assistant-entiteiten worden gepubliceerd bij het verbinden. Nu opnieuw verbinden om deze wijziging toe te passen?",
       "cameraPermissionTitle": "Cameramachtiging vereist",
       "cameraPermissionMessage": "FreeKiosk heeft toegang tot de camera nodig om camerabeelden via MQTT te publiceren.",
@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "Deze versie van FreeKiosk kan geen bestanden buiten zijn eigen map lezen. Kopieer het bestand naar Android/data/com.freekiosk/files/ op het apparaat of kies het met 'Kies een lokaal HTML-bestand'.",
       "passwordNotSavedTitle": "Wachtwoord niet opgeslagen",
       "basicAuthNotSavedMessage": "Het HTTP Basic Auth-wachtwoord kon niet worden opgeslagen in de beveiligde opslag van dit apparaat. Alle andere instellingen op dit scherm zijn opgeslagen. Dit gebeurt op firmware waarvan de Android Keystore defect is.",
+      "basicAuthUnprotectedMessage": "FreeKiosk kan het wachtwoord in plaats daarvan in zijn privéopslag bewaren. Daar is het niet versleuteld: andere apps kunnen het niet lezen, maar iemand met roottoegang tot dit apparaat wel.",
+      "basicAuthUnprotectedDecline": "Niet opslaan",
+      "basicAuthUnprotectedAccept": "Onversleuteld opslaan",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Wachten tot Android de download start…",

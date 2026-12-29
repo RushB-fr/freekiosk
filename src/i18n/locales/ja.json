@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "カメラによる動体検知を継続して実行します（バッテリーの消費が増えます）。無効の場合、動きはスクリーンセーバーの動作中にしか検知されません。",
       "haInfo": "端末は MQTT ディスカバリーにより、Home Assistant で自動的に検出されます。Home Assistant の MQTT 連携が設定されていることを確認してください。",
       "passwordNotSavedTitle": "パスワードが保存されていません",
-      "passwordNotSavedMessage": "この端末の安全なストレージに MQTT のパスワードを書き込めなかったため、ブローカーは接続を拒否します。これは、Android Keystore が壊れているファームウェアで起こります。保存されなかったパスワードが表示されたままにならないよう、入力欄は消去されました。",
+      "passwordNotSavedMessage": "この端末の安全なストレージに MQTT のパスワードを書き込めなかったため、ブローカーは接続を拒否します。これは、Android Keystore が壊れているファームウェアで起こります。",
       "discoveryReconnectMessage": "Home Assistant のエンティティは、接続時に公開されます。この変更を反映するため、今すぐ再接続しますか？",
       "cameraPermissionTitle": "カメラの権限が必要です",
       "cameraPermissionMessage": "MQTT でカメラのスナップショットを公開するには、FreeKiosk がカメラにアクセスできる必要があります。",
@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "このバージョンの FreeKiosk は、専用のフォルダーの外にあるファイルを読み取れません。ファイルを端末の Android/data/com.freekiosk/files/ にコピーするか、「ローカルの HTML ファイルを選択」で選んでください。",
       "passwordNotSavedTitle": "パスワードが保存されていません",
       "basicAuthNotSavedMessage": "この端末の安全なストレージに、HTTP Basic 認証のパスワードを書き込めませんでした。この画面のほかの設定は、すべて保存されました。これは、Android Keystore が壊れているファームウェアで起こります。",
+      "basicAuthUnprotectedMessage": "代わりに、FreeKiosk の専用ストレージにパスワードを保存できます。そこでは暗号化されません。ほかのアプリからは読み取れませんが、この端末の root 権限を持つ人は読み取れます。",
+      "basicAuthUnprotectedDecline": "保存しない",
+      "basicAuthUnprotectedAccept": "暗号化せずに保存",
       "downloadProgress": "{{percent}}%（{{done}} / {{total}} MB）",
       "downloadWait": {
         "pending": "Android がダウンロードを開始するのを待っています…",

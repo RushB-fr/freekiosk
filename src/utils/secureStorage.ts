@@ -11,6 +11,11 @@ const API_KEY_SERVICE = 'freekiosk_api_key';
 const MQTT_PASSWORD_SERVICE = 'freekiosk_mqtt_password';
 const WIFI_PASSWORD_SERVICE_PREFIX = 'freekiosk_wifi_password:';
 const BASIC_AUTH_PASSWORD_SERVICE = 'freekiosk_basic_auth_password';
+// Written only after the user agreed to it, on a device whose Keystore cannot hold the
+// password. Unlike the PIN fallback below, these are readable: the password has to be sent
+// to the website or the broker. They stay in the app's private storage.
+const BASIC_AUTH_UNPROTECTED_KEY = '@kiosk_http_basic_auth_password_unprotected';
+const MQTT_UNPROTECTED_KEY = '@kiosk_mqtt_password_unprotected';
 const CLOUD_CREDENTIALS_SERVICE = 'freekiosk_cloud';
 const LEGACY_API_KEY = '@kiosk_rest_api_key'; // Legacy AsyncStorage key for migration
 const ATTEMPTS_KEY = '@kiosk_pin_attempts';
@@ -821,103 +826,162 @@ async function clearLegacyApiKey(): Promise<void> {
 }
 
 // ============================================
-// MQTT PASSWORD SECURE STORAGE
+// Passwords that have to be readable (MQTT, HTTP Basic Auth)
 // ============================================
 
+interface PasswordSlot {
+  service: string;
+  username: string;
+  unprotectedKey: string;
+  label: string;
+}
+
+const MQTT_PASSWORD: PasswordSlot = {
+  service: MQTT_PASSWORD_SERVICE,
+  username: 'mqtt_password',
+  unprotectedKey: MQTT_UNPROTECTED_KEY,
+  label: 'MQTT password',
+};
+
+const BASIC_AUTH_PASSWORD: PasswordSlot = {
+  service: BASIC_AUTH_PASSWORD_SERVICE,
+  username: 'basic_auth_password',
+  unprotectedKey: BASIC_AUTH_UNPROTECTED_KEY,
+  label: 'basic auth password',
+};
+
+const pendingWrites = new Map<string, Promise<unknown>>();
+
 /**
- * Save MQTT password securely in Keychain
+ * One write at a time per password. The MQTT field saves on every keystroke, and a save that
+ * read back what the next one wrote would take a working Keystore for a broken one.
  */
-export async function saveSecureMqttPassword(password: string): Promise<boolean> {
-  try {
+function inOrder<T>(slot: PasswordSlot, write: () => Promise<T>): Promise<T> {
+  const result = (pendingWrites.get(slot.service) ?? Promise.resolve()).then(write);
+  pendingWrites.set(slot.service, result.catch(() => undefined));
+  return result;
+}
+
+function savePassword(slot: PasswordSlot, password: string): Promise<boolean> {
+  return inOrder(slot, async () => {
     if (!password || password.trim() === '') {
-      await clearSecureMqttPassword();
+      await removePassword(slot);
       return true;
     }
-
-    await Keychain.setGenericPassword(
-      'mqtt_password',
-      password,
-      {
-        service: MQTT_PASSWORD_SERVICE,
+    try {
+      await Keychain.setGenericPassword(slot.username, password, {
+        service: slot.service,
         accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
+      });
+      // Some firmwares report success and keep nothing (#200)
+      const saved = await Keychain.getGenericPassword({ service: slot.service });
+      if (saved && saved.password === password) {
+        await AsyncStorage.removeItem(slot.unprotectedKey);
+        return true;
       }
-    );
+      console.error(`[SecureStorage] Keychain did not keep the ${slot.label}`);
+    } catch (error) {
+      console.error(`[SecureStorage] Error saving ${slot.label}:`, error);
+    }
+    try {
+      if ((await AsyncStorage.getItem(slot.unprotectedKey)) !== null) {
+        return await writeUnprotected(slot, password);
+      }
+    } catch (error) {
+      console.error(`[SecureStorage] Error reading the unprotected ${slot.label}:`, error);
+    }
+    return false;
+  });
+}
 
-    console.log('[SecureStorage] MQTT password saved to Keychain');
+async function writeUnprotected(slot: PasswordSlot, password: string): Promise<boolean> {
+  try {
+    await AsyncStorage.setItem(slot.unprotectedKey, password);
     return true;
   } catch (error) {
-    console.error('[SecureStorage] Error saving MQTT password:', error);
+    console.error(`[SecureStorage] Error saving the unprotected ${slot.label}:`, error);
     return false;
   }
 }
 
-/**
- * Get MQTT password from secure storage
- */
-export async function getSecureMqttPassword(): Promise<string> {
+async function readPassword(slot: PasswordSlot): Promise<string> {
   try {
-    const credentials = await Keychain.getGenericPassword({ service: MQTT_PASSWORD_SERVICE });
-
-    if (credentials && credentials.password) {
-      return credentials.password;
-    }
-
-    return '';
+    // First, because it only exists while the Keystore does not hold the current password
+    const unprotected = await AsyncStorage.getItem(slot.unprotectedKey);
+    if (unprotected) return unprotected;
+    const credentials = await Keychain.getGenericPassword({ service: slot.service });
+    return credentials ? credentials.password : '';
   } catch (error) {
-    console.error('[SecureStorage] Error getting MQTT password:', error);
+    console.error(`[SecureStorage] Error getting ${slot.label}:`, error);
     return '';
   }
 }
 
-/**
- * Clear MQTT password from secure storage
- */
-export async function clearSecureMqttPassword(): Promise<void> {
+async function removePassword(slot: PasswordSlot): Promise<void> {
   try {
-    await Keychain.resetGenericPassword({ service: MQTT_PASSWORD_SERVICE });
-    console.log('[SecureStorage] MQTT password cleared');
+    await AsyncStorage.removeItem(slot.unprotectedKey);
+    await Keychain.resetGenericPassword({ service: slot.service });
   } catch (error) {
-    console.error('[SecureStorage] Error clearing MQTT password:', error);
+    console.error(`[SecureStorage] Error clearing ${slot.label}:`, error);
   }
+}
+
+// ============================================
+// MQTT PASSWORD SECURE STORAGE
+// ============================================
+
+/**
+ * Returns false when the Keystore did not keep the password (#200, #258). The caller can then
+ * ask the user about saveMqttPasswordUnprotected(). Once they agreed, later changes go to the
+ * same place without asking again.
+ */
+export function saveSecureMqttPassword(password: string): Promise<boolean> {
+  return savePassword(MQTT_PASSWORD, password);
+}
+
+/**
+ * Keep the password readable in the app's private storage. Only call this after
+ * saveSecureMqttPassword() returned false and the user agreed.
+ */
+export function saveMqttPasswordUnprotected(password: string): Promise<boolean> {
+  return inOrder(MQTT_PASSWORD, () => writeUnprotected(MQTT_PASSWORD, password));
+}
+
+export function getSecureMqttPassword(): Promise<string> {
+  return readPassword(MQTT_PASSWORD);
+}
+
+export function clearSecureMqttPassword(): Promise<void> {
+  return inOrder(MQTT_PASSWORD, () => removePassword(MQTT_PASSWORD));
 }
 
 // ============================================
 // HTTP Basic Auth Password
 // ============================================
 
-export async function saveSecureBasicAuthPassword(password: string): Promise<boolean> {
-  try {
-    if (!password || password.trim() === '') {
-      await clearSecureBasicAuthPassword();
-      return true;
-    }
-    await Keychain.setGenericPassword('basic_auth_password', password, {
-      service: BASIC_AUTH_PASSWORD_SERVICE,
-      accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED,
-    });
-    return true;
-  } catch (error) {
-    console.error('[SecureStorage] Error saving basic auth password:', error);
-    return false;
-  }
+/**
+ * Returns false when the Keystore did not keep the password (#200, #258). The caller can then
+ * ask the user about saveBasicAuthPasswordUnprotected(). Once they agreed, later changes go to the
+ * same place without asking again.
+ */
+export function saveSecureBasicAuthPassword(password: string): Promise<boolean> {
+  return savePassword(BASIC_AUTH_PASSWORD, password);
 }
 
-export async function getSecureBasicAuthPassword(): Promise<string> {
-  try {
-    const credentials = await Keychain.getGenericPassword({ service: BASIC_AUTH_PASSWORD_SERVICE });
-    return credentials ? credentials.password : '';
-  } catch (error) {
-    console.error('[SecureStorage] Error getting basic auth password:', error);
-    return '';
-  }
+/**
+ * Keep the password readable in the app's private storage. Only call this after
+ * saveSecureBasicAuthPassword() returned false and the user agreed.
+ */
+export function saveBasicAuthPasswordUnprotected(password: string): Promise<boolean> {
+  return inOrder(BASIC_AUTH_PASSWORD, () => writeUnprotected(BASIC_AUTH_PASSWORD, password));
 }
 
-export async function clearSecureBasicAuthPassword(): Promise<void> {
-  try {
-    await Keychain.resetGenericPassword({ service: BASIC_AUTH_PASSWORD_SERVICE });
-  } catch (error) {
-    console.error('[SecureStorage] Error clearing basic auth password:', error);
-  }
+export function getSecureBasicAuthPassword(): Promise<string> {
+  return readPassword(BASIC_AUTH_PASSWORD);
+}
+
+export function clearSecureBasicAuthPassword(): Promise<void> {
+  return inOrder(BASIC_AUTH_PASSWORD, () => removePassword(BASIC_AUTH_PASSWORD));
 }
 
 // ============================================

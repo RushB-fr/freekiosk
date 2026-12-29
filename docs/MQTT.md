@@ -955,7 +955,7 @@ entities:
 | **Clean Session** | Yes (no persistent subscriptions) |
 | **Keep Alive** | 30 seconds |
 | **Thread Safety** | MQTT callbacks are dispatched to the main thread via `Handler(Looper.getMainLooper())` |
-| **Password Storage** | Encrypted in Android Keychain (same as REST API key) |
+| **Password Storage** | Encrypted in Android Keychain (same as REST API key). If the Keystore of the device is broken, FreeKiosk asks before keeping it unencrypted in its private storage |
 | **TTS & Toast** | Handled natively in the MQTT module (no JS round-trip) |
 | **Image Publishing** | Off by default. Captured and published natively, JPEG payloads on `.../image/*`, QoS 0, **retained**. Readable by anyone with subscribe rights on the topic, and in clear text unless the broker port is 8883 (see the caution in [Images](#-images-screenshot--camera)) |
 

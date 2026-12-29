@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Executar a detecção de movimento pela câmera continuamente (maior consumo de bateria). Sem isto, o movimento só é detectado durante o protetor de tela.",
       "haInfo": "Os dispositivos são descobertos automaticamente no Home Assistant via MQTT Discovery. Verifique se a integração MQTT do seu HA está configurada.",
       "passwordNotSavedTitle": "Senha não salva",
-      "passwordNotSavedMessage": "Não foi possível gravar a senha do MQTT no armazenamento seguro deste dispositivo, então o broker vai recusar a conexão. Isso acontece em firmwares com o Android Keystore com defeito. O campo foi limpo para não mostrar uma senha que nunca foi armazenada.",
+      "passwordNotSavedMessage": "Não foi possível gravar a senha do MQTT no armazenamento seguro deste dispositivo, então o broker vai recusar a conexão. Isso acontece em firmwares com o Android Keystore com defeito.",
       "discoveryReconnectMessage": "As entidades do Home Assistant são publicadas ao conectar. Reconectar agora para aplicar esta alteração?",
       "cameraPermissionTitle": "Permissão de câmera necessária",
       "cameraPermissionMessage": "O FreeKiosk precisa de acesso à câmera para publicar fotos da câmera via MQTT.",
@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "Esta versão do FreeKiosk não consegue ler arquivos fora da sua própria pasta. Copie o arquivo para Android/data/com.freekiosk/files/ no dispositivo ou escolha-o com \"Escolher um arquivo HTML local\".",
       "passwordNotSavedTitle": "Senha não salva",
       "basicAuthNotSavedMessage": "Não foi possível gravar a senha do HTTP Basic Auth no armazenamento seguro deste dispositivo. Todas as outras configurações desta tela foram salvas. Isso acontece em firmwares com o Android Keystore com defeito.",
+      "basicAuthUnprotectedMessage": "O FreeKiosk pode guardar a senha em seu armazenamento privado. Lá ela não é criptografada: outros aplicativos não conseguem lê-la, mas alguém com acesso root a este dispositivo consegue.",
+      "basicAuthUnprotectedDecline": "Não salvar",
+      "basicAuthUnprotectedAccept": "Salvar sem criptografia",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Aguardando o Android iniciar o download…",

@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Run camera-based motion detection continuously (higher battery usage). Without this, motion is only detected during screensaver.",
       "haInfo": "Devices auto-discover in Home Assistant via MQTT Discovery. Ensure your HA MQTT integration is configured.",
       "passwordNotSavedTitle": "Password not saved",
-      "passwordNotSavedMessage": "The MQTT password could not be written to secure storage on this device, so the broker will refuse the connection. This happens on firmwares whose Android Keystore is broken. The field is cleared so it does not show a password that was never stored.",
+      "passwordNotSavedMessage": "The MQTT password could not be written to secure storage on this device, so the broker will refuse the connection. This happens on firmwares whose Android Keystore is broken.",
       "discoveryReconnectMessage": "Home Assistant entities are published when connecting. Reconnect now to apply this change?",
       "cameraPermissionTitle": "Camera Permission Required",
       "cameraPermissionMessage": "FreeKiosk needs camera access to publish camera snapshots over MQTT.",
@@ -1666,6 +1666,9 @@
       "allFilesUnavailableMessage": "This version of FreeKiosk cannot read files outside its own folder. Copy the file to Android/data/com.freekiosk/files/ on the device, or choose it with \"Choose a local HTML file\".",
       "passwordNotSavedTitle": "Password not saved",
       "basicAuthNotSavedMessage": "The HTTP Basic Auth password could not be written to secure storage on this device. Every other setting on this screen was saved. This happens on firmwares whose Android Keystore is broken.",
+      "basicAuthUnprotectedMessage": "FreeKiosk can keep the password in its private storage instead. It is not encrypted there: other apps cannot read it, but someone with root access to this device can.",
+      "basicAuthUnprotectedDecline": "Do not save",
+      "basicAuthUnprotectedAccept": "Save unencrypted",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Waiting for Android to start the download…",

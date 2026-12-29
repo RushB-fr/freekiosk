@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Esegue di continuo il rilevamento del movimento con la fotocamera (maggiore consumo di batteria). Senza questa opzione, il movimento viene rilevato solo durante il salvaschermo.",
       "haInfo": "I dispositivi vengono rilevati automaticamente in Home Assistant tramite MQTT Discovery. Assicurati che l'integrazione MQTT di HA sia configurata.",
       "passwordNotSavedTitle": "Password non salvata",
-      "passwordNotSavedMessage": "Non è stato possibile scrivere la password MQTT nell'archivio sicuro di questo dispositivo, quindi il broker rifiuterà la connessione. Succede sui firmware con Android Keystore difettoso. Il campo viene svuotato per non mostrare una password che non è mai stata salvata.",
+      "passwordNotSavedMessage": "Non è stato possibile scrivere la password MQTT nell'archivio sicuro di questo dispositivo, quindi il broker rifiuterà la connessione. Succede sui firmware con Android Keystore difettoso.",
       "discoveryReconnectMessage": "Le entità di Home Assistant vengono pubblicate al momento della connessione. Riconnettere ora per applicare questa modifica?",
       "cameraPermissionTitle": "Autorizzazione fotocamera necessaria",
       "cameraPermissionMessage": "FreeKiosk ha bisogno di accedere alla fotocamera per pubblicare le istantanee via MQTT.",
@@ -1667,6 +1667,9 @@
       "allFilesUnavailableMessage": "Questa versione di FreeKiosk non può leggere file fuori dalla propria cartella. Copia il file in Android/data/com.freekiosk/files/ sul dispositivo, oppure scegli il file con «Scegli un file HTML locale».",
       "passwordNotSavedTitle": "Password non salvata",
       "basicAuthNotSavedMessage": "Non è stato possibile scrivere la password HTTP Basic Auth nell'archivio sicuro di questo dispositivo. Tutte le altre impostazioni di questa schermata sono state salvate. Succede su firmware con Android Keystore difettoso.",
+      "basicAuthUnprotectedMessage": "FreeKiosk può conservare la password nella propria memoria privata. Lì non è cifrata: le altre app non possono leggerla, ma chi ha accesso root a questo dispositivo sì.",
+      "basicAuthUnprotectedDecline": "Non salvare",
+      "basicAuthUnprotectedAccept": "Salva senza cifratura",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "In attesa che Android avvii il download…",

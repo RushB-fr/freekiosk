@@ -991,7 +991,7 @@
       "motionAlwaysOnHint": "Wykrywaj ruch kamerą bez przerwy (większe zużycie baterii). Bez tego ruch jest wykrywany tylko podczas wygaszacza ekranu.",
       "haInfo": "Urządzenia są automatycznie wykrywane w Home Assistant przez MQTT Discovery. Upewnij się, że integracja MQTT w HA jest skonfigurowana.",
       "passwordNotSavedTitle": "Hasło nie zostało zapisane",
-      "passwordNotSavedMessage": "Nie udało się zapisać hasła MQTT w bezpiecznej pamięci tego urządzenia, więc broker odrzuci połączenie. Zdarza się to w oprogramowaniu, w którym Android Keystore jest uszkodzony. Pole zostało wyczyszczone, aby nie pokazywało hasła, które nigdy nie zostało zapisane.",
+      "passwordNotSavedMessage": "Nie udało się zapisać hasła MQTT w bezpiecznej pamięci tego urządzenia, więc broker odrzuci połączenie. Zdarza się to w oprogramowaniu, w którym Android Keystore jest uszkodzony.",
       "discoveryReconnectMessage": "Encje Home Assistant są publikowane przy łączeniu. Połączyć ponownie teraz, aby zastosować tę zmianę?",
       "cameraPermissionTitle": "Wymagane uprawnienie do kamery",
       "cameraPermissionMessage": "FreeKiosk potrzebuje dostępu do kamery, aby publikować zdjęcia z kamery przez MQTT.",
@@ -1668,6 +1668,9 @@
       "allFilesUnavailableMessage": "Ta wersja FreeKiosk nie może odczytywać plików spoza własnego folderu. Skopiuj plik do Android/data/com.freekiosk/files/ na urządzeniu lub wybierz go przez „Wybierz lokalny plik HTML”.",
       "passwordNotSavedTitle": "Hasło nie zostało zapisane",
       "basicAuthNotSavedMessage": "Nie udało się zapisać hasła HTTP Basic Auth w bezpiecznej pamięci tego urządzenia. Wszystkie pozostałe ustawienia na tym ekranie zostały zapisane. Zdarza się to w oprogramowaniu, w którym Android Keystore jest uszkodzony.",
+      "basicAuthUnprotectedMessage": "FreeKiosk może zamiast tego przechować hasło w swojej prywatnej pamięci. Nie jest tam szyfrowane: inne aplikacje nie mogą go odczytać, ale osoba z dostępem root do tego urządzenia może.",
+      "basicAuthUnprotectedDecline": "Nie zapisuj",
+      "basicAuthUnprotectedAccept": "Zapisz bez szyfrowania",
       "downloadProgress": "{{percent}}% ({{done}} / {{total}} MB)",
       "downloadWait": {
         "pending": "Oczekiwanie, aż Android rozpocznie pobieranie…",
