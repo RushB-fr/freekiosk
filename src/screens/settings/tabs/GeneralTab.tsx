@@ -22,6 +22,7 @@ import {
 import { ManagedApp } from '../../../types/managedApps';
 import { MultiAppAppearance } from '../../../types/multiAppAppearance';
 import MultiAppAppearanceSection from '../../../components/settings/MultiAppAppearanceSection';
+import NotificationBadgesSection from '../../../components/settings/NotificationBadgesSection';
 import type { HomeButtonPosition } from '../../../utils/multiAppHomeButton';
 import Icon from '../../../components/Icon';
 import { Spacing, useTheme, useThemedStyles, useAppThemeSetting, type ThemeTokens } from '../../../theme';
@@ -989,6 +990,9 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
               )}
             </SettingsSection>
           )}
+
+          {/* Notification count badges on the home grid tiles (#428) */}
+          {externalAppMode === 'multi' && <NotificationBadgesSection />}
 
           {/* Managed Apps for Single App mode (optional, for background/accessibility features) */}
           {externalAppMode === 'single' && (

@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk darf noch nicht über anderen Apps einblenden, daher kann die Taste nicht angezeigt werden. Erteilen Sie unten die Overlay-Berechtigung.",
       "positionHint": "Bildschirmecke, in der die Home-Taste erscheint. Wählen Sie eine andere Ecke als die der Taste zur Rückkehr in die Einstellungen, falls diese sichtbar ist."
     },
+    "notificationBadges": {
+      "title": "Benachrichtigungs-Badges",
+      "enable": "Benachrichtigungs-Badges auf App-Kacheln anzeigen",
+      "enableHint": "Zeigt auf jeder Kachel des Startbildschirms eine rote Zahl, wie ein Handy-Launcher: verpasste Anrufe auf der Telefon-Kachel, ungelesene Nachrichten bei Messages oder Viber und so weiter für jede App im Raster. Gezählt werden die Benachrichtigungen, die die Apps senden, auch bei gesperrter Benachrichtigungsleiste. Benötigt Benachrichtigungszugriff; gelesen werden nur der App-Name und die Anzahl, nie der Inhalt.",
+      "accessGranted": "Benachrichtigungszugriff ist erteilt: Die Badges sind aktiv.",
+      "accessConnecting": "Benachrichtigungszugriff ist erteilt. Android verbindet FreeKiosk noch mit den Benachrichtigungen; die Badges erscheinen gleich.",
+      "accessMissing": "FreeKiosk hat noch keinen Benachrichtigungszugriff, daher kann kein Badge angezeigt werden. Erteile ihn über die Schaltfläche unten oder per ADB. Ab Android 13 braucht ein per APK installiertes FreeKiosk eventuell zuerst „Eingeschränkte Einstellungen zulassen“ in seinen App-Infos.",
+      "openAccess": "Benachrichtigungszugriff öffnen"
+    },
     "appMode": {
       "title": "App-Modus",
       "single": "Einzelne App",

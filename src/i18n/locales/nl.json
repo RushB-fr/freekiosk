@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk mag nog niet boven andere apps tonen, dus de knop kan niet verschijnen. Geef hieronder de overlay-toestemming.",
       "positionHint": "Hoek van het scherm waar de Home-knop verschijnt. Kies een andere hoek dan die van de knop om naar de instellingen terug te keren als die zichtbaar is."
     },
+    "notificationBadges": {
+      "title": "Meldingsbadges",
+      "enable": "Meldingsbadges tonen op app-tegels",
+      "enableHint": "Toont een rood getal op elke tegel van het startscherm, zoals een telefoonlauncher: gemiste oproepen op de Telefoon-tegel, ongelezen berichten bij Berichten of Viber, en zo verder voor elke app in het raster. Telt de meldingen die de apps plaatsen, ook als het meldingenpaneel vergrendeld is. Heeft toegang tot meldingen nodig; alleen de app-naam en het aantal worden gelezen, nooit de inhoud.",
+      "accessGranted": "Toegang tot meldingen is verleend: de badges zijn actief.",
+      "accessConnecting": "Toegang tot meldingen is verleend. Android verbindt FreeKiosk nog met de meldingen; de badges verschijnen zo.",
+      "accessMissing": "FreeKiosk heeft nog geen toegang tot meldingen, dus er kan geen badge worden getoond. Verleen die met de knop hieronder of via ADB. Vanaf Android 13 heeft een via APK geïnstalleerde FreeKiosk mogelijk eerst 'Beperkte instellingen toestaan' nodig in de app-info.",
+      "openAccess": "Toegang tot meldingen openen"
+    },
     "appMode": {
       "title": "App-modus",
       "single": "Eén app",

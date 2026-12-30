@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk 尚未获得在其他应用上层显示的权限，因此无法显示该按钮。请在下方授予悬浮窗权限。",
       "positionHint": "主屏幕按钮显示在屏幕的哪个角。如果返回设置按钮可见，请选择与它不同的角。"
     },
+    "notificationBadges": {
+      "title": "通知角标",
+      "enable": "在应用图标上显示通知角标",
+      "enableHint": "像手机启动器一样，在主屏幕的每个图标上显示红色数字：电话图标上显示未接来电，信息或 Viber 上显示未读消息，网格中的任何应用都一样。统计应用发布的通知，即使通知栏已锁定也有效。需要通知访问权限；只读取应用名称和数量，从不读取内容。",
+      "accessGranted": "已授予通知访问权限：角标已生效。",
+      "accessConnecting": "已授予通知访问权限。Android 仍在将 FreeKiosk 连接到通知，角标稍后出现。",
+      "accessMissing": "FreeKiosk 尚无通知访问权限，因此无法显示角标。请使用下方按钮或通过 ADB 授予。在 Android 13 及更高版本上，通过 APK 安装的 FreeKiosk 可能需要先在应用信息中“允许受限设置”。",
+      "openAccess": "打开通知访问权限"
+    },
     "appMode": {
       "title": "应用模式",
       "single": "单应用",
