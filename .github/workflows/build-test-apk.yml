@@ -1,0 +1,55 @@
+# Test build for a fork: Actions > "Build test APK" > Run workflow.
+# The APK is signed with the repository's debug keystore (the release fallback in
+# android/app/build.gradle), so it cannot be installed over the official FreeKiosk:
+# uninstall that first, or use a spare device.
+name: Build test APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The GitHub runner already has the Android SDK (ANDROID_HOME); Gradle installs the
+      # platform and build tools it needs. setup-android@v3 failed here asking for the old
+      # 'tools' package, so it is not used.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: JS tests for the badges
+        run: npx jest __tests__/NotificationBadges.test.ts __tests__/LocalesParity.test.ts
+
+      # android/gradle.properties is not in git (only the template is): without it Gradle ran
+      # with a 512 MB heap and ran out of memory. ARM ABIs only, enough for phones and faster.
+      - name: Create gradle.properties
+        working-directory: android
+        run: |
+          cp gradle.properties.template gradle.properties
+          echo "reactNativeArchitectures=arm64-v8a,armeabi-v7a" >> gradle.properties
+          cat gradle.properties
+
+      - name: Kotlin unit tests and release APK
+        working-directory: android
+        run: ./gradlew :app:testReleaseUnitTest --tests "com.freekiosk.NotificationBadgesTest" :app:assembleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freekiosk-notification-badges-apk
+          path: android/app/build/outputs/apk/release/*.apk
