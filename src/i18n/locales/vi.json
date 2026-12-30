@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk chưa được phép hiển thị trên các ứng dụng khác nên nút không thể xuất hiện. Hãy cấp quyền lớp phủ ở bên dưới.",
       "positionHint": "Góc màn hình nơi nút Trang chủ xuất hiện. Hãy chọn góc khác với nút quay lại cài đặt nếu nút đó đang hiển thị."
     },
+    "notificationBadges": {
+      "title": "Huy hiệu thông báo",
+      "enable": "Hiện huy hiệu thông báo trên ô ứng dụng",
+      "enableHint": "Hiện một con số màu đỏ trên mỗi ô của màn hình chính, giống trình khởi chạy của điện thoại: cuộc gọi nhỡ trên ô Điện thoại, tin nhắn chưa đọc trên Tin nhắn hoặc Viber, và tương tự với mọi ứng dụng trong lưới. Đếm các thông báo do ứng dụng đăng, kể cả khi bảng thông báo bị khóa. Cần quyền truy cập thông báo; chỉ đọc tên ứng dụng và số lượng, không bao giờ đọc nội dung.",
+      "accessGranted": "Đã cấp quyền truy cập thông báo: huy hiệu đang hoạt động.",
+      "accessConnecting": "Đã cấp quyền truy cập thông báo. Android vẫn đang kết nối FreeKiosk với thông báo; huy hiệu sẽ xuất hiện trong giây lát.",
+      "accessMissing": "FreeKiosk chưa có quyền truy cập thông báo nên không thể hiện huy hiệu. Hãy cấp quyền bằng nút bên dưới hoặc qua ADB. Từ Android 13, FreeKiosk cài từ tệp APK có thể cần bật “Cho phép chế độ cài đặt bị hạn chế” trong thông tin ứng dụng trước.",
+      "openAccess": "Mở quyền truy cập thông báo"
+    },
     "appMode": {
       "title": "Chế độ ứng dụng",
       "single": "Một ứng dụng",

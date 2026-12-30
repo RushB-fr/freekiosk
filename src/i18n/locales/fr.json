@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk n'a pas encore le droit de s'afficher par-dessus les autres apps, le bouton ne peut donc pas apparaître. Accordez l'autorisation de superposition ci-dessous.",
       "positionHint": "Coin de l'écran où apparaît le bouton Accueil. Choisissez un autre coin que le bouton de retour aux paramètres si celui-ci est visible."
     },
+    "notificationBadges": {
+      "title": "Pastilles de notification",
+      "enable": "Afficher les pastilles de notification sur les tuiles",
+      "enableHint": "Affiche un nombre rouge sur chaque tuile de l'écran d'accueil, comme un lanceur de téléphone : appels manqués sur la tuile Téléphone, messages non lus sur Messages ou Viber, et ainsi de suite pour chaque app de la grille. Compte les notifications publiées par les apps, même quand le volet des notifications est verrouillé. Nécessite l'accès aux notifications ; seuls le nom de l'app et le nombre sont lus, jamais le contenu.",
+      "accessGranted": "L'accès aux notifications est accordé : les pastilles sont actives.",
+      "accessConnecting": "L'accès aux notifications est accordé. Android connecte encore FreeKiosk aux notifications ; les pastilles apparaissent dans un instant.",
+      "accessMissing": "FreeKiosk n'a pas encore l'accès aux notifications, aucune pastille ne peut donc s'afficher. Accordez-le avec le bouton ci-dessous, ou par ADB. Depuis Android 13, un FreeKiosk installé par APK peut d'abord demander « Autoriser les paramètres restreints » dans ses infos d'application.",
+      "openAccess": "Ouvrir l'accès aux notifications"
+    },
     "appMode": {
       "title": "Mode d'application",
       "single": "Application unique",

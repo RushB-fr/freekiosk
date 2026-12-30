@@ -33,6 +33,7 @@ const BACKUP_KEYS = [
   '@kiosk_multi_app_appearance',
   '@kiosk_multi_app_home_button',
   '@kiosk_multi_app_home_button_position',
+  '@kiosk_notification_badges_enabled',
   '@kiosk_auto_relaunch_app',
   '@kiosk_overlay_button_visible',
   '@kiosk_overlay_button_position',

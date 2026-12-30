@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk todavía no puede mostrarse sobre otras apps, así que el botón no puede aparecer. Concede el permiso de superposición más abajo.",
       "positionHint": "Esquina de la pantalla donde aparece el botón Inicio. Elige otra esquina que la del botón para volver a los ajustes si este es visible."
     },
+    "notificationBadges": {
+      "title": "Insignias de notificaciones",
+      "enable": "Mostrar insignias de notificaciones en los iconos",
+      "enableHint": "Muestra un número rojo en cada icono de la pantalla de inicio, como un lanzador de teléfono: llamadas perdidas en Teléfono, mensajes sin leer en Mensajes o Viber, y lo mismo para cualquier app de la cuadrícula. Cuenta las notificaciones que publican las apps, incluso con el panel de notificaciones bloqueado. Necesita acceso a las notificaciones; solo se leen el nombre de la app y el número, nunca el contenido.",
+      "accessGranted": "El acceso a las notificaciones está concedido: las insignias están activas.",
+      "accessConnecting": "El acceso a las notificaciones está concedido. Android todavía está conectando FreeKiosk a las notificaciones; las insignias aparecerán en un momento.",
+      "accessMissing": "FreeKiosk aún no tiene acceso a las notificaciones, así que no se puede mostrar ninguna insignia. Concédelo con el botón de abajo o por ADB. En Android 13 y posteriores, un FreeKiosk instalado desde un APK puede necesitar antes «Permitir ajustes restringidos» en su información de la app.",
+      "openAccess": "Abrir acceso a notificaciones"
+    },
     "appMode": {
       "title": "Modo de app",
       "single": "Una sola app",

@@ -8,6 +8,7 @@ import Icon from './Icon';
 import AppLauncherModule, { AppInfo } from '../utils/AppLauncherModule';
 import { ManagedApp, gridAppLabel, normalizeCustomIcon } from '../types/managedApps';
 import { useTranslation } from 'react-i18next';
+import { formatBadgeCount, useNotificationBadges } from '../utils/NotificationBadges';
 
 interface ExternalAppOverlayProps {
   /** Legacy single-app package (backward compat) */
@@ -17,6 +18,8 @@ interface ExternalAppOverlayProps {
   /** External app sub-mode: single (classic) or multi (grid) */
   externalAppMode?: 'single' | 'multi';
   multiAppAppearance?: MultiAppAppearance;
+  /** Notification count badges on the grid tiles (#428), needs notification access */
+  notificationBadgesEnabled?: boolean;
   isAppLaunched: boolean;
   backButtonMode: string;
   /** Number of taps to return to settings (default 5) */
@@ -58,6 +61,7 @@ const ExternalAppOverlay: React.FC<ExternalAppOverlayProps> = ({
   managedApps = [],
   externalAppMode = 'single',
   multiAppAppearance = DEFAULT_MULTI_APP_APPEARANCE,
+  notificationBadgesEnabled = false,
   isAppLaunched,
   backButtonMode,
   returnTapCount = 5,
@@ -165,6 +169,8 @@ const ExternalAppOverlay: React.FC<ExternalAppOverlayProps> = ({
 
   // Only show multi-app grid when explicitly in multi mode
   const homeScreenApps = externalAppMode === 'multi' ? managedApps.filter(app => app.showOnHomeScreen) : [];
+  // #428: counts re-read each time the grid comes back (an app was closed)
+  const badgeCounts = useNotificationBadges(notificationBadgesEnabled && externalAppMode === 'multi', isAppLaunched);
   const isMultiAppMode = externalAppMode === 'multi' && homeScreenApps.length > 0;
 
   // Resolve app labels and icons for display
@@ -207,6 +213,7 @@ const ExternalAppOverlay: React.FC<ExternalAppOverlayProps> = ({
     const iconUri = appIcons[item.packageName];
     const customIcon = normalizeCustomIcon(item.customIcon);
     const showCustomIcon = !!customIcon && !failedCustomIcons[customIcon];
+    const badgeText = formatBadgeCount(badgeCounts[item.packageName]);
 
     return (
       <TouchableOpacity
@@ -214,24 +221,31 @@ const ExternalAppOverlay: React.FC<ExternalAppOverlayProps> = ({
         onPress={() => handleAppPress(item.packageName)}
         activeOpacity={0.7}
       >
-        {showCustomIcon ? (
-          <Image
-            source={{ uri: customIcon }}
-            style={styles.appIconImage}
-            resizeMode="contain"
-            onError={() => setFailedCustomIcons(prev => ({ ...prev, [customIcon!]: true }))}
-          />
-        ) : iconUri ? (
-          <LauncherAppIcon
-            packageName={item.packageName}
-            iconUri={iconUri}
-            style={styles.appIconImage}
-          />
-        ) : (
-          <View style={[styles.appIconCircle, fallbackIconStyle]}>
-            <Text style={[styles.appIconText, { color: foregroundColor }]}>{initials}</Text>
-          </View>
-        )}
+        <View>
+          {showCustomIcon ? (
+            <Image
+              source={{ uri: customIcon }}
+              style={styles.appIconImage}
+              resizeMode="contain"
+              onError={() => setFailedCustomIcons(prev => ({ ...prev, [customIcon!]: true }))}
+            />
+          ) : iconUri ? (
+            <LauncherAppIcon
+              packageName={item.packageName}
+              iconUri={iconUri}
+              style={styles.appIconImage}
+            />
+          ) : (
+            <View style={[styles.appIconCircle, fallbackIconStyle]}>
+              <Text style={[styles.appIconText, { color: foregroundColor }]}>{initials}</Text>
+            </View>
+          )}
+          {!!badgeText && (
+            <View style={styles.notificationBadge} accessibilityLabel={badgeText}>
+              <Text style={styles.notificationBadgeText} numberOfLines={1}>{badgeText}</Text>
+            </View>
+          )}
+        </View>
         <Text style={[styles.appIconLabel, { color: foregroundColor }]} numberOfLines={2}>
           {label}
         </Text>
@@ -568,6 +582,27 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 14,
     marginBottom: 6,
+  },
+  // #428: red count at the top-right corner of the icon, like the stock launchers
+  notificationBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -8,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 5,
+    borderRadius: 11,
+    backgroundColor: '#e53935',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  notificationBadgeText: {
+    color: '#ffffff',
+    fontSize: 11,
+    fontWeight: '700',
+    includeFontPadding: false,
   },
   appIconCircle: {
     width: 60,

@@ -370,6 +370,19 @@
         </intent-filter>
       </receiver>
 
+      <!-- #428: counts the active notifications per app for the badges on the Multi-App home grid.
+           The system binds it only after notification access is granted (Settings or ADB
+           "cmd notification allow_listener"). Reads package name, flags and number only. -->
+      <service
+        android:name=".NotificationBadgeListener"
+        android:label="@string/app_name"
+        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+        android:exported="true">
+        <intent-filter>
+          <action android:name="android.service.notification.NotificationListenerService" />
+        </intent-filter>
+      </service>
+
       <!-- AccessibilityService pour injection clavier dans les apps externes
            Disabled in Play Store builds (-Pplaystore) to avoid BIND_ACCESSIBILITY_SERVICE policy violation -->
       <service

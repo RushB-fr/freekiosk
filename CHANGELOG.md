@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🔴 **Notification count badges on the Multi-App home screen (#428).** **Settings > General > Notification Badges** (Multi-App mode) shows a red count at the top-right corner of each tile, like a phone launcher: a missed call on the Phone tile, unread messages on Messages or Viber, and the same for any app on the grid; `99+` above 99. Android has no API to read another app's badge, so FreeKiosk counts the apps' active notifications with a `NotificationListenerService` (`NotificationBadgeListener`), with the Launcher3 rules: group summaries are skipped (on the Google dialer one missed call is a summary plus the call itself, which would show 2), and so are ongoing and foreground-service notifications and channels with badges turned off; `Notification.number` is used when the app sets it, otherwise each notification counts 1. A missed call posted by Telecom itself (`com.android.server.telecom`, some AOSP builds) is put on the default dialer's tile. It works in Lock Mode with the notification shade disabled, since apps still post their notifications. Only the package name, the flags and the count leave the listener, never a title or text. Needs notification access, granted from the settings section (it opens Android's notification access screen and shows whether access is given) or over ADB with `cmd notification allow_listener com.freekiosk/com.freekiosk.NotificationBadgeListener`. Off by default; ADB key `notification_badges_enabled`, part of backups; not yet in the cloud configuration. An app whose notifications Android blocks (for example `POST_NOTIFICATIONS` never granted on a Device Owner tablet) gets no badge. Requested by @Cryoza.
+
 ***
 
 ## [2.2.1-beta.3] - 2026-12-23

@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk non può ancora sovrapporsi alle altre app, quindi il pulsante non può comparire. Concedi qui sotto il permesso di sovrapposizione.",
       "positionHint": "Angolo dello schermo in cui compare il pulsante Home. Scegli un angolo diverso da quello del pulsante per tornare alle impostazioni, se è visibile."
     },
+    "notificationBadges": {
+      "title": "Badge di notifica",
+      "enable": "Mostra i badge di notifica sui riquadri delle app",
+      "enableHint": "Mostra un numero rosso su ogni riquadro della schermata iniziale, come un launcher del telefono: chiamate perse sul riquadro Telefono, messaggi non letti su Messaggi o Viber, e così per ogni app della griglia. Conta le notifiche pubblicate dalle app, anche con la tendina delle notifiche bloccata. Richiede l'accesso alle notifiche; vengono letti solo il nome dell'app e il numero, mai il contenuto.",
+      "accessGranted": "L'accesso alle notifiche è concesso: i badge sono attivi.",
+      "accessConnecting": "L'accesso alle notifiche è concesso. Android sta ancora collegando FreeKiosk alle notifiche; i badge compariranno a breve.",
+      "accessMissing": "FreeKiosk non ha ancora l'accesso alle notifiche, quindi nessun badge può essere mostrato. Concedilo con il pulsante qui sotto o tramite ADB. Da Android 13, un FreeKiosk installato da APK potrebbe prima richiedere «Consenti impostazioni con limitazioni» nelle sue informazioni app.",
+      "openAccess": "Apri accesso alle notifiche"
+    },
     "appMode": {
       "title": "Modalità app",
       "single": "App singola",

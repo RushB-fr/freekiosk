@@ -164,6 +164,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
   const [managedApps, setManagedApps] = useState<import('../types/managedApps').ManagedApp[]>([]);
   const [externalAppMode, setExternalAppMode] = useState<'single' | 'multi'>('single');
   const [multiAppAppearance, setMultiAppAppearance] = useState<MultiAppAppearance>({ ...DEFAULT_MULTI_APP_APPEARANCE });
+  const [notificationBadgesEnabled, setNotificationBadgesEnabled] = useState<boolean>(false); // #428
   const externalAppModeRef = useRef<'single' | 'multi'>('single');
   
   // Spatial proximity detection for N-tap (WebView mode)
@@ -2211,6 +2212,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
       const savedExternalAppMode = (str(K.EXTERNAL_APP_MODE) ?? 'single') as 'single' | 'multi';
       setExternalAppMode(savedExternalAppMode);
       setMultiAppAppearance(parseMultiAppAppearance(settings.get(K.MULTI_APP_APPEARANCE)));
+      setNotificationBadgesEnabled(bool(K.NOTIFICATION_BADGES_ENABLED, false));
       externalAppModeRef.current = savedExternalAppMode;
       console.log('[KioskScreen] External app mode:', savedExternalAppMode);
       
@@ -3852,6 +3854,7 @@ const KioskScreen: React.FC<KioskScreenProps> = ({ navigation }) => {
           managedApps={managedApps}
           externalAppMode={externalAppMode}
           multiAppAppearance={multiAppAppearance}
+          notificationBadgesEnabled={notificationBadgesEnabled}
           isAppLaunched={isAppLaunched}
           backButtonMode={backButtonMode}
           returnTapCount={returnTapCount}

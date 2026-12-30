@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk nie może jeszcze wyświetlać się nad innymi aplikacjami, więc przycisk nie może się pojawić. Przyznaj poniżej uprawnienie nakładki.",
       "positionHint": "Róg ekranu, w którym pojawia się przycisk Ekran główny. Wybierz inny róg niż przycisk powrotu do ustawień, jeśli jest widoczny."
     },
+    "notificationBadges": {
+      "title": "Plakietki powiadomień",
+      "enable": "Pokazuj plakietki powiadomień na kafelkach aplikacji",
+      "enableHint": "Pokazuje czerwoną liczbę na każdym kafelku ekranu głównego, jak launcher telefonu: nieodebrane połączenia na kafelku Telefon, nieprzeczytane wiadomości w Wiadomościach lub Viberze i tak dalej dla każdej aplikacji w siatce. Liczy powiadomienia publikowane przez aplikacje, nawet przy zablokowanym panelu powiadomień. Wymaga dostępu do powiadomień; odczytywane są tylko nazwa aplikacji i liczba, nigdy treść.",
+      "accessGranted": "Dostęp do powiadomień jest przyznany: plakietki działają.",
+      "accessConnecting": "Dostęp do powiadomień jest przyznany. Android wciąż łączy FreeKiosk z powiadomieniami; plakietki zaraz się pojawią.",
+      "accessMissing": "FreeKiosk nie ma jeszcze dostępu do powiadomień, więc nie można pokazać żadnej plakietki. Przyznaj go przyciskiem poniżej albo przez ADB. Od Androida 13 FreeKiosk zainstalowany z pliku APK może najpierw wymagać opcji „Zezwalaj na ustawienia z ograniczonym dostępem” w informacjach o aplikacji.",
+      "openAccess": "Otwórz dostęp do powiadomień"
+    },
     "appMode": {
       "title": "Tryb aplikacji",
       "single": "Jedna aplikacja",

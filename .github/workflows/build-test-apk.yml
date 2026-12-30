@@ -1,0 +1,46 @@
+# Test build for a fork: Actions > "Build test APK" > Run workflow.
+# The APK is signed with the repository's debug keystore (the release fallback in
+# android/app/build.gradle), so it cannot be installed over the official FreeKiosk:
+# uninstall that first, or use a spare device.
+name: Build test APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: JS tests for the badges
+        run: npx jest __tests__/NotificationBadges.test.ts __tests__/LocalesParity.test.ts
+
+      - name: Kotlin unit tests for the badges
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --tests "com.freekiosk.NotificationBadgesTest" --no-daemon
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freekiosk-notification-badges-apk
+          path: android/app/build/outputs/apk/release/*.apk

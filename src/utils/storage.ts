@@ -60,6 +60,7 @@ export const KEYS = {
   MULTI_APP_APPEARANCE: '@kiosk_multi_app_appearance',
   MULTI_APP_HOME_BUTTON: '@kiosk_multi_app_home_button', // #380, read by OverlayService
   MULTI_APP_HOME_BUTTON_POSITION: '@kiosk_multi_app_home_button_position',
+  NOTIFICATION_BADGES_ENABLED: '@kiosk_notification_badges_enabled', // #428, opt-in
   AUTO_RELAUNCH_APP: '@kiosk_auto_relaunch_app',
   OVERLAY_BUTTON_VISIBLE: '@kiosk_overlay_button_visible',
   OVERLAY_BUTTON_POSITION: '@kiosk_overlay_button_position',
@@ -669,6 +670,7 @@ export const StorageService = {
         KEYS.MULTI_APP_APPEARANCE,
         KEYS.MULTI_APP_HOME_BUTTON,
         KEYS.MULTI_APP_HOME_BUTTON_POSITION,
+        KEYS.NOTIFICATION_BADGES_ENABLED,
         KEYS.AUTO_RELAUNCH_APP,
         KEYS.OVERLAY_BUTTON_VISIBLE,
         KEYS.OVERLAY_BUTTON_POSITION,
@@ -1374,6 +1376,26 @@ export const StorageService = {
       return value ? JSON.parse(value) === true : false;
     } catch (error) {
       console.error('Error getting multi-app home button:', error);
+      return false;
+    }
+  },
+
+  // NOTIFICATION BADGES (#428) - opt-in; default false. Counts on the Multi-App grid tiles,
+  // read by KioskScreen. Needs notification access (NotificationBadgeListener.kt).
+  saveNotificationBadgesEnabled: async (value: boolean): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(KEYS.NOTIFICATION_BADGES_ENABLED, JSON.stringify(value));
+    } catch (error) {
+      console.error('Error saving notification badges:', error);
+    }
+  },
+
+  getNotificationBadgesEnabled: async (): Promise<boolean> => {
+    try {
+      const value = await AsyncStorage.getItem(KEYS.NOTIFICATION_BADGES_ENABLED);
+      return value ? JSON.parse(value) === true : false;
+    } catch (error) {
+      console.error('Error getting notification badges:', error);
       return false;
     }
   },

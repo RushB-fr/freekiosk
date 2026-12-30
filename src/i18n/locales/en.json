@@ -154,6 +154,15 @@
       "needsOverlay": "FreeKiosk is not allowed to draw over other apps yet, so the button cannot be shown. Grant the overlay permission below.",
       "positionHint": "Corner of the screen where the Home button appears. Pick another corner than the return-to-settings button if that one is visible."
     },
+    "notificationBadges": {
+      "title": "Notification Badges",
+      "enable": "Show Notification Badges on App Tiles",
+      "enableHint": "Shows a red count on each home screen tile, like a phone launcher: missed calls on the Phone tile, unread messages on Messages or Viber, and so on for any app on the grid. It counts the notifications the apps post, even while the notification shade is locked. Needs notification access; only the app name and the count are read, never the content.",
+      "accessGranted": "Notification access is granted: the badges are live.",
+      "accessConnecting": "Notification access is granted. Android is still connecting FreeKiosk to the notifications; the badges appear in a moment.",
+      "accessMissing": "FreeKiosk does not have notification access yet, so no badge can be shown. Grant it with the button below, or over ADB. On Android 13 and later, a sideloaded FreeKiosk may first need \"Allow restricted settings\" in its App info.",
+      "openAccess": "Open Notification Access"
+    },
     "appMode": {
       "title": "App Mode",
       "single": "Single App",
