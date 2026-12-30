@@ -24,7 +24,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      # The GitHub runner already has the Android SDK (ANDROID_HOME); Gradle installs the
+      # platform and build tools it needs. setup-android@v3 failed here asking for the old
+      # 'tools' package, so it is not used.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Install JS dependencies
         run: npm ci
