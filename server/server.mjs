@@ -12,12 +12,19 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { createMonitor, telegramChats, telegramSend, KINDS } from './monitor.mjs';
+import { createMonitor, telegramChats, telegramSend, scheduledOn, KINDS } from './monitor.mjs';
+import { readApk } from './apk.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MAX_JSON = 4 * 1024 * 1024; // a heartbeat carries the whole app config
 const MAX_SCREENSHOT = 25 * 1024 * 1024;
+const MAX_APK = 95 * 1024 * 1024; // Cloudflare refuses uploads over 100 MB
 const COMMAND_TTL_MS = 10 * 60_000;
+const APP_PACKAGE = 'com.freekiosk';
+const INSTALL_TIMEOUT_MS = 30 * 60_000; // no word this long after an install started: the tablet is in trouble
+const INSTALL_RETRY_MS = 3600_000;
+const MAX_INSTALLS = 3; // per tablet and version
+const NO_RETURN = 'Tablet tidak melapor lagi setelah mulai memasang update';
 const TOKEN_TTL_MS = 24 * 3600_000;
 const SESSION_TTL_MS = 12 * 3600_000;
 const ONLINE_MS = 120_000; // four missed heartbeats
@@ -183,6 +190,7 @@ export function createApp({
 }) {
   const shots = path.join(dataDir, 'screenshots');
   fs.mkdirSync(shots, { recursive: true });
+  const apkFile = path.join(dataDir, 'app.apk');
   const db = new DatabaseSync(path.join(dataDir, 'kiosk.db'));
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -310,6 +318,9 @@ export function createApp({
   function expireCommands() {
     run(`UPDATE commands SET status = 'expired', finished_at = ?
          WHERE status = 'pending' AND expires_at < ?`, now(), now());
+    run(`UPDATE commands SET status = 'error', error = ?, finished_at = ?
+         WHERE type = 'install_apk' AND status = 'sent' AND created_at < ?`,
+    NO_RETURN, now(), now() - INSTALL_TIMEOUT_MS);
   }
 
   async function enroll(req) {
@@ -387,6 +398,7 @@ export function createApp({
       `${scheme(req)}://${req.headers.host}`,
       id);
     guard(id, body.config);
+    autoInstall(id);
     if (fresh) {
       try {
         monitor.observe(id, JSON.parse(before.telemetry), { battery, display, app, system },
@@ -476,14 +488,141 @@ export function createApp({
     authDevice(req, id);
     expireCommands();
     const rows = all(
-      `SELECT * FROM commands WHERE device_id = ? AND status = 'pending' ORDER BY created_at, rowid`, id);
-    run(`UPDATE commands SET status = 'sent' WHERE device_id = ? AND status = 'pending'`, id);
+      `SELECT * FROM commands WHERE device_id = ? AND status = 'pending' AND type <> 'install_apk'
+       ORDER BY created_at, rowid`, id);
+    run(`UPDATE commands SET status = 'sent'
+         WHERE device_id = ? AND status = 'pending' AND type <> 'install_apk'`, id);
     return {
       commands: rows.map((c) => ({
         id: c.id, type: c.type, params: JSON.parse(c.params),
         created_at: iso(c.created_at), expires_at: iso(c.expires_at),
       })),
     };
+  }
+
+  // ─── App updates ───────────────────────────────────────────────────────────
+
+  /** The uploaded APK: { version_name, version_code, sha256, size, uploaded_at, auto }, or null. */
+  function appRelease() {
+    const row = get(`SELECT value FROM meta WHERE key = 'app_release'`);
+    return row ? JSON.parse(row.value) : null;
+  }
+
+  function saveRelease(release) {
+    run(`INSERT INTO meta VALUES ('app_release', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      JSON.stringify(release));
+  }
+
+  function queueInstall(id, release) {
+    run(`INSERT INTO commands (id, device_id, type, params, created_at, expires_at)
+         VALUES (?, ?, 'install_apk', ?, ?, ?)`,
+    crypto.randomUUID(), id,
+    JSON.stringify({ version_name: release.version_name, sha256: release.sha256 }), now(), now() + COMMAND_TTL_MS);
+  }
+
+  /** Why this tablet cannot install an update at all, or null. The app refuses these itself. */
+  function installBlocker(d) {
+    if (!JSON.parse(d.telemetry).app?.device_owner) return 'belum Device Owner';
+    if (!d.origin?.startsWith('https://')) return 'tidak tersambung lewat HTTPS';
+    return null;
+  }
+
+  /**
+   * Queue the uploaded version for a tablet still on another one, when nobody is using it.
+   * Until one tablet has come back on the new version the others wait, and if that first
+   * one does not come back they keep waiting: a bad build must not take down the fleet.
+   */
+  function autoInstall(id) {
+    const release = appRelease();
+    if (!release?.auto) return;
+    const d = get('SELECT * FROM devices WHERE id = ?', id);
+    const { battery, system } = JSON.parse(d.telemetry);
+    if (!system?.app_version || system.app_version === release.version_name) return;
+    if (d.removing || d.lost || installBlocker(d)) return;
+    if (!battery?.charging && !(battery?.level >= 30)) return;
+    const days = JSON.parse(d.config ?? 'null')?.display?.screenScheduler?.dailySchedules;
+    // The hours are respected even with the schedule itself switched off.
+    if (Array.isArray(days) && scheduledOn(days, now(), system.utc_offset_minutes ?? 420)) return;
+
+    expireCommands();
+    const installs = all(`SELECT device_id, status, error, finished_at FROM commands
+      WHERE type = 'install_apk' AND json_extract(params, '$.sha256') = ?`, release.sha256);
+    const own = installs.filter((c) => c.device_id === id && c.status !== 'expired');
+    if (own.some((c) => c.status === 'pending' || c.status === 'sent')) return;
+    if (own.length >= MAX_INSTALLS) return;
+    if (own.some((c) => now() - c.finished_at < INSTALL_RETRY_MS)) return;
+    const proven = get(`SELECT 1 FROM devices WHERE json_extract(telemetry, '$.system.app_version') = ?`,
+      release.version_name);
+    if (!proven && installs.some((c) => c.device_id !== id
+      && (['pending', 'sent', 'success'].includes(c.status) || c.error === NO_RETURN))) return;
+    queueInstall(id, release);
+  }
+
+  /** The app asks here whenever commands are waiting; it downloads, checks the package and installs. */
+  function takeUpdates(req, id) {
+    const d = authDevice(req, id);
+    expireCommands();
+    const release = appRelease();
+    const rows = all(`SELECT * FROM commands WHERE device_id = ? AND type = 'install_apk'
+                      AND status = 'pending' ORDER BY created_at DESC, rowid DESC`, id);
+    if (!rows.length || !release) return [];
+    // One install is enough, and it is always the version uploaded last.
+    run(`UPDATE commands SET status = 'expired', finished_at = ?
+         WHERE device_id = ? AND type = 'install_apk' AND status = 'pending' AND id <> ?`, now(), id, rows[0].id);
+    run(`UPDATE commands SET status = 'sent', params = ? WHERE id = ?`,
+      JSON.stringify({ version_name: release.version_name, sha256: release.sha256 }), rows[0].id);
+    return [{
+      command_id: rows[0].id, package_name: APP_PACKAGE, version_name: release.version_name,
+      download_url: `${d.origin}/api/v1/devices/${id}/apk/`,
+    }];
+  }
+
+  function sendApk(req, res, id) {
+    authDevice(req, id);
+    if (!appRelease() || !fs.existsSync(apkFile)) throw new HttpError(404, 'Belum ada APK');
+    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+    res.setHeader('Content-Length', fs.statSync(apkFile).size);
+    return fs.createReadStream(apkFile);
+  }
+
+  async function uploadApk(req) {
+    // Not a type a plain cross-site form can send.
+    if (!/^application\/vnd\.android\.package-archive/i.test(req.headers['content-type'] ?? '')) {
+      throw new HttpError(415, 'Kirim berkas APK');
+    }
+    const body = await readBody(req, MAX_APK);
+    const apk = readApk(body);
+    if (!apk) throw new HttpError(400, 'Berkas ini bukan APK yang utuh');
+    if (apk.package !== APP_PACKAGE) throw new HttpError(400, `APK ini milik ${apk.package}, bukan FreeKiosk`);
+    // A tablet already downloading keeps reading the old file.
+    fs.writeFileSync(`${apkFile}.new`, body);
+    fs.renameSync(`${apkFile}.new`, apkFile);
+    saveRelease({
+      version_name: apk.versionName, version_code: apk.versionCode, sha256: sha256(body),
+      size: body.length, uploaded_at: now(), auto: appRelease()?.auto ?? false,
+    });
+    return { release: appRelease() };
+  }
+
+  async function editRelease(req) {
+    const auto = boolean((await readJson(req)).auto);
+    if (auto === undefined) throw new HttpError(400, 'Isian "auto" tidak valid');
+    const release = appRelease();
+    if (!release) throw new HttpError(400, 'Unggah APK dulu');
+    saveRelease({ ...release, auto });
+    return { release: appRelease() };
+  }
+
+  /** Install now on the chosen tablets, whatever the hour: the admin decided. */
+  async function installNow(req) {
+    const devices = targets(await readJson(req));
+    const release = appRelease();
+    if (!release) throw new HttpError(400, 'Unggah APK dulu');
+    const able = devices.filter((d) => !installBlocker(d));
+    if (!able.length) throw new HttpError(400, `Tidak bisa dipasang: ${installBlocker(devices[0])}`);
+    transaction(() => able.forEach((d) => queueInstall(d.id, release)));
+    able.forEach((d) => wake(d.id));
+    return { sent: able.length, skipped: devices.length - able.length };
   }
 
   async function commandResult(req, commandId) {
@@ -551,6 +690,7 @@ export function createApp({
       pending_commands: get(`SELECT COUNT(*) AS n FROM commands WHERE status = 'pending'`).n,
       alerts: monitor.summary(),
       notify: notifyView(),
+      release: appRelease(),
       devices: all('SELECT * FROM devices ORDER BY created_at, rowid').map((d) => {
         const t = JSON.parse(d.telemetry);
         const config = d.config ? JSON.parse(d.config) : {};
@@ -845,7 +985,8 @@ export function createApp({
       switch (`${m[1]} ${m[3]}`) {
         case 'POST heartbeat': return heartbeat(req, res, id);
         case 'GET commands': return takeCommands(req, id);
-        case 'GET updates': authDevice(req, id); return []; // the app only installs APKs over HTTPS
+        case 'GET updates': return takeUpdates(req, id);
+        case 'GET apk': return sendApk(req, res, id);
         case 'POST screenshot': return saveScreenshot(req, id);
         case 'POST unenroll': authDevice(req, id); deleteDevice(id); return { status: 'ok' };
       }
@@ -860,6 +1001,9 @@ export function createApp({
       if (at === 'POST /admin/password') return changePassword(req);
       if (at === 'POST /admin/tokens') return createToken(req);
       if (at === 'POST /admin/commands') return sendCommand(req);
+      if (at === 'PUT /admin/app') return uploadApk(req);
+      if (at === 'POST /admin/app') return editRelease(req);
+      if (at === 'POST /admin/app/install') return installNow(req);
       if (at === 'POST /admin/settings') return pushSettings(req);
       if (at === 'POST /admin/notify') return saveNotify(req);
       if (at === 'POST /admin/notify/kinds') return saveKinds(req);
@@ -899,6 +1043,12 @@ export function createApp({
       // An oversized upload is not read to the end, so the connection cannot be reused.
       if (res.statusCode === 413) res.setHeader('Connection', 'close');
       body = { error: error instanceof HttpError ? error.message : 'Kesalahan server' };
+    }
+    if (body instanceof fs.ReadStream) {
+      body.on('error', () => res.destroy());
+      res.on('close', () => body.destroy());
+      body.pipe(res);
+      return;
     }
     if (!Buffer.isBuffer(body)) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');

@@ -1,6 +1,6 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY server.mjs monitor.mjs ./
+COPY server.mjs monitor.mjs apk.mjs ./
 COPY public ./public
 RUN mkdir /data && chown node:node /data
 ENV DATA_DIR=/data PORT=8090

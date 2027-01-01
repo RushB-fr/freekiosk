@@ -44,7 +44,7 @@ const PRESETS = {
   ring: { seconds: 60 },
 };
 
-const commandLabel = (type) =>
+const commandLabel = (type) => (type === 'install_apk' ? 'Pasang update aplikasi' : null) ??
   document.querySelector(`[data-command="${CSS.escape(type)}"]`)?.textContent.trim() ?? type;
 const time = (value) => new Date(value).toLocaleString('id-ID',
   new Date(value).toDateString() === new Date().toDateString()
@@ -94,13 +94,16 @@ async function api(method, url, body) {
   try {
     res = await fetch(url, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body instanceof File ? { 'Content-Type': 'application/vnd.android.package-archive' }
+        : body ? { 'Content-Type': 'application/json' } : {},
+      body: body instanceof File ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error('Server tidak terjangkau. Periksa apakah server masih berjalan di PC.');
   }
-  const data = await res.json();
+  const data = await res.json().catch(() => {
+    throw new Error(`Server membalas dengan galat ${res.status}`); // a proxy's own error page
+  });
   if (res.status === 401 && url !== '/admin/login') showLogin();
   if (!res.ok) throw new Error(data.error ?? 'Terjadi kesalahan di server');
   return data;
@@ -292,6 +295,7 @@ function render() {
   for (const id of tiles.keys()) if (!devices.some((d) => d.id === id)) tiles.delete(id);
   sync($('devices'), visible().map((d) => tile({ ...d, alert: worstAlert(d.id) })));
   renderAlerts();
+  renderRelease();
   browserNotify();
   $('empty').hidden = devices.length > 0;
   $('layout').hidden = $('stats').hidden = devices.length === 0;
@@ -525,6 +529,91 @@ $('change-password').onclick = async () => {
   } catch (error) {
     notice(error.message, true);
   }
+};
+
+// ─── App updates ─────────────────────────────────────────────────────────────
+
+/** Tablets that can take the uploaded version: silent installs need Device Owner. */
+const outdated = () => state.devices.filter((d) =>
+  !d.removing && d.device_owner && d.app_version !== state.release?.version_name);
+
+function renderRelease() {
+  if (!$('app-dialog').open) return;
+  const { release } = state;
+  const count = new Map();
+  for (const d of state.devices) {
+    const label = `${d.app_version ?? 'Versi belum diketahui'}${d.device_owner === false ? ' (bukan Device Owner, pasang manual)' : ''}`;
+    count.set(label, [...(count.get(label) ?? []), d.name]);
+  }
+  $('app-state').textContent = release
+    ? `Di server: versi ${release.version_name} (kode ${release.version_code}), ${(release.size / 1e6).toFixed(1)} MB, diunggah ${time(release.uploaded_at)}.`
+    : 'Belum ada APK di server.';
+  $('app-versions').replaceChildren(...[...count].map(([label, names]) =>
+    el('li', { textContent: `${label}: ${names.join(', ')}` })));
+  const waiting = release ? outdated() : [];
+  $('app-install').hidden = !waiting.length;
+  $('app-install').textContent = `Pasang sekarang di ${describe(waiting)}`;
+}
+
+function appFailed(message = '') {
+  $('app-error').textContent = message;
+  $('app-error').hidden = !message;
+}
+
+$('open-app').onclick = () => {
+  $('app-form').reset();
+  $('app-auto').checked = state.release?.auto ?? false;
+  appFailed();
+  $('app-dialog').showModal();
+  renderRelease();
+};
+$('app-auto').onchange = async () => {
+  if (!state.release) return; // sent with the first upload
+  const auto = $('app-auto').checked;
+  try {
+    await api('POST', '/admin/app', { auto });
+    notice(auto ? 'Update otomatis aktif' : 'Update otomatis dimatikan');
+    await refresh();
+  } catch (error) {
+    $('app-auto').checked = !auto;
+    appFailed(error.message);
+  }
+};
+$('app-form').onsubmit = async (event) => {
+  event.preventDefault();
+  const file = $('app-file').files[0];
+  if (!file) { appFailed('Pilih berkas APK dulu.'); return; }
+  const button = $('app-upload');
+  button.disabled = true;
+  button.textContent = 'Mengunggah…';
+  appFailed();
+  try {
+    const { release } = await api('PUT', '/admin/app', file);
+    const auto = $('app-auto').checked;
+    if (auto !== release.auto) await api('POST', '/admin/app', { auto });
+    $('app-file').value = '';
+    await refresh();
+    notice(outdated().length
+      ? `Versi ${release.version_name} tersimpan di server`
+      : `Versi ${release.version_name} tersimpan, tapi sama dengan yang sudah terpasang. Naikkan versinya supaya dianggap update.`);
+  } catch (error) {
+    appFailed(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Unggah APK';
+  }
+};
+$('app-install').onclick = async () => {
+  const devices = outdated();
+  const ok = await ask({
+    title: 'Pasang update sekarang?', ok: 'Pasang sekarang',
+    body: `Aplikasi di ${describe(devices)} menutup sebentar lalu terbuka lagi, juga kalau sedang dipakai.`,
+  });
+  if (!ok) return;
+  act(async () => {
+    const { sent, skipped } = await api('POST', '/admin/app/install', { device_ids: devices.map((d) => d.id) });
+    notice(`Update dikirim ke ${sent} tablet${skipped ? `, ${skipped} dilewati` : ''}. Hasilnya muncul di Riwayat perintah.`);
+  });
 };
 
 // ─── Actions on the selected tablets ─────────────────────────────────────────

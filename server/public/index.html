@@ -31,6 +31,7 @@
   <symbol id="i-critical" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
   <symbol id="i-warning" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-install_apk" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
   <symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
 </svg>
 
@@ -58,6 +59,7 @@
         <summary aria-label="Menu akun"><svg class="i" aria-hidden="true"><use href="#i-account"/></svg></summary>
         <div>
           <button id="open-notify"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Notifikasi</button>
+          <button id="open-app"><svg class="i" aria-hidden="true"><use href="#i-install_apk"/></svg>Update aplikasi</button>
           <button id="change-password"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>Ganti kata sandi</button>
           <button id="logout"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Keluar</button>
         </div>
@@ -249,6 +251,23 @@
       <button class="primary">Simpan dan kirim pesan uji</button>
       <button type="button" id="notify-kinds-save" hidden>Simpan pilihan saja</button>
       <button type="button" id="notify-off" class="danger" hidden>Berhenti kirim ke Telegram</button>
+      <button type="button" class="quiet" data-close>Tutup</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="app-dialog" aria-labelledby="app-title">
+  <h2 id="app-title">Update aplikasi tablet</h2>
+  <form id="app-form">
+    <p id="app-state" class="hint"></p>
+    <ul id="app-versions" class="hint"></ul>
+    <label class="field">Berkas APK FreeKiosk<input id="app-file" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+    <label class="check"><input id="app-auto" type="checkbox">Pasang otomatis di semua tablet</label>
+    <p class="hint">Dipasang di luar jam jadwal layar, satu tablet dulu. Tablet lain menyusul setelah yang pertama kembali dengan versi baru.</p>
+    <p id="app-error" class="error" role="alert" hidden></p>
+    <div class="buttons">
+      <button id="app-upload" class="primary">Unggah APK</button>
+      <button type="button" id="app-install" hidden></button>
       <button type="button" class="quiet" data-close>Tutup</button>
     </div>
   </form>

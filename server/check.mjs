@@ -470,6 +470,139 @@ test('proxy headers count only when the proxy is trusted', async () => {
   }
 });
 
+/** A minimal APK: a stored AndroidManifest.xml with package, versionCode and versionName. */
+function fakeApk(pkg, code, name) {
+  const strings = ['versionCode', 'versionName', 'package', 'manifest', pkg, name];
+  const data = Buffer.concat(strings.map((s) => {
+    const b = Buffer.alloc(4 + s.length * 2);
+    b.writeUInt16LE(s.length); b.write(s, 2, 'utf16le');
+    return b;
+  }));
+  const u32 = (...v) => { const b = Buffer.alloc(v.length * 4); v.forEach((x, i) => b.writeUInt32LE(x >>> 0, i * 4)); return b; };
+  let offset = 0;
+  const offsets = strings.map((s) => { const at = offset; offset += 4 + s.length * 2; return at; });
+  const pool = Buffer.concat([u32(0x001c0001, 28 + strings.length * 4 + data.length, strings.length, 0, 0,
+    28 + strings.length * 4, 0), u32(...offsets), data]);
+  const ids = u32(0x00080180, 16, 0x0101021b, 0x0101021c);
+  const none = 0xffffffff;
+  const element = Buffer.concat([u32(0x00100102, 36 + 60, 1, none, none, 3, 0x00140014, 3, 0),
+    u32(none, 0, none, 0x10000008, code), u32(none, 1, 5, 0x03000008, 5), u32(none, 2, 4, 0x03000008, 4)]);
+  const xml = Buffer.concat([u32(0x00080003, 8 + pool.length + ids.length + element.length), pool, ids, element]);
+  const file = Buffer.from('AndroidManifest.xml');
+  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50); local.writeUInt16LE(file.length, 26);
+  const entry = Buffer.alloc(46); entry.writeUInt32LE(0x02014b50);
+  entry.writeUInt32LE(xml.length, 20); entry.writeUInt32LE(xml.length, 24); entry.writeUInt16LE(file.length, 28);
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50);
+  end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(46 + file.length, 12); end.writeUInt32LE(30 + file.length + xml.length, 16);
+  return Buffer.concat([local, file, xml, entry, file, end]);
+}
+
+test('an app update goes to one tablet first, outside its hours, then to the rest', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiosk-app-'));
+  let at = Date.UTC(2027, 0, 4, 0, 0); // Monday 07:00 WIB
+  const srv = createApp({ dataDir: dir, now: () => at, holdMs: 0, trustProxy: true, send: async () => {} });
+  await new Promise((resolve) => srv.server.listen(0, '127.0.0.1', resolve));
+  const root = `http://127.0.0.1:${srv.server.address().port}`;
+  let sid = '';
+  const req = async (method, url, body, headers = {}) => {
+    const raw = Buffer.isBuffer(body);
+    const res = await fetch(root + url, {
+      method, body: raw ? body : body && JSON.stringify(body),
+      headers: { 'X-Forwarded-Proto': 'https', Cookie: sid,
+        ...(body ? { 'Content-Type': raw ? 'application/vnd.android.package-archive' : 'application/json' } : {}), ...headers },
+    });
+    return { status: res.status, headers: res.headers, body: await res.json() };
+  };
+  const day = (n) => ({ day: n, enabled: true, onTime: '05:30', offTime: '08:30', enableSession2: false, enableSession3: false });
+  const config = { display: { screenScheduler: { enabled: false, dailySchedules: [0, 1, 2, 3, 4, 5, 6].map(day) } } };
+  const join = async () => {
+    const { body: t } = await req('POST', '/admin/tokens', { uses: 1 });
+    const { body: d } = await req('POST', '/api/v1/devices/enroll/', { token: t.token });
+    const auth = { Authorization: `Bearer ${d.api_key}` };
+    return {
+      id: d.device_id, auth, version: '1.0', owner: true, battery: { level: 80, charging: false },
+      async beat() {
+        return (await req('POST', `/api/v1/devices/${this.id}/heartbeat/`, { config_version: 0, config, battery: this.battery,
+          app: { device_owner: this.owner }, system: { app_version: this.version, utc_offset_minutes: 420 } }, auth)).body.pending_commands;
+      },
+      async updates() { return (await req('GET', `/api/v1/devices/${this.id}/updates/`, null, auth)).body; },
+      result: (id, status, error_message) => req('POST', `/api/v1/commands/${id}/result/`, { status, error_message }, auth),
+    };
+  };
+  try {
+    const login = async () => {
+      sid = (await req('POST', '/admin/login', { password: srv.initialPassword })).headers.get('set-cookie').split(';')[0];
+    };
+    await login();
+    const [a, b, c] = [await join(), await join(), await join()];
+    c.owner = false;
+
+    assert.equal((await req('POST', '/admin/app', { auto: true })).status, 400); // nothing uploaded yet
+    assert.equal((await req('PUT', '/admin/app', Buffer.from('bukan apk'))).status, 400);
+    assert.match((await req('PUT', '/admin/app', fakeApk('com.jahat', 1, '9'))).body.error, /com\.jahat/);
+    assert.equal((await req('PUT', '/admin/app', fakeApk('com.freekiosk', 54, '2.0'), { Cookie: '' })).status, 401);
+    const apk = fakeApk('com.freekiosk', 54, '2.0');
+    const up = await req('PUT', '/admin/app', apk);
+    assert.deepEqual([up.body.release.version_name, up.body.release.version_code, up.body.release.auto], ['2.0', 54, false]);
+    at += 2 * 3600_000; // 09:00, after hours
+    assert.equal(await a.beat(), 0); // automatic is off
+    await req('POST', '/admin/app', { auto: true });
+    at -= 2 * 3600_000;
+    assert.equal(await a.beat(), 0); // 07:00, in use
+    at += 2 * 3600_000;
+    a.battery = { level: 10, charging: false };
+    assert.equal(await a.beat(), 0); // too little battery
+    a.battery = { level: 10, charging: true };
+    assert.equal(await a.beat(), 1);
+    assert.equal(await b.beat(), 0); // waits for the first tablet
+    assert.equal(await c.beat(), 0); // not Device Owner
+
+    // The command queue leaves it for the update channel.
+    assert.equal((await req('GET', `/api/v1/devices/${a.id}/commands/`, null, a.auth)).body.commands.length, 0);
+    const [u] = await a.updates();
+    assert.equal(u.package_name, 'com.freekiosk');
+    assert.match(u.download_url, /^https:/);
+    assert.equal((await a.updates()).length, 0);
+    const file = new URL(u.download_url).pathname;
+    assert.equal((await fetch(root + file)).status, 401);
+    assert.equal((await fetch(root + file, { headers: b.auth })).status, 401);
+    assert.deepEqual(Buffer.from(await (await fetch(root + file, { headers: a.auth })).arrayBuffer()), apk);
+
+    // It never comes back: the others are spared, and it is shown as failed.
+    at += 31 * 60_000;
+    assert.equal(await b.beat(), 0);
+    await login();
+    const row = (await req('GET', '/admin/overview')).body.commands.find((x) => x.id === u.command_id);
+    assert.equal(row.status, 'error');
+
+    // It comes back after all, on the new version: the rest follow.
+    await a.result(u.command_id, 'success');
+    assert.equal(await b.beat(), 0);
+    a.version = '2.0';
+    assert.equal(await a.beat(), 0);
+    assert.equal(await b.beat(), 1);
+
+    // A failing tablet is retried an hour later, three times at most.
+    for (let i = 0; i < 3; i += 1) {
+      const [x] = await b.updates();
+      await b.result(x.command_id, 'error', 'tanda tangan beda');
+      assert.equal(await b.beat(), 0);
+      at += 61 * 60_000;
+      assert.equal(await b.beat(), i < 2 ? 1 : 0);
+    }
+    // By hand it goes out regardless of the hour, but only where it can work.
+    await login();
+    assert.equal((await req('POST', '/admin/app/install', { device_ids: [c.id] })).status, 400);
+    assert.deepEqual((await req('POST', '/admin/app/install', { device_ids: [b.id, c.id] })).body, { sent: 1, skipped: 1 });
+    assert.equal((await b.updates()).length, 1);
+  } finally {
+    srv.server.closeAllConnections();
+    await new Promise((resolve) => srv.server.close(resolve));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // Last: it blocks this address for everything after it.
 test('repeated wrong passwords are blocked', async () => {
   let status;

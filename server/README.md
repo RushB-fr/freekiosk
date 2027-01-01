@@ -57,6 +57,19 @@ diambil dalam 10 menit dibatalkan. Screenshot perlu "Izinkan screenshot jarak ja
 `http://<alamat server>:8090/demo` adalah halaman contoh untuk dipakai saat web aslinya offline: jam, tombol
 sentuh, dan kolom scan. Tidak ada data yang disimpan. Pasang dan ganti lagi lewat **Ubah pengaturan → Alamat web**.
 
+## Update aplikasi tablet
+
+Menu akun → **Update aplikasi**: unggah APK FreeKiosk, lalu pilih cara pasangnya.
+
+- **Otomatis**: dipasang di luar jam jadwal layar (jamnya tetap dipakai walau jadwalnya dimatikan),
+  saat tablet dicas atau baterainya minimal 30%. Satu tablet dulu; yang lain menyusul setelah tablet itu
+  melapor dengan versi baru. Kalau tablet pertama tidak kembali, sisanya tidak disentuh.
+- **Pasang sekarang**: langsung dikirim, jam berapa pun.
+
+Syaratnya: tablet Device Owner, server diakses lewat HTTPS, APK ditandatangani kunci yang sama dengan
+yang terpasang, dan `versionCode` serta `versionName` di `android/app/build.gradle` dinaikkan. Tablet
+dibandingkan dari `versionName`, jadi APK dengan nama versi yang sama tidak dianggap update.
+
 ## Batasan
 
 - **Tanpa Traefik, hanya untuk jaringan lokal tepercaya.** Koneksinya HTTP tanpa enkripsi, termasuk kata sandi admin dan
