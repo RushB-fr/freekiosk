@@ -177,7 +177,10 @@ async function readJson(req) {
  *   the tablet as soon as it is sent. Kept below the app's 30 s interval so heartbeats
  *   never overlap.
  */
-export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = telegramSend, chats = telegramChats }) {
+export function createApp({
+  dataDir, now = Date.now, holdMs = 25_000, send = telegramSend, chats = telegramChats, trustProxy = false,
+  clientIpHeader = 'x-forwarded-for',
+}) {
   const shots = path.join(dataDir, 'screenshots');
   fs.mkdirSync(shots, { recursive: true });
   const db = new DatabaseSync(path.join(dataDir, 'kiosk.db'));
@@ -257,6 +260,18 @@ export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = tel
     setPassword(initialPassword);
   }
 
+  /**
+   * Behind a reverse proxy every request comes from the proxy's own address, so the real one
+   * is the last X-Forwarded-For entry (the proxy appends it; earlier ones can be forged).
+   * Only with TRUST_PROXY=1: without a proxy, a client could write these headers itself.
+   * Behind Cloudflare that last entry is Cloudflare's: set CLIENT_IP_HEADER=cf-connecting-ip,
+   * and let only Cloudflare's addresses reach the proxy, or the header can be forged.
+   */
+  const clientIp = (req) =>
+    (trustProxy && req.headers[clientIpHeader]?.split(',').at(-1).trim()) || req.socket.remoteAddress;
+  const scheme = (req) =>
+    (trustProxy && req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http');
+
   /** Failed logins and enrolments, per address. */
   const failures = new Map();
   function assertNotBlocked(ip) {
@@ -298,7 +313,7 @@ export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = tel
   }
 
   async function enroll(req) {
-    const ip = req.socket.remoteAddress;
+    const ip = clientIp(req);
     assertNotBlocked(ip);
     const body = await readJson(req);
     const hash = sha256(String(body.token ?? '').trim().toUpperCase());
@@ -369,7 +384,7 @@ export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = tel
       // The app omits telemetry when it could not read it: keep the last known values.
       fresh ? JSON.stringify({ battery, network, display, app, system, location }) : before.telemetry,
       body.config ? JSON.stringify(body.config) : before.config,
-      `http://${req.headers.host}`,
+      `${scheme(req)}://${req.headers.host}`,
       id);
     guard(id, body.config);
     if (fresh) {
@@ -513,7 +528,7 @@ export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = tel
   }
 
   async function login(req, res) {
-    const ip = req.socket.remoteAddress;
+    const ip = clientIp(req);
     assertNotBlocked(ip);
     const body = await readJson(req);
     if (!checkPassword(String(body.password ?? ''))) {
@@ -525,7 +540,7 @@ export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = tel
     const id = crypto.randomBytes(32).toString('hex');
     sessions.set(id, now() + SESSION_TTL_MS);
     res.setHeader('Set-Cookie',
-      `sid=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}`);
+      `sid=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${scheme(req) === 'https' ? '; Secure' : ''}`);
     return { ok: true };
   }
 
@@ -902,7 +917,11 @@ export function createApp({ dataDir, now = Date.now, holdMs = 25_000, send = tel
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const app = createApp({ dataDir: process.env.DATA_DIR ?? path.join(HERE, 'data') });
+  const app = createApp({
+    dataDir: process.env.DATA_DIR ?? path.join(HERE, 'data'),
+    trustProxy: process.env.TRUST_PROXY === '1',
+    clientIpHeader: process.env.CLIENT_IP_HEADER?.toLowerCase() || undefined,
+  });
   let password = app.initialPassword;
   if (process.argv.includes('--reset-password')) {
     password = randomCode(12);

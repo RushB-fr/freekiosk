@@ -423,6 +423,53 @@ test('the battery history gives the time left at the current pace', async () => 
   assert.deepEqual(history.samples.map((x) => x.battery), [80, 76, 72, 68]);
 });
 
+test('behind Cloudflare the visitor is told apart by its own header', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiosk-cf-'));
+  const behind = createApp({ dataDir: dir, trustProxy: true, clientIpHeader: 'cf-connecting-ip' });
+  await new Promise((resolve) => behind.server.listen(0, '127.0.0.1', resolve));
+  try {
+    const login = (password, ip) => fetch(`http://127.0.0.1:${behind.server.address().port}/admin/login`, {
+      method: 'POST', body: JSON.stringify({ password }),
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '172.64.0.1', 'CF-Connecting-IP': ip },
+    });
+    let status;
+    for (let i = 0; i < 12; i++) status = (await login('x', '5.5.5.5')).status;
+    assert.equal(status, 429);
+    assert.equal((await login(behind.initialPassword, '6.6.6.6')).status, 200);
+  } finally {
+    behind.server.closeAllConnections();
+    await new Promise((resolve) => behind.server.close(resolve));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('proxy headers count only when the proxy is trusted', async () => {
+  const proxied = (ip) => ({ 'X-Forwarded-For': ip, 'X-Forwarded-Proto': 'https' });
+  const direct = await call('POST', '/admin/login', { password: app.initialPassword }, proxied('9.9.9.9'));
+  assert.doesNotMatch(direct.headers.get('set-cookie'), /Secure/);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiosk-proxy-'));
+  const behind = createApp({ dataDir: dir, trustProxy: true });
+  await new Promise((resolve) => behind.server.listen(0, '127.0.0.1', resolve));
+  try {
+    const login = (password, ip) => fetch(`http://127.0.0.1:${behind.server.address().port}/admin/login`, {
+      method: 'POST', body: JSON.stringify({ password }),
+      headers: { 'Content-Type': 'application/json', ...proxied(ip) },
+    });
+    let status;
+    // A forged first entry must not give the attacker a fresh address each time.
+    for (let i = 0; i < 12; i++) status = (await login('x', `1.1.1.${i}, 5.5.5.5`)).status;
+    assert.equal(status, 429);
+    const other = await login(behind.initialPassword, '6.6.6.6');
+    assert.equal(other.status, 200);
+    assert.match(other.headers.get('set-cookie'), /; Secure/);
+  } finally {
+    behind.server.closeAllConnections();
+    await new Promise((resolve) => behind.server.close(resolve));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // Last: it blocks this address for everything after it.
 test('repeated wrong passwords are blocked', async () => {
   let status;

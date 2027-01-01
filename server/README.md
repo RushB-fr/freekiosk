@@ -26,6 +26,23 @@ karena tanpa isinya semua tablet harus didaftarkan ulang.
   New-NetFirewallRule -DisplayName "Kiosk Server" -Direction Inbound -Protocol TCP -LocalPort 8090 -Action Allow -Profile Private -RemoteAddress LocalSubnet
   ```
 
+## Memasang di server dengan Docker Compose
+
+Untuk server yang sudah memakai Traefik (network `net`, resolver `myresolver`):
+
+```bash
+cp .env.example .env            # isi KIOSK_HOST, domain yang akan disimpan tablet
+docker compose up -d --build
+docker compose logs kiosk       # kata sandi admin pertama
+```
+
+Arahkan DNS domain itu ke server dengan **proxy Cloudflare aktif** (akses langsung tanpa Cloudflare ditolak)
+dan mode SSL/TLS **Full** atau **Full (strict)**, lalu isi `KIOSK_PUBLIC=true` dan jalankan `docker compose up -d` lagi.
+Dashboard jadi bisa dibuka dari internet lewat HTTPS, jadi pakai kata sandi yang kuat.
+
+**Pindah server tanpa daftar ulang:** hentikan container, salin isi volume `kiosk-server_data` ke server baru,
+jalankan di sana dengan `KIOSK_HOST` yang sama, lalu ubah DNS-nya. Jangan jalankan keduanya bersamaan.
+
 ## Mendaftarkan tablet
 
 Pilih **Tambah tablet** di dashboard, lalu isi alamat server dan token di tablet, atau jalankan perintah
@@ -42,7 +59,7 @@ sentuh, dan kolom scan. Tidak ada data yang disimpan. Pasang dan ganti lagi lewa
 
 ## Batasan
 
-- **Hanya untuk jaringan lokal tepercaya.** Koneksinya HTTP tanpa enkripsi, termasuk kata sandi admin dan
+- **Tanpa Traefik, hanya untuk jaringan lokal tepercaya.** Koneksinya HTTP tanpa enkripsi, termasuk kata sandi admin dan
   PIN baru. Jangan buka port ini ke internet.
 - Tidak bisa memasang APK: aplikasi sengaja menolak APK yang diunduh tanpa HTTPS.
 - Playlist digital signage tidak didukung.

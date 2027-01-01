@@ -583,8 +583,8 @@ let settingsTargets = [];
 /** A tablet cannot reach "localhost": give it the address of this PC on the network. */
 function serverUrl() {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const host = local && state.addresses[0] ? state.addresses[0] : location.hostname;
-  return `http://${host}:${location.port || 80}`;
+  return local && state.addresses[0]
+    ? `http://${state.addresses[0]}:${location.port || 80}` : location.origin;
 }
 
 for (const [name, label] of Object.entries(TOGGLES)) {
